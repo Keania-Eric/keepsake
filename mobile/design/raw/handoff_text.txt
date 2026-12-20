@@ -1,0 +1,1879 @@
+
+=== FRAME 78:28582 00 · Read me + flow map 1760x1409
+
+=== FRAME 78:28583 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      Read me + flow map
+      Keepsake turns a camera roll into a printed coffee-table book. Gen Z audience, Nigeria first, editorial look.
+
+=== FRAME 78:28590 Container 1600x1098
+          01
+          Welcome
+          /
+      →
+          02
+          Pick photos
+          /pick
+      →
+          03
+          Building
+          /building
+      →
+          04
+          Name
+          /name
+      →
+          05
+          Your book
+          /your-book
+      →
+          06
+          Cover
+          /cover
+      →
+          07
+          Format
+          /format
+      →
+          08
+          Edit
+          /edit
+      →
+          09
+          All pages
+          /pages
+      →
+          10
+          Preview
+          /preview
+      →
+          11
+          Delivery
+          /delivery
+      →
+          12
+          Payment
+          /payment
+      →
+          13
+          Order placed
+          /placed
+      →
+          14
+          Tracker
+          /track
+          How to read this file
+          Boards run left to right in the order a user moves through the app. Each screen is a 390 × 844 frame built from the live prototype, with real text layers, images and measurements you can inspect. Notes under each screen explain behaviour, states and where each control goes. Foundations and Components boards list every token and reusable piece.
+            1
+            Numbered pin on a screen = the matching note under it.
+            /route
+            Prototype URL path = suggested screen/route name.
+            state
+            Which state of the screen is shown.
+          Source of truth
+          Live prototype: logical-broccoli-296564.framer.app (Framer project CqEhwOjauMtViMwFPNsu). Rebuilt here on 15 Dec 2026. If the prototype and this file disagree on motion, the prototype wins; on layout and tokens, this file wins.
+          Build rules
+            Artboards are 390 × 844 pt (iPhone 14/15 logical size). Export images @3x.
+          Status bar 54 pt, home indicator 34 pt. Content margin 24 pt; sheets and cards inset 16 pt.
+          Light mode only. Colours must not invert under OS dark mode (set color-scheme / UIUserInterfaceStyle = Light).
+          Mobile only: no hover states. Every interactive element has a pressed state (scale 0.97) and does something.
+          Motion is sharp: 0.35 s ease-out tweens, tight springs. Nothing floaty.
+          Photo picker and keyboard are native OS components; they are drawn here only for context.
+          Prices are placeholders in NGN (₦). Paystack is the first payment provider.
+          Use supplied assets as they are (photos, textures, covers, the glove pointer). Never redraw them.
+          What changed since the v1 Figma file
+            Guided demo tour: Quick tour prompt, coach marks with spotlight, the user’s glove pointer and light tip cards, end card (board H).
+          Grid pages: tap any photo slot to select it; Adjust and Swap act on that slot (09a).
+          Remove pages: drag a spread to the bottom bar, then Undo; minimum 24 pages (10a, 10b).
+          Share a sneak peek: share sheet + read-only peek viewer at /preview?peek=1 (14a, 11b).
+          Tracker: X when arriving from Order placed, back arrow when arriving from Home (15, 15a).
+          Building: mounted prints with photo corners, 3D leaf turn, thickening spine (04).
+          Welcome: 3D book shelf; Home: real shelf spines; Your book: animated score ring.
+          Cover carousel with 5 templates; Photo wrap has Full photo and Above title.
+          New sheets: More menu, Leave preview, Paying from abroad, Help, bindery peek.
+          Open items
+            Cover copy for Linen, Bold shapes and Pressed bloom is placeholder.
+          The tracker shows either X or back, never both (overlap fix in progress in the prototype).
+          Landing website is a later step.
+
+=== FRAME 78:28778 A · Onboarding 1936x1856
+
+=== FRAME 78:28779 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      A · Onboarding
+      First open, home shelf and photo picking. Entry: app icon → Welcome (first run) or Home (returning).
+
+=== FRAME 78:28786 Container 1776x1545
+          01 · Welcome
+            /
+            First open
+        [instance 78:28797 Screen / 01 · Welcome]
+          1
+          2
+          3
+          4
+          5
+          6
+          7
+          Goes to Make your first book → /pick
+            1
+            Wordmark. DM Sans 11 Medium, uppercase, tracking 12%, centred.
+            2
+            WelcomeShelf. 7 books built as 3D boxes (cover, spine, page block), each with its own perspective. Tap a spine: that book turns to face out and the previous one turns back to a spine (only one faces out). Tap the face-out cover: it tilts. Books never overlap: x/z reflow from projected widths with a 4px gap.
+            3
+            Display headline. Instrument Serif 41/44, tracking −1.5%. Words reveal one by one on load (0.35s tween, staggered).
+            4
+            Body. DM Sans 15/22, Text/Secondary.
+            5
+            Button/Primary, full width minus 24px margins, 56 high. Push → /pick.
+            6
+            Footnote. DM Sans 11.5, Text/Tertiary. No account is needed until checkout.
+            7
+            Background: linen texture photo (welcome-linen-bg.jpg), cover-fit. All screens force light mode: colours must never invert (color-scheme: only light).
+          02 · Home: your shelf
+            /home
+            Returning user, 1 draft + 4 printed editions
+        [instance 78:28860 Screen / 02 · Home: your shelf]
+          1
+          2
+          3
+          4
+          5
+          6
+          7
+          8
+          Goes to Draft → /your-book · Start a new book → /pick · Order card → /track
+            1
+            Logo wordmark: Instrument Serif 30.
+            2
+            Button/Pill. 1px Border/Default, radius 999, gift icon 16. Gift flow entry.
+            3
+            Greeting by local time (morning / afternoon / evening). Date label above: DM Sans 11 Medium, uppercase, tracking 12%.
+            4
+            Draft card. Mini book (real cover render) + status label (Accent), title (Serif 23), meta line and ScoreBar that animates to the print-ready %. Tap → /your-book.
+            5
+            Shelf of printed editions. Spine height follows page count; width follows thickness. Spine titles read bottom-up, left-aligned 20px above the spine bottom. Tap a spine: tilt −9°. Past books → /preview; the current draft → /your-book.
+            6
+            Shelf caption: count of printed editions; the current draft is ‘your 5th’.
+            7
+            Order status card. 4-segment progress: done = Ink, to-do = Line/Strong. Tap → /track (shows a back arrow because you came from Home).
+            8
+            Button/Primary → /pick.
+          02a · Quick tour prompt
+            /pick
+            Shown every time /pick opens
+        [instance 78:28930 Screen / 02a · Quick tour prompt]
+          1
+          2
+          3
+          Goes to Show me around → tour starts · No thanks → picker
+            1
+            Modal card over a dark dim (no blur). White card, radius 24, padding 24. Shows every time /pick opens after Welcome, except right after the demo’s ‘Start my own book’.
+            2
+            Button/Primary (compact). Starts the demo tour: localStorage ks-tour = on.
+            3
+            Text button. Sets ks-tour = off and shows the picker.
+          03 · Pick photos
+            /pick
+            System photo picker
+        [instance 78:28965 Screen / 03 · Pick photos]
+          1
+          2
+          3
+          4
+          Goes to Add → /building · Cancel → back
+            1
+            This is the native OS picker (iOS PHPicker / Android Photo Picker), not a custom screen. No full-library permission. Ask for 20 to 60 photos.
+            2
+            Add → /building. Cancel → back to the previous screen.
+            3
+            Photo pick tile. Selected: blue numbered badge (selection order) with a spring pop. Tap toggles.
+            4
+            Prototype-only note. Not part of the shipped UI.
+
+=== FRAME 78:28997 B · Book building 2860x1668
+
+=== FRAME 78:28998 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      B · Book building
+      The book is assembled automatically, named, then scored for print-readiness.
+
+=== FRAME 78:29005 Container 2700x1357
+          04 · Building your book (start)
+            /building
+            t ≈ 1s
+        [instance 78:29016 Screen / 04 · Building your book (start)]
+          1
+          2
+          3
+          4
+          5
+          Goes to Auto → /name when finished
+            1
+            Progress label. DM Sans 11 Medium, uppercase, tracking 12%, Text/Tertiary.
+            2
+            BookAssembly animation. An open book fills page by page: photos drop in as mounted prints (cream mat, inner shadow, dark photo corners) in pressed mount windows. Each leaf turns in 3D (0.9s, shading, sheen, cast shadow). The spine thickens as pages are added. Paper grain overlay.
+            3
+            Headline Serif 30, centred.
+            4
+            Live counter ‘Placing photo n of 34 · m pages so far’ + progress bar (Ink on Line/Default).
+            5
+            Chapters are grouped by the date each photo was taken.
+          04 · Building your book (middle)
+            /building
+            t ≈ 3s
+        [instance 78:29065 Screen / 04 · Building your book (middle)]
+          1
+          2
+          3
+            1
+            Chapter row: Done state (filled check, Ink).
+            2
+            Chapter row: Placing state (spinner ring, ‘placing…’ in Accent).
+            3
+            Chapter row: Queued state (empty circle, 40% opacity).
+          04 · Building your book (near end)
+            /building
+            t ≈ 7s
+        [instance 78:29098 Screen / 04 · Building your book (near end)]
+          1
+          Later state of the same animation: more pages filled and a thicker spine. When all photos are placed, navigate automatically to /name.
+          05 · Name your book
+            /name
+            Keyboard open
+        [instance 78:29114 Screen / 05 · Name your book]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Done → /your-book
+            1
+            Eyebrow in Accent, uppercase, tracking 12%.
+            2
+            Headline Serif 30. The book above shows the live title on its cover (mirrors the field).
+            3
+            Title field. Serif 30, 1px Ink underline, counter 14/30. Max 30 characters.
+            4
+            Suggestion chips from photo places and dates. Tap fills the title. Scrolls horizontally.
+            5
+            Subtitle is filled automatically from photo place and year (‘Lagos · 2026 (auto)’).
+            6
+            Native keyboard (drawn here). Return key = Done → /your-book.
+          06 · Your book: print-ready score
+            /your-book
+            Score 92
+        [instance 78:29170 Screen / 06 · Your book: print-ready score]
+          1
+          2
+          3
+          4
+          5
+          6
+          7
+          Goes to Choose format & cover → /cover · … → More menu
+            1
+            Nav bar: back, centred title DM Sans 15 Medium, ‘…’ opens the More menu sheet.
+            2
+            Score card. ScoreRing counts up to the score (92) with ticks at 50 and 100. Copy says how many fixes are left.
+            3
+            Checklist. Done rows: filled check. Issue rows: Accent alert icon + action link.
+            4
+            Swap → /edit-adjust on the blurry photo.
+            5
+            Add → /cover (spine text field).
+            6
+            Chapter strip: one thumbnail spread per chapter, scrolls horizontally. Tap → /pages.
+            7
+            Button/Primary → /cover.
+          06a · More menu
+            /your-book
+            Sheet open
+        [instance 78:29233 Screen / 06a · More menu]
+          1
+          2
+          3
+            1
+            Bottom sheet (Sheet/Default): radius 28 top, grabber, rows 56 high with 36 round icon wells. Tap outside or drag down to close.
+            2
+            Copies the sneak-peek link (origin + /preview?peek=1).
+            3
+            Destructive row in Accent with a tinted icon well.
+
+=== FRAME 78:29256 C · Cover & format 1936x1668
+
+=== FRAME 78:29257 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      C · Cover & format
+      Swipe through cover templates, then pick format, shade and type.
+
+=== FRAME 78:29264 Container 1776x1357
+          07 · Pick a cover: Petal
+            /cover
+            Template 2 of 5
+        [instance 78:29275 Screen / 07 · Pick a cover: Petal]
+          1
+          2
+          3
+          4
+          5
+          6
+          7
+          Goes to Use … → /format
+            1
+            Nav bar with step count ‘3 of 6’ on the right (Text/Tertiary).
+            2
+            Headline Serif 30, left aligned at the 24px margin.
+            3
+            CoverCarousel. Swipe left/right between templates (Linen, Petal, Bold shapes, Pressed bloom, Photo wrap). Neighbours peek at the edges. Dots show the position.
+            4
+            Template name (Serif 23) + description. Copy for Linen, Bold shapes and Pressed bloom is placeholder copy.
+            5
+            Finish chips (read-only facts for this template).
+            6
+            Thumbnail strip: tap to jump to a template. Selected thumb has a 1.5px Ink ring.
+            7
+            Button/Primary; label follows the template. → /format.
+          07b · Photo wrap: full photo
+            /cover-full
+            Photo wrap + Full photo
+        [instance 78:29338 Screen / 07b · Photo wrap: full photo]
+          1
+          Segmented control: Full photo / Above title. Full photo = photo runs edge to edge on the cover.
+          07c · Photo wrap: photo above title
+            /cover-small
+            Photo wrap + Above title
+        [instance 78:29354 Screen / 07c · Photo wrap: photo above title]
+          1
+          Above title = small framed photo above the title. Switching crossfades the cover (no slide).
+          08 · Format & cover details
+            /format
+            Linen Hardcover, Espresso
+        [instance 78:29370 Screen / 08 · Format & cover details]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Continue → /edit
+            1
+            Live book render: updates with format, shade, type and title.
+            2
+            Format card (2 up). Selected: 1.5px Ink border, white fill. Unselected: Line/Default border. Price in Serif.
+            3
+            Shade swatches (34 round). Selected: Ink ring with 3px gap. Shade name shown on the right.
+            4
+            Type choice cards (3 up), same selected style as format cards.
+            5
+            Editable rows: label left (Text/Tertiary), value, character counter right.
+            6
+            Footer: live price + ‘32 pages · ships in 5–7 days’ and Button/Primary (compact) → /edit.
+
+=== FRAME 78:29416 D · Edit spreads 1936x1706
+
+=== FRAME 78:29417 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      D · Edit spreads
+      Edit a spread: layout, adjust a photo (any grid slot), caption. Swipe between spreads.
+
+=== FRAME 78:29424 Container 1776x1395
+          09 · Edit a spread: Layout
+            /edit
+            Pages 1–2 (title page)
+        [instance 78:29435 Screen / 09 · Edit a spread: Layout]
+          1
+          2
+          3
+          4
+          5
+          6
+          7
+          Goes to Done → /pages
+            1
+            Nav: back, ‘Pages a–b’, Done → /pages.
+            2
+            Spread preview (8×8″ spread ratio). Swipe left/right to move between spreads; tap a photo to select it and open Adjust; tap the other page to select it.
+            3
+            Print warning badge on low-resolution photos (white pill, Accent dot).
+            4
+            Tabs: Layout / Adjust / Caption (segmented, white active pill).
+            5
+            Layout choice tiles (4 up, 76 square, radius 14). Selected: Ink border + Ink glyph. Changes the spread live.
+            6
+            Warning card on Accent/Tint: Swap photo (→ Adjust swap row), Keep anyway (dismiss).
+            7
+            Caption preview row (Serif italic) with counter.
+          09a · Grid page: one photo selected
+            /edit
+            Pages 13–14, slot 1 selected
+        [instance 78:29498 Screen / 09a · Grid page: one photo selected]
+          1
+          2
+          3
+            1
+            Grid editing: every photo slot is tappable. The selected slot stays at full opacity with a soft shadow; other slots drop to 55% opacity and the other page is veiled. No outlines.
+            2
+            Helper line under the spread.
+            3
+            Grid layout selected. Adjust and Swap act on the selected slot only; caption and layout stay per page.
+          09b · Adjust a photo
+            /edit-adjust
+            Adjust tab
+        [instance 78:29531 Screen / 09b · Adjust a photo]
+          1
+          2
+          3
+          4
+          5
+          Goes to Done → back to Layout
+            1
+            Crop frame: rule-of-thirds grid, corner handles, dashed safe line. Pinch to zoom, drag to move.
+            2
+            Zoom slider 1.0–3.0×, value on the right.
+            3
+            Tool buttons (4 up, radius 14): Rotate 90°, Fit / Fill, Flip, Reset.
+            4
+            Swap row: unused photos first; tap to swap into the selected slot.
+            5
+            Button/Primary: returns to the Layout tab.
+          09c · Caption
+            /edit-caption
+            Caption tab, keyboard open
+        [instance 78:29580 Screen / 09c · Caption]
+          1
+          2
+          3
+          4
+            1
+            Caption input. Serif italic 17, max 80 characters with counter.
+            2
+            Caption ideas chips (✦ Ideas, places, ‘No caption’).
+            3
+            Place: Below / Beside / On photo (chips, Ink fill when selected).
+            4
+            Style: Serif italic / Clean sans / Handwritten.
+
+=== FRAME 78:29610 E · Pages & preview 2860x1638
+
+=== FRAME 78:29611 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      E · Pages & preview
+      See every spread, reorder or remove pages, then flip through the book.
+
+=== FRAME 78:29618 Container 2700x1327
+          10 · All pages
+            /pages
+            32 pages
+        [instance 78:29629 Screen / 10 · All pages]
+          1
+          2
+          3
+          4
+          5
+          Goes to Done → /preview · tap spread → /edit
+            1
+            Page count (Serif 30) updates live.
+            2
+            Helper. Tap a spread → /edit on that spread. Hold (about 0.3 s) then drag to reorder.
+            3
+            Chapter header (uppercase eyebrow). Spreads grouped by chapter, 2 columns.
+            4
+            Spread label under each tile. First and last spreads are locked (can’t move or delete).
+            5
+            Footer: progress bar of pages used (max 60), extra page price, Add 2 pages (+2 each time).
+          10a · Dragging a spread to remove
+            /pages
+            Holding a spread over the remove bar
+        [instance 78:29678 Screen / 10a · Dragging a spread to remove]
+          1
+          Remove bar appears at the bottom while dragging (Accent tint). Release over it to remove the spread. Minimum book is 24 pages.
+          10b · Spread removed: Undo
+            /pages
+            After release
+        [instance 78:29694 Screen / 10b · Spread removed: Undo]
+          1
+          Toast/Undo: Ink bar, radius 14, ‘Pages 3–4 removed’ + Undo (restores). Hides after 4.5 s. Count updates to 30 pages.
+          11 · Flip-book preview
+            /preview
+            Closed front cover
+        [instance 78:29710 Screen / 11 · Flip-book preview]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Looks perfect, continue → /delivery
+            1
+            Nav: X opens the Leave sheet; ‘Cover’ jumps back to the front cover.
+            2
+            PageFlipper. Tap or swipe turns one leaf at a time: front cover → endpaper → half-title → spreads → colophon → back cover. Spread 1 shows the live title, caption and photo.
+            3
+            Page dots: one per leaf, current = Ink rectangle.
+            4
+            Ready chip (Ink pill, white check).
+            5
+            Confirmation card with Switch. Continue stays enabled; the switch records consent.
+            6
+            Button/Primary → /delivery. ‘Go back and edit’ → /edit.
+          11a · Leave the preview?
+            /preview
+            X tapped
+        [instance 78:29766 Screen / 11a · Leave the preview?]
+          1
+          Sheet: Save as draft → /home. Continue closes the sheet.
+          11b · Sneak peek (shared link)
+            /preview?peek=1
+            Read-only viewer
+        [instance 78:29782 Screen / 11b · Sneak peek (shared link)]
+          1
+          2
+          Goes to Make your own book → /
+            1
+            Header: Keepsake + Accent ‘Sneak peek’ tag. No editing, no price.
+            2
+            Bottom panel: title, chips and Button/Primary → / (Welcome).
+
+=== TEXT 78:29800 10a and 10b on this board are replaced by board E2 (drag to the bin) → 700x24
+  10a and 10b on this board are replaced by board E2 (drag to the bin) →
+
+=== FRAME 78:29801 F · Checkout 2860x1616
+
+=== FRAME 78:29802 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      F · Checkout
+      Delivery (me or gift), payment (Paystack first, NGN), confirmation and sharing.
+
+=== FRAME 78:29809 Container 2700x1305
+          12 · Delivery: send as a gift
+            /delivery
+            Gift selected
+        [instance 78:29820 Screen / 12 · Delivery: send as a gift]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Continue to payment → /payment
+            1
+            Segmented control: For me / Send as a gift.
+            2
+            Form rows: label (Text/Tertiary 12) over value (DM Sans 16). Hairline dividers.
+            3
+            Gift note card: paper texture, Serif italic, slight rotation, counter 91/200.
+            4
+            Switch: hide the price on the packing slip.
+            5
+            Totals: lines in Text/Secondary, Total in Serif 23.
+            6
+            Button/Primary → /payment.
+          12a · Delivery: for me
+            /delivery
+            For me selected
+        [instance 78:29876 Screen / 12a · Delivery: for me]
+          1
+          For me: your own name, phone and address. No gift note or price switch.
+          13 · Payment
+            /payment
+            Card selected
+        [instance 78:29892 Screen / 13 · Payment]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Pay → /placed
+            1
+            Total eyebrow + amount (Serif 41) + summary line.
+            2
+            Payment method card: selected = 1.5px Ink border, radio on, card fields expand inside.
+            3
+            Unselected method: Line/Default border, radio off, one line of help text.
+            4
+            Link opens the Abroad sheet (USD price).
+            5
+            Contact for receipt and tracking (phone + email collected here, no account).
+            6
+            Button/Primary → /placed. ‘Secured by Paystack’ below.
+          13a · Paying from abroad
+            /payment
+            Sheet open
+        [instance 78:29948 Screen / 13a · Paying from abroad]
+          1
+          Sheet: USD amount (Serif 41) at today’s rate; Pay (Apple Pay style, black) and Pay with a USD card (outline).
+          14 · Order placed
+            /placed
+            Edition No. 005
+        [instance 78:29964 Screen / 14 · Order placed]
+          1
+          2
+          3
+          4
+          5
+          6
+          Goes to Track my book → /track
+            1
+            Eyebrow, centred.
+            2
+            Wax seal ‘No. 005’ stamps in with a strong pop (appear effect).
+            3
+            Headline Serif 41, centred.
+            4
+            Mini shelf: the new edition joins the shelf.
+            5
+            Button/Primary → /track (shows X, since you came from the order).
+            6
+            Button/Secondary → Share sheet.
+          14a · Share a sneak peek
+            /placed
+            Share sheet
+        [instance 78:30020 Screen / 14a · Share a sneak peek]
+          1
+          2
+            1
+            Sheet: link card with Copy. Link = origin + /preview?peek=1 (read-only, no price).
+            2
+            Share targets: WhatsApp (wa.me), More (system share sheet), Instagram (copies the link), Copy link.
+
+=== FRAME 78:30036 G · Tracking 1936x1556
+
+=== FRAME 78:30037 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      G · Tracking
+      Delivery as a story: steps, live bindery peek, help.
+
+=== FRAME 78:30044 Container 1776x1245
+          15 · Order tracker (from order)
+            /track
+            Came from Order placed
+        [instance 78:30055 Screen / 15 · Order tracker (from order)]
+          1
+          2
+          3
+          4
+          Goes to X → /home
+            1
+            Nav: X when you arrive from Order placed (sessionStorage ks-track-from=order). Help opens the Help sheet.
+            2
+            Arrival date Serif 30, gift line below.
+            3
+            Timeline: done = filled check; current = Accent ring + ‘In progress’; future = hollow, 40% text. TrackRide: a mini book rides the line into the current step on a loop.
+            4
+            Bindery peek photo card. Tap → full-screen photo.
+          15a · Order tracker (from Home)
+            /track
+            Came from Home
+        [instance 78:30097 Screen / 15a · Order tracker (from Home)]
+          Goes to Back → /home
+            1
+            Same screen with a back arrow instead of X (ks-track-from=home).
+          15b · Help sheet
+            /track
+            Help tapped
+        [instance 78:30116 Screen / 15b · Help sheet]
+          1
+          Help sheet rows: Chat on WhatsApp, Call us, Change delivery address, Report a problem.
+          15c · Bindery peek
+            /track
+            Photo open
+        [instance 78:30132 Screen / 15c · Bindery peek]
+          1
+          Full-screen photo over a dark backdrop with caption and time. Tap anywhere to close.
+
+=== FRAME 78:30138 H · Guided tour (demo) 1936x1582
+
+=== FRAME 78:30139 Container 1100x143
+      KEEPSAKE · DEVELOPER HANDOFF
+      H · Guided tour (demo)
+      Coach marks on the real controls. Full end-to-end demo that is never saved to the shelf. ?tour=1 replays.
+
+=== FRAME 78:30146 Container 1776x1271
+          T1 · Tour step on /pick
+            /pick
+            Step 1 of 2
+        [instance 78:30157 Screen / T1 · Tour step on /pick]
+          1
+          2
+          3
+          Goes to Tap the target to advance
+            1
+            Tip card (always light): white→cream gradient, radius 20, ‘STEP n OF m’ in Accent, Skip tour top-right, progress bars, caret toward the target. Card goes above the target when there isn’t room below.
+            2
+            Spotlight: dark dim with a mask hole around the target (no blur) + rotating peach conic ring and breathing glow.
+            3
+            Pointer: the user’s own glove image (terracotta, background removed), 46×70, fingertip at (21.7, 0.4). Bobs gently. Use the asset as is; never redraw it.
+          T2 · Tour step on /edit
+            /edit
+            Step 1 of 7
+        [instance 78:30192 Screen / T2 · Tour step on /edit]
+          1
+          Edit tour (7 steps): photo → Adjust Done → Layout options → Caption tab → back to Layout → swipe → Done.
+          T3 · Tour step on /pages
+            /pages
+            Step 1 of 3
+        [instance 78:30208 Screen / T3 · Tour step on /pages]
+          1
+          Pages tour: hold a spread (about 0.3 s) → drag to the bottom bar to remove → Done.
+          T4 · That’s the tour
+            /track
+            Last step done
+        [instance 78:30224 Screen / T4 · That’s the tour]
+          1
+          End card: says nothing was ordered, charged or added to the shelf. ‘Start my own book’ clears the demo book and goes to /pick (no tour prompt that once).
+
+=== FRAME 78:30230 E2 · Photo slots + Remove pages (15 Dec 2026) 5170x1414
+
+=== TEXT 78:30231 KEEPSAKE · DEVELOPER HANDOFF 270x19
+  KEEPSAKE · DEVELOPER HANDOFF
+
+=== TEXT 78:30232 E2 · Photo slots + Remove pages 886x68
+  E2 · Photo slots + Remove pages
+
+=== TEXT 78:30233 Empty photo slots and Add a photo (/edit), and removing a page or spread by dragging to the bin (/pages). Replaces 10a and 10b on board E. 2400x27
+  Empty photo slots and Add a photo (/edit), and removing a page or spread by dragging to the bin (/pages). Replaces 10a and 10b on board E.
+
+=== TEXT 78:30234 09d · Grid with empty slots (+) 390x24
+  09d · Grid with empty slots (+)
+
+=== INSTANCE 78:30235 Screen / 09d · Grid with empty slots (+) 390x844
+          9:41
+          Done
+          OPENING SPREAD · TITLE PAGE
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            When Rema came on and we lost it.
+          1–2 of 32 · left page is your title page
+            Full bleed
+            Gallery
+            Pair
+            Grid
+            When Rema came on and we lost it.
+            33/80
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+
+=== TEXT 78:30236 Goes to tap + → 09e Add a photo 390x18
+  Goes to tap + → 09e Add a photo
+
+=== TEXT 78:30237 1. After switching to Grid (4 slots) or Pair (2), the photos you had fill the first slots. 390x36
+  1. After switching to Grid (4 slots) or Pair (2), the photos you had fill the first slots.
+
+=== TEXT 78:30238 2. Each empty slot shows a terracotta +; tap opens Add a photo. 390x36
+  2. Each empty slot shows a terracotta +; tap opens Add a photo.
+
+=== TEXT 78:30239 09e · Add a photo sheet 390x24
+  09e · Add a photo sheet
+
+=== INSTANCE 78:30240 Screen / 09e · Add a photo sheet 390x844
+          9:41
+          Done
+          OPENING SPREAD · TITLE PAGE
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            When Rema came on and we lost it.
+          1–2 of 32 · left page is your title page
+            Full bleed
+            Gallery
+            Pair
+            Grid
+            When Rema came on and we lost it.
+            33/80
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+            Add a photo
+            Cancel
+            From the photos you picked · unused first
+            On page
+
+=== TEXT 78:30241 Goes to tap a photo → fills the slot · Cancel → back 390x18
+  Goes to tap a photo → fills the slot · Cancel → back
+
+=== TEXT 78:30242 1. Title “Add a photo”, subtitle “From the photos you picked · unused first”. 390x36
+  1. Title “Add a photo”, subtitle “From the photos you picked · unused first”.
+
+=== TEXT 78:30243 2. 4-column grid; unused photos first. Photos already in the book carry an “On page” tag. 390x36
+  2. 4-column grid; unused photos first. Photos already in the book carry an “On page” tag.
+
+=== TEXT 78:30244 3. Tap a photo to fill the slot. Sheet 0.3 s; backdrop tap = Cancel. 390x36
+  3. Tap a photo to fill the slot. Sheet 0.3 s; backdrop tap = Cancel.
+
+=== TEXT 78:30245 09f · Pair with an empty slot (+) 390x24
+  09f · Pair with an empty slot (+)
+
+=== INSTANCE 78:30246 Screen / 09f · Pair with an empty slot (+) 390x844
+          9:41
+          Done
+          OPENING SPREAD · TITLE PAGE
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            When Rema came on and we lost it.
+          1–2 of 32 · left page is your title page
+            Full bleed
+            Gallery
+            Pair
+            Grid
+            When Rema came on and we lost it.
+            33/80
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+
+=== TEXT 78:30247 Goes to tap + → 09e Add a photo 390x18
+  Goes to tap + → 09e Add a photo
+
+=== TEXT 78:30248 1. Pair layout with one photo: the second slot shows the + empty state. 390x36
+  1. Pair layout with one photo: the second slot shows the + empty state.
+
+=== TEXT 78:30249 09g · Photo may print soft 390x24
+  09g · Photo may print soft
+
+=== INSTANCE 78:30250 Screen / 09g · Photo may print soft 390x844
+          9:41
+          Done
+          OPENING SPREAD · TITLE PAGE
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            When Rema came on and we lost it.
+            May print soft
+          1–2 of 32 · left page is your title page
+            Full bleed
+            Gallery
+            Pair
+            Grid
+            !
+            This photo may print soft
+            It looks like a WhatsApp forward (1280×960). Try the Pair or Grid layout, or swap in the original.
+            Swap photo
+            Keep anyway
+            When Rema came on and we lost it.
+            33/80
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+
+=== TEXT 78:30251 Goes to Swap photo → picker · Keep anyway → hides the card 390x36
+  Goes to Swap photo → picker · Keep anyway → hides the card
+
+=== TEXT 78:30252 1. Shown when a photo is below print resolution (e.g. a 1280×960 WhatsApp forward). 390x36
+  1. Shown when a photo is below print resolution (e.g. a 1280×960 WhatsApp forward).
+
+=== TEXT 78:30253 2. “May print soft” badge on the photo; the card suggests Pair or Grid, where it prints smaller. 390x36
+  2. “May print soft” badge on the photo; the card suggests Pair or Grid, where it prints smaller.
+
+=== TEXT 78:30254 10 · All pages 390x24
+  10 · All pages
+
+=== INSTANCE 78:30255 Screen / 10 · All pages 390x844
+          9:41
+          All pages
+          Done
+            32
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            19–20
+            21–22
+            23–24
+            25–26
+            27–28
+            29–30
+            Till next December.
+            31–32
+            + Add 2 pages
+            32 of 60 pages · +₦1,500 per extra pair
+
+=== TEXT 78:30256 Goes to tap a spread → /edit · hold + drag → reorder, or drop on the bin → 10c · Done → /preview 390x36
+  Goes to tap a spread → /edit · hold + drag → reorder, or drop on the bin → 10c · Done → /preview
+
+=== TEXT 78:30257 1. No – buttons. Subtitle: “Tap to edit. Hold and drag to reorder or remove.” 390x36
+  1. No – buttons. Subtitle: “Tap to edit. Hold and drag to reorder or remove.”
+
+=== TEXT 78:30258 2. Hold 260 ms to pick up a spread. First (1–2) and last spreads can move but not be removed. 390x36
+  2. Hold 260 ms to pick up a spread. First (1–2) and last spreads can move but not be removed.
+
+=== TEXT 78:30259 3. The /pages tour tells people to drag a spread onto the bin. 390x36
+  3. The /pages tour tells people to drag a spread onto the bin.
+
+=== TEXT 78:30260 10a · Dragging a spread: bin appears 390x24
+  10a · Dragging a spread: bin appears
+
+=== INSTANCE 78:30261 Screen / 10a · Dragging a spread: bin appears 390x844
+          9:41
+          All pages
+          Done
+            32
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            17–18
+            19–20
+            21–22
+            23–24
+            25–26
+            27–28
+            29–30
+            31–32
+            + Add 2 pages
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            Till next December.
+            32 of 60 pages · +₦1,500 per extra pair
+
+=== TEXT 78:30262 Goes to drop on the bin → 10c · drop elsewhere → reorder 390x36
+  Goes to drop on the bin → 10c · drop elsewhere → reorder
+
+=== TEXT 78:30263 1. While dragging, a 64 pt white bin appears at the bottom centre with a soft blur behind it. 390x36
+  1. While dragging, a 64 pt white bin appears at the bottom centre with a soft blur behind it.
+
+=== TEXT 78:30264 2. Dragging the first or last spread shows the bin faded. 390x36
+  2. Dragging the first or last spread shows the bin faded.
+
+=== TEXT 78:30265 10b · Over the bin: release to remove 390x24
+  10b · Over the bin: release to remove
+
+=== INSTANCE 78:30266 Screen / 10b · Over the bin: release to remove 390x844
+          9:41
+          All pages
+          Done
+            32
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            21–22
+            23–24
+            25–26
+            27–28
+            29–30
+            31–32
+            + Add 2 pages
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            Till next December.
+            32 of 60 pages · +₦1,500 per extra pair
+
+=== TEXT 78:30267 Goes to release → 10c 390x18
+  Goes to release → 10c
+
+=== TEXT 78:30268 1. Over the bin it grows to 1.22× and turns terracotta (#C4532F) with a white icon. 390x36
+  1. Over the bin it grows to 1.22× and turns terracotta (#C4532F) with a white icon.
+
+=== TEXT 78:30269 2. Releasing opens the Remove sheet (10c). 390x18
+  2. Releasing opens the Remove sheet (10c).
+
+=== TEXT 78:30270 10c · Remove sheet: page or spread 390x24
+  10c · Remove sheet: page or spread
+
+=== INSTANCE 78:30271 Screen / 10c · Remove sheet: page or spread 390x844
+          9:41
+          All pages
+          Done
+            32
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            19–20
+            21–22
+            23–24
+            25–26
+            27–28
+            29–30
+            Till next December.
+            31–32
+            + Add 2 pages
+            32 of 60 pages · +₦1,500 per extra pair
+            Remove pages 5–6?
+            Remove one page or the whole spread
+            Only page 5
+            Left page. Later pages move back one, and a blank page is added at the end.
+            Only page 6
+            Right page. Later pages move back one, and a blank page is added at the end.
+            Both pages 5–6
+            Removes the spread. Your book gets 2 pages shorter.
+            Cancel
+
+=== TEXT 78:30272 Goes to Only page n → 10d · Both pages → 10e · Cancel → back 390x36
+  Goes to Only page n → 10d · Both pages → 10e · Cancel → back
+
+=== TEXT 78:30273 1. “Remove pages a–b?” with a thumbnail of the spread. 390x36
+  1. “Remove pages a–b?” with a thumbnail of the spread.
+
+=== TEXT 78:30274 2. Only page a / b: removes one page; later pages move back one and a blank page is added at the end, so the count stays even. 390x54
+  2. Only page a / b: removes one page; later pages move back one and a blank page is added at the end, so the count stays even.
+
+=== TEXT 78:30275 3. Both pages: removes the spread; book gets 2 pages shorter. 390x36
+  3. Both pages: removes the spread; book gets 2 pages shorter.
+
+=== TEXT 78:30276 10d · One page removed: Undo 390x24
+  10d · One page removed: Undo
+
+=== INSTANCE 78:30277 Screen / 10d · One page removed: Undo 390x844
+          9:41
+          All pages
+          Done
+            32
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            19–20
+            21–22
+            23–24
+            25–26
+            27–28
+            29–30
+            Till next December.
+            31–32
+            + Add 2 pages
+            32 of 60 pages · +₦1,500 per extra pair
+            Page 6 removed
+            Undo
+
+=== TEXT 78:30278 Goes to Undo → 10 (page restored) 390x18
+  Goes to Undo → 10 (page restored)
+
+=== TEXT 78:30279 1. Count unchanged (32 stays 32); later pages re-pair; a blank page is added last. 390x36
+  1. Count unchanged (32 stays 32); later pages re-pair; a blank page is added last.
+
+=== TEXT 78:30280 2. Undo bar “Page n removed” for 4.5 s; Undo restores the exact order. 390x36
+  2. Undo bar “Page n removed” for 4.5 s; Undo restores the exact order.
+
+=== TEXT 78:30281 10e · Spread removed: Undo 390x24
+  10e · Spread removed: Undo
+
+=== INSTANCE 78:30282 Screen / 10e · Spread removed: Undo 390x844
+          9:41
+          All pages
+          Done
+            30
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            19–20
+            21–22
+            23–24
+            25–26
+            27–28
+            Till next December.
+            29–30
+            + Add 2 pages
+            30 of 60 pages · +₦1,500 per extra pair
+            Pages 5–6 removed
+            Undo
+
+=== TEXT 78:30283 Goes to Undo → 10 (spread restored) 390x18
+  Goes to Undo → 10 (spread restored)
+
+=== TEXT 78:30284 1. Count drops by 2 and the bottom-bar price updates. 390x18
+  1. Count drops by 2 and the bottom-bar price updates.
+
+=== TEXT 78:30285 2. Undo bar “Pages a–b removed” for 4.5 s. 390x18
+  2. Undo bar “Pages a–b removed” for 4.5 s.
+
+=== TEXT 78:30286 10f · At 24 pages: spread removal off 390x24
+  10f · At 24 pages: spread removal off
+
+=== INSTANCE 78:30287 Screen / 10f · At 24 pages: spread removal off 390x844
+          9:41
+          All pages
+          Done
+            24
+             pages
+          Tap to edit. Hold and drag to reorder or remove.
+            LANDMARK BEACH, 20 DEC
+            FRIENDSMAS, IKOYI
+            FLYTIME FEST NIGHT
+            NEW YEAR’S DAY
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            1–2
+            3–4
+            5–6
+            7–8
+            9–10
+            11–12
+            13–14
+            15–16
+            17–18
+            19–20
+            21–22
+            Till next December.
+            23–24
+            + Add 2 pages
+            24 of 60 pages · +₦1,500 per extra pair
+            Pages 5–6 removed
+            Undo
+            Remove pages 5–6?
+            Remove one page or the whole spread
+            Only page 5
+            Left page. Later pages move back one, and a blank page is added at the end.
+            Only page 6
+            Right page. Later pages move back one, and a blank page is added at the end.
+            Both pages 5–6
+            Books need at least 24 pages
+            Cancel
+
+=== TEXT 78:30288 Goes to Only page n → still allowed · Cancel → back 390x18
+  Goes to Only page n → still allowed · Cancel → back
+
+=== TEXT 78:30289 1. Books can’t go below 24 pages: “Both pages” is faded with “Books need at least 24 pages”. 390x36
+  1. Books can’t go below 24 pages: “Both pages” is faded with “Books need at least 24 pages”.
+
+=== TEXT 78:30290 2. Single-page removal still works because the count stays the same. 390x36
+  2. Single-page removal still works because the count stays the same.
+
+=== FRAME 78:30291 I · Sign up after photos + Text layout (15 Dec 2026) 5170x1496
+
+=== TEXT 78:30292 KEEPSAKE · DEVELOPER HANDOFF 270x19
+  KEEPSAKE · DEVELOPER HANDOFF
+
+=== TEXT 78:30293 I · Sign up after photos + Text layout 980x68
+  I · Sign up after photos + Text layout
+
+=== TEXT 78:30294 Sign-up is required once, after picking photos, so photos upload under the user’s account. Replaces the earlier optional sign-in (archived). 09h–09i add the Text layout to Edit spreads. 2600x27
+  Sign-up is required once, after picking photos, so photos upload under the user’s account. Replaces the earlier optional sign-in (archived). 09h–09i add the Text layout to Edit spreads.
+
+=== TEXT 78:30295 I1 · Sign up to save your book 390x24
+  I1 · Sign up to save your book
+
+=== INSTANCE 78:30296 Screen / I1 · Sign up to save your book 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            Let’s save your book.
+            Sign in once so your 34 photos upload safely and your book stays yours, on any phone.
+            Continue with phone
+            Continue with Apple
+            Continue with Google
+            Use email instead
+            Back to photos
+            No passwords, no forms. New here? This makes your account.
+
+=== TEXT 78:30297 Comes from 03 · Pick photos → Add. Goes to Continue with phone → I2 · Apple / Google → I5 · Use email instead → I6 · Back to photos → 03 390x54
+  Comes from 03 · Pick photos → Add. Goes to Continue with phone → I2 · Apple / Google → I5 · Use email instead → I6 · Back to photos → 03
+
+=== TEXT 78:30298 1. Required once, right after picking photos: tapping Add on /pick opens this sheet for anyone not signed in. 390x54
+  1. Required once, right after picking photos: tapping Add on /pick opens this sheet for anyone not signed in.
+
+=== TEXT 78:30299 2. “Let’s save your book.” + “Sign in once so your 34 photos upload safely and your book stays yours, on any phone.” 390x54
+  2. “Let’s save your book.” + “Sign in once so your 34 photos upload safely and your book stays yours, on any phone.”
+
+=== TEXT 78:30300 3. One flow for sign-in and sign-up. No passwords, no forms. 390x36
+  3. One flow for sign-in and sign-up. No passwords, no forms.
+
+=== TEXT 78:30301 4. Dev: the account exists before upload, so every photo is stored under the user ID. 390x36
+  4. Dev: the account exists before upload, so every photo is stored under the user ID.
+
+=== TEXT 78:30302 I2 · Phone number 390x24
+  I2 · Phone number
+
+=== INSTANCE 78:30303 Screen / I2 · Phone number 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            What’s your number?
+            We’ll text you a 6-digit code. No password needed.
+            🇳🇬
+            +234
+            812 000 1122
+            Send code
+
+=== TEXT 78:30304 Goes to Send code → I4 (enabled at 10 digits) · back → I1 390x36
+  Goes to Send code → I4 (enabled at 10 digits) · back → I1
+
+=== TEXT 78:30305 1. “What’s your number?”, Nigerian flag + +234 prefix. No password. 390x36
+  1. “What’s your number?”, Nigerian flag + +234 prefix. No password.
+
+=== TEXT 78:30306 2. Send code stays grey until 10 digits. 390x18
+  2. Send code stays grey until 10 digits.
+
+=== TEXT 78:30307 I3 · Phone number filled 390x24
+  I3 · Phone number filled
+
+=== INSTANCE 78:30308 Screen / I3 · Phone number filled 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            What’s your number?
+            We’ll text you a 6-digit code. No password needed.
+            🇳🇬
+            +234
+            8120001122
+            Send code
+
+=== TEXT 78:30309 Send code turns ink once 10 digits are in 390x18
+  Send code turns ink once 10 digits are in
+
+=== TEXT 78:30310 1. Filled state: Send code turns ink. 390x18
+  1. Filled state: Send code turns ink.
+
+=== TEXT 78:30311 I4 · Enter the code 390x24
+  I4 · Enter the code
+
+=== INSTANCE 78:30312 Screen / I4 · Enter the code 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            Enter the code
+            Sent to +234 812 000 1122
+            4
+            8
+            2
+            Resend code in 0:29
+
+=== TEXT 78:30313 Goes to 6 digits → “Checking…” → I7 · Resend after 0:30 · back → I2 390x36
+  Goes to 6 digits → “Checking…” → I7 · Resend after 0:30 · back → I2
+
+=== TEXT 78:30314 1. Six boxes, “Sent to +234 …”, Resend code in 0:30. 390x18
+  1. Six boxes, “Sent to +234 …”, Resend code in 0:30.
+
+=== TEXT 78:30315 2. Any 6 digits in the prototype → “Checking…” → I7. 390x18
+  2. Any 6 digits in the prototype → “Checking…” → I7.
+
+=== TEXT 78:30316 I5 · Connecting to Apple or Google 390x24
+  I5 · Connecting to Apple or Google
+
+=== INSTANCE 78:30317 Screen / I5 · Connecting to Apple or Google 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            Connecting to Apple…
+
+=== TEXT 78:30318 Goes to → I7 when connected 390x18
+  Goes to → I7 when connected
+
+=== TEXT 78:30319 1. Apple / Google: spinner and “Connecting to …”, then I7. 390x36
+  1. Apple / Google: spinner and “Connecting to …”, then I7.
+
+=== TEXT 78:30320 I6 · Email instead 390x24
+  I6 · Email instead
+
+=== INSTANCE 78:30321 Screen / I6 · Email instead 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            What’s your email?
+            We’ll email you a 6-digit code. No password needed.
+            you@example.com
+            Send code
+
+=== TEXT 78:30322 Goes to Send code → I4 (email) · back → I1 390x18
+  Goes to Send code → I4 (email) · back → I1
+
+=== TEXT 78:30323 1. Same layout as phone: “What’s your email?”, Send code. 390x36
+  1. Same layout as phone: “What’s your email?”, Send code.
+
+=== TEXT 78:30324 I7 · You’re all set 390x24
+  I7 · You’re all set
+
+=== INSTANCE 78:30325 Screen / I7 · You’re all set 390x844
+          9:41
+            Cancel
+            34 Photos Selected
+            Add
+            Photos
+            Collections
+            1
+            2
+            3
+            4
+            5
+            6
+            7
+            8
+            9
+            10
+            11
+            12
+            13
+            14
+            15
+            16
+            17
+            18
+            19
+            20
+            21
+            22
+            Native iOS / Android picker · no full-library permission
+            You’re all set.
+            Your photos are uploading to your account now. Let’s build your book.
+            Build my book
+
+=== TEXT 78:30326 Goes to Build my book → /building (04) 390x18
+  Goes to Build my book → /building (04)
+
+=== TEXT 78:30327 1. “You’re all set.” “Your photos are uploading to your account now. Let’s build your book.” 390x36
+  1. “You’re all set.” “Your photos are uploading to your account now. Let’s build your book.”
+
+=== TEXT 78:30328 2. Build my book → /building. 390x18
+  2. Build my book → /building.
+
+=== TEXT 78:30329 I8 · Home with profile 390x24
+  I8 · Home with profile
+
+=== INSTANCE 78:30330 Screen / I8 · Home with profile 390x844
+          9:41
+          Keepsake
+            Gift a book
+          SATURDAY, 12 DECEMBER
+          Good morning.
+          IN PROGRESS
+          Detty December
+          34 photos · 32 pages · edited 2h ago
+          92% print-ready
+          Your shelf
+            Uni Final Year
+            Abuja Roadtrip
+            Bestie’s 21st
+            Owambe Szn
+            Detty December
+          4 editions printed · your 5th is still being written
+            Edition No. 004 · Being bound
+            Arrives Tue
+            Start a new book
+            TA
+
+=== TEXT 78:30331 Goes to TA → I9 · Gift a book (moved left) · Start a new book → /pick 390x36
+  Goes to TA → I9 · Gift a book (moved left) · Start a new book → /pick
+
+=== TEXT 78:30332 1. Profile: 36 pt ink “TA” avatar at the top right; Gift a book moves left. 390x36
+  1. Profile: 36 pt ink “TA” avatar at the top right; Gift a book moves left.
+
+=== TEXT 78:30333 2. Shelf caption: “4 editions printed…”. Welcome, covers and the tour need no account; the tour skips the gate. 390x54
+  2. Shelf caption: “4 editions printed…”. Welcome, covers and the tour need no account; the tour skips the gate.
+
+=== TEXT 78:30334 I9 · Account sheet 390x24
+  I9 · Account sheet
+
+=== INSTANCE 78:30335 Screen / I9 · Account sheet 390x844
+          9:41
+          Keepsake
+            Gift a book
+          SATURDAY, 12 DECEMBER
+          Good morning.
+          IN PROGRESS
+          Detty December
+          34 photos · 32 pages · edited 2h ago
+          92% print-ready
+          Your shelf
+            Uni Final Year
+            Abuja Roadtrip
+            Bestie’s 21st
+            Owambe Szn
+            Detty December
+          4 editions printed · your 5th is still being written
+            Edition No. 004 · Being bound
+            Arrives Tue
+            Start a new book
+            TA
+            TA
+            Tolu Adeyemi
+            +234 812 000 1122 · shelf backed up
+            Sign out
+          Sign back in anytime with the same number.
+
+=== TEXT 78:30336 Goes to Sign out → signed out · backdrop → back 390x18
+  Goes to Sign out → signed out · backdrop → back
+
+=== TEXT 78:30337 1. Account sheet: avatar, name, number · shelf backed up, Sign out pill. 390x36
+  1. Account sheet: avatar, name, number · shelf backed up, Sign out pill.
+
+=== TEXT 78:30338 09h · Text layout 390x24
+  09h · Text layout
+
+=== INSTANCE 78:30339 Screen / 09h · Text layout 390x844
+          9:41
+          Done
+          OPENING SPREAD · TITLE PAGE
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            May print soft
+            When Rema came on and we lost it.
+          1–2 of 32 · left page is your title page
+            Full bleed
+            Gallery
+            Pair
+            Grid
+            Text
+            When Rema came on and we lost it.
+            33/80
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+
+=== TEXT 78:30340 Goes to Caption tab → 09i · Text tile sets a photo-free page 390x36
+  Goes to Caption tab → 09i · Text tile sets a photo-free page
+
+=== TEXT 78:30341 1. Layout tab now has 5 tiles at 62 pt: Full bleed, Gallery, Pair, Grid, Text. 390x36
+  1. Layout tab now has 5 tiles at 62 pt: Full bleed, Gallery, Pair, Grid, Text.
+
+=== TEXT 78:30342 2. Text: no photo; centred Instrument Serif 21 heading (default “A new chapter”) and a short italic line, like the title page. 390x54
+  2. Text: no photo; centred Instrument Serif 21 heading (default “A new chapter”) and a short italic line, like the title page.
+
+=== TEXT 78:30343 09i · Text page: Caption tab 390x24
+  09i · Text page: Caption tab
+
+=== INSTANCE 78:30344 Screen / 09i · Text page: Caption tab 390x844
+          9:41
+          Done
+            A KEEPSAKE EDITION
+            Detty December
+            Lagos · 2026
+            For the crew who made December unforgettable.
+            May print soft
+            When Rema came on and we lost it.
+            When Rema came on and we lost it.
+            33/80
+            Editing
+            Heading
+            Short line
+            Style
+            Serif italic
+            Clean sans
+            Handwritten
+            Layout
+            Adjust
+            Caption
+            q
+            w
+            e
+            r
+            t
+            y
+            u
+            i
+            o
+            p
+            a
+            s
+            d
+            f
+            g
+            h
+            j
+            k
+            l
+            z
+            x
+            c
+            v
+            b
+            n
+            m
+            space
+            Done
+            Pages 1–2
+
+=== TEXT 78:30345 Goes to Done → back to Layout 390x18
+  Goes to Done → back to Layout
+
+=== TEXT 78:30346 1. On a Text page the Caption tab shows “Editing: Heading / Short line” chips and hides Place. 390x36
+  1. On a Text page the Caption tab shows “Editing: Heading / Short line” chips and hides Place.

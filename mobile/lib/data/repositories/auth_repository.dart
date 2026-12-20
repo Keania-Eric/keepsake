@@ -1,0 +1,56 @@
+import '../models/user.dart';
+import 'mock_data.dart';
+
+/// Sign-in and sign-up in one passwordless flow (I1–I9).
+abstract interface class AuthRepository {
+  Future<User?> currentUser();
+
+  /// Texts or emails a 6-digit code to [to].
+  Future<void> sendCode(String to);
+
+  /// Checks [code] for [to] and signs in.
+  Future<User> verify({required String to, required String code});
+
+  Future<User> connect(SignInProvider provider);
+
+  Future<void> signOut();
+}
+
+/// In-memory auth: any 6 digits pass (I4: "Any 6 digits in the prototype").
+class MockAuthRepository implements AuthRepository {
+  MockAuthRepository({this.user, this.delay = Duration.zero});
+
+  User? user;
+  final Duration delay;
+
+  Future<void> _latency() async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+  }
+
+  @override
+  Future<User?> currentUser() async => user;
+
+  @override
+  Future<void> sendCode(String to) => _latency();
+
+  @override
+  Future<User> verify({required String to, required String code}) async {
+    await _latency();
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      throw ArgumentError.value(code, 'code', 'needs 6 digits');
+    }
+    return user = MockData.account(contact: to.contains('@') ? null : to);
+  }
+
+  @override
+  Future<User> connect(SignInProvider provider) async {
+    await _latency();
+    return user = MockData.account();
+  }
+
+  @override
+  Future<void> signOut() async {
+    await _latency();
+    user = null;
+  }
+}

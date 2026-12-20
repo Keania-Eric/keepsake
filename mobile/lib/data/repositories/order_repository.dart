@@ -1,0 +1,121 @@
+import '../models/book.dart';
+import '../models/checkout.dart';
+import '../models/order.dart';
+import 'mock_data.dart';
+
+abstract interface class OrderRepository {
+  /// The order still in production or transit, if any.
+  Future<Order?> activeOrder();
+
+  /// The delivery form as last left, or the prefilled one.
+  Future<DeliveryDetails> delivery(DeliveryFor forWhom);
+
+  /// Remembers which form is in use and what it says.
+  Future<void> saveDelivery(DeliveryDetails details);
+
+  /// The form chosen last (12 → 13).
+  Future<DeliveryDetails> chosenDelivery();
+
+  /// Who to send the receipt and tracking to (13).
+  Future<String> contact();
+
+  Future<void> saveContact(String contact);
+
+  /// The guided tour's demo (H): nothing placed after [beginDemo] survives
+  /// [endDemo].
+  Future<void> beginDemo();
+  Future<void> endDemo();
+
+  /// Takes payment (mocked) and starts production of [book].
+  Future<Order> place({
+    required Book book,
+    required DeliveryDetails delivery,
+    required PayMethod method,
+  });
+}
+
+class MockOrderRepository implements OrderRepository {
+  MockOrderRepository({DateTime Function()? clock, this.delay = Duration.zero})
+    : _clock = clock ?? DateTime.now,
+      _order = MockData.activeOrder((clock ?? DateTime.now)());
+
+  final DateTime Function() _clock;
+  Order? _order;
+  final Duration delay;
+
+  final _forms = <DeliveryFor, DeliveryDetails>{};
+  DeliveryFor _chosen = DeliveryFor.gift;
+  String _contact = MockData.contact;
+
+  (Order?, DeliveryFor)? _checkpoint;
+
+  @override
+  Future<void> beginDemo() async => _checkpoint = (_order, _chosen);
+
+  @override
+  Future<void> endDemo() async {
+    final c = _checkpoint;
+    if (c == null) return;
+    _order = c.$1;
+    _chosen = c.$2;
+    _checkpoint = null;
+  }
+
+  Future<void> _latency() async {
+    // A zero-length delay never fires under fake async.
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+  }
+
+  @override
+  Future<Order?> activeOrder() async {
+    await _latency();
+    return _order;
+  }
+
+  @override
+  Future<DeliveryDetails> delivery(DeliveryFor forWhom) async {
+    await _latency();
+    return _forms[forWhom] ?? MockData.delivery(forWhom);
+  }
+
+  @override
+  Future<void> saveDelivery(DeliveryDetails details) async {
+    _forms[details.forWhom] = details;
+    _chosen = details.forWhom;
+  }
+
+  @override
+  Future<DeliveryDetails> chosenDelivery() => delivery(_chosen);
+
+  @override
+  Future<String> contact() async => _contact;
+
+  @override
+  Future<void> saveContact(String contact) async => _contact = contact;
+
+  @override
+  Future<Order> place({
+    required Book book,
+    required DeliveryDetails delivery,
+    required PayMethod method,
+  }) async {
+    await _latency();
+    final now = _clock();
+    final order = Order(
+      id: 'order-${now.microsecondsSinceEpoch}',
+      bookId: book.id,
+      edition: (_order?.edition ?? 0) + 1,
+      stage: OrderStage.printing,
+      arrival: DateTime(now.year, now.month, now.day + 5),
+      placedAt: now,
+      deliverTo: delivery.isGift
+          ? 'Gift to ${delivery.name}, ${delivery.area}'
+          : 'To you, ${delivery.area}',
+      recipient: delivery.name,
+      isGift: delivery.isGift,
+      total: Quote.of(book, delivery).total,
+    );
+    _order = order;
+    return order;
+  }
+}

@@ -1,0 +1,98 @@
+# Status
+
+_Keep this short. Overwrite stale lines rather than appending a history._
+
+**Phase:** 4 (screens), approved 2026-12-19. Built: 01 Welcome, 02 Home, 02a tour prompt, 03 Pick photos, 04 Building your book, 05 Name your book, 06 Your book + 06a More menu, 07/07b/07c Pick a cover, 08 Format & cover, 09–09l Edit a spread, 10–10f All pages, 11/11a/11b Preview, 12–14a Checkout, 15–15c Order tracker. I1–I9 Sign-up, T1–T4 Tour. `tool/figma_diff.py` built (see design/README.md). Final gate passed 2026-12-21, and the 5 ui-reviewer majors are fixed. **Next: review sheets / your call.**
+**Last updated:** 2026-12-19 (06 done)
+
+## Done
+- Claude Code setup: `CLAUDE.md`, skills (`figma-to-flutter`, `visual-validate`), agents (`figma-analyst`, `ui-reviewer`), docs.
+- Flutter 3.50.3 stable / Dart 3.14.3 at `~/development/flutter`, on PATH via `~/.bashrc`.
+- Phase 1 scaffold: project `keepsake`, bundle ID `com.keepsake.app` (Android + iOS). Packages `material_ui`, `go_router`, `provider`, `flutter_svg`. Strict lints. Folder skeleton. `KeepsakeApp` + `appRouter` + bare `AppTheme`.
+- Test harness: `test/flutter_test_config.dart` (loads bundled fonts), `test/helpers/golden.dart` (`pumpGolden`, `expectNoOverflow`). Both are proven: goldens render at 375×812, and the overflow check fails on a real overflow.
+- Gate (Phase 4, 01–09): format and analyze clean, 260 tests pass (22 component + 60 screen goldens). ui-reviewer: Phase 3, 04, 05 and 06 passes, no blockers.
+- Phase 4 foundation: `core/router/` (named routes, `pushPage` transition, `PendingScreen` for unbuilt routes, gallery debug only); `data/` models `Book`, `SpineDesign`, `Order` + `MockBookRepository` / `MockOrderRepository` (injected clock); `core/utils/` `view_state.dart`, `formatters.dart`; `test/helpers/screen.dart` (`pumpScreen`, `expectScreenFits`, `fixedClock`).
+- Phase 2 (2026-12-19): Figma MCP used 3 calls this month (`create_session`, `get_metadata`, a failed `get_variable_defs`). After that we switched to the REST API (`tool/figma_fetch.py`, 5 calls).
+- Cached: `design/raw/file.json` (all 4 pages), handoff and design-guide text outlines, `design/screens/` (60 × 1x + @2x, cropped to 390×844), `raw/image_fills/` (49 originals).
+- Written: `design/INDEX.md` (screens, flow, features, component inventory, open questions) and `design/tokens.md` (colour, type, spacing, radius, elevation, motion).
+- Assets: 20 icons in `assets/icons/`; 7 covers + 7 spines at 1x/2x/3x in `assets/images/books/`; `flag_ng`, `tour_glove` (1x/2x/3x). Fonts include Noto Sans/Serif fallbacks for ₦ and ″.
+- Fonts: DM Sans (variable) and Instrument Serif, regular + italic, in `assets/fonts/` and registered in pubspec. `test/fonts_test.dart` checks loading and the weight axis. Gate: format and analyze clean, 6/6 tests pass.
+
+## Blocked / needs user
+- [ ] Optional: revoke the Figma token once Phase 2 is approved (a re-fetch needs a new one).
+- [ ] Optional: Android Studio + SDK for emulator or device runs. Not needed for analyze, tests or goldens.
+- [ ] Optional: `.claude/settings.json` allowlist for `flutter analyze/test`, `dart format` and `visual_diff.py`. Auto mode blocked Claude from writing it.
+
+## Next
+- Design questions answered (INDEX.md): mock sign-up/payment, custom picker on demo photos, book fonts bundled (Liberation Serif = Classic, Caveat = Handwritten; `test/fonts_test.dart`), 3D flip without a package, landing page after the app.
+- Next: open; see the remaining minors below. Figma checked 2026-12-21 with `figma_diff.py --check`: unchanged since the 17 Dec cache. [ASSUMPTION]s to review are tagged in DECISIONS.md (05, 06a, 07 Linen, 08 names, 09 tap model).
+- Optional: ui-reviewer pass on 01/02; subset the Noto fallbacks (about 1.1 MB saved, needs `fonttools`).
+
+## Known issues
+- The Figma file is an html→Figma import of the Framer prototype: generic layer names, per-letter text frames, no Auto Layout. Specs are built from the renders and the handoff notes.
+- Live preview is web only (debug `web-server`); no Android SDK. Web rendering is close to, not identical to, a phone. Goldens remain the visual check.
+- Goldens render light text slightly heavier and dark text slightly lighter than Figma (test-renderer text gamma). Expect a 2–6% baseline diff on text-heavy crops.
+- `AppTypography` must set `fontVariations: [FontVariation.weight(w)]` on DM Sans styles: `fontWeight` alone won't change a variable font.
+- Welcome cover PNG (`cover_detty_december`) crops the photo tighter than the Figma render; re-export the cover if it matters.
+
+## Components built
+Tokens: `core/theme/` app_colors, app_typography, app_spacing, app_radii, app_shadows, app_motion, app_theme; `core/utils/` context_ext (`context.colors` / `context.text`), assets.
+Tools: `tool/figma_node.py` (node spec from cached JSON), `tool/crop_component.py` (Figma reference crop), `tool/review_sheet.py` (review images), `tool/visual_diff.py`. Gallery: `/dev/gallery` (debug only).
+| Component | File | Golden vs Figma |
+|---|---|---|
+| AppPressable (0.97 press) | app_pressable.dart | n/a |
+| AppButton primary / secondary / light / disabled, 56 / 52 / 48 | app_button.dart | 2.0 / 2.0 / 2.3 / 0.6% |
+| AppPillButton | app_pill_button.dart | 6.0%* |
+| AppNavBar + AppNavAction + AppNavIconAction | app_nav_bar.dart | 1.5% |
+| AppSegmentedControl (tabs / segmented) | app_segmented_control.dart | 2.0 / 2.6% |
+| AppSwitch | app_switch.dart | widget test only |
+| AppSheet + showAppSheet | app_sheet.dart | widget test only |
+| AppUndoToast | app_undo_toast.dart | 14.6%* |
+| Cards: Draft / Score / Checklist / Chapters / Order status | cards/ | 12.9† / 7.0 / 5.9 / 6.7 / test only |
+| AppWarningCard + AppPhotoBadge | app_warning_card.dart | 8.6% |
+| Choices: layout tile / format card / swatches / type | choices/ | 2.4 / 12.4* / 6.2 / 2.9% |
+| Inputs: radio card (card / bank), underline field, phone field | inputs/ | 4.3 / 6.4% · phone: test only |
+| AppShelfSpine | book/app_shelf_spine.dart | via 02 Home |
+| AppBookThumb (thumb 74 / hero 150 with cover type) | book/app_book_thumb.dart | via 02 / 05 |
+| AppIdeaChip (✦ sparkle SVG) | app_idea_chip.dart | via 05 |
+| AppStateMessage (empty / failed) | app_state_message.dart | tests only |
+| Pages: photo slot, bin, avatar, sheet option | app_photo_slot / app_bin / app_avatar / app_sheet_option | tests only |
+| Tour: tip / dialog | tour/ | 15.3* / 12.7%* |
+\* Remaining diff is background (linen texture, photo grid behind the scrim) plus text gamma. The light button is now 2.3% with the Google "G" icon.
+† No demo photo in the golden's cover window.
+
+## Screens built
+Review sheets: `design/review/screen_<slug>.png` (Figma | Flutter).
+| Screen | Files | Golden vs Figma |
+|---|---|---|
+| 01 Welcome | features/welcome/ (`WelcomeShelf`) | 6.7% (text gamma, cover crop) |
+| 02a Quick tour prompt | features/picker/widgets/tour_prompt.dart, features/tour/tour_controller.dart | 3.5% |
+| 03 Pick photos | features/picker/ (`PickerViewModel`, `PickerBar`, `PickerTile`), core/theme/app_system.dart | 4.2% (Figma annotation pill, home bar) |
+| 04 Building your book | features/building/ (`BuildingViewModel`, `BookAssembly`, `BookAssemblyLoop`, `BookPage`, `BuildingProgressLine`), core/theme/app_book.dart | 4.4 / 5.8 / 5.1% (chapter states by design, status/home bar, text gamma) |
+| 05 Name your book | features/name/ (`NameViewModel`, `NameContent`, `NameTitleField`, rename mode); core `AppIdeaChip`, `AppStateMessage`, `AppBookThumb` hero geometry | ~6% above the keyboard line (now sand cover vs Figma sage, text gamma); full frame higher because the OS keyboard isn't drawn |
+| 07 Pick a cover (07b/07c) | features/cover/ (`CoverViewModel`, `CoverCarousel`, `TemplateDetails`, `TemplateStrip`); core `AppCoverFace`, `AppCoverBook`, `AppFillOrScroll`, segmented `compact`; `features/shared/DraftViewModel` | 12.1 / 11.1 / 9.3% (Linen drawn as espresso cloth vs Figma's cream, photo crops) |
+| T1–T4 Tour | features/tour/ (`TourController` stages, `TourLayer`/`TourTarget`, `TourModal`); core/widgets/tour/ `AppTourSpotlight`; demo rollback in repos | T1 6%, T2 8%, T4 5%; T3 31% (Figma card offset) |
+| I1–I9 Sign-up | features/sign_up/ (sheet over Pick: start, phone/email, code, connecting, done); `AuthRepository`; Home avatar + account sheet | 1–6% |
+| 15–15c Order tracker | features/track/ (`TrackViewModel` + steps, `Timeline`, `TrackRide`, `BinderyPeekCard`/viewer, help sheet); /track?from=order | 9–12%; 15c 31% (Figma mid-transition) |
+| 12–14a Checkout | features/delivery/, payment/, placed/; data `checkout.dart` (DeliveryDetails, PayMethod, Quote), OrderRepository place/delivery/contact | 12 4–6%, 13 7–13%, 14 9–12% |
+| 11, 11a, 11b Preview | features/preview/ (`PreviewViewModel` + leaves, `FlipBook`, `LeafView`, `ReadyPanel`, `PeekPanel`, leave sheet); /preview?peek=1 | 16–17% (cover colour) |
+| 10–10f All pages | features/pages/ (`PagesViewModel`, `PagesGrid`, `SpreadThumb`, `BinTarget`, `PagesFooter`, `RemoveSheet`) | 17–27% (mock spread contents) |
+| 09–09l Edit a spread | features/edit/ (`EditViewModel`, `SpreadPager`/`SpreadCanvas`, `PageCanvas`, `CropOverlay`, Layout/Adjust/Caption panels, `AddPhotoSheet`); data `Spread`/`BookPage`, `MockSpreads`; tile `title`/`small` | 6–13%; 09b 23%, 09c/09i ~31%, 09e ~39% (keyboard, sheet) |
+| 08 Format & cover | features/format/ (`FormatViewModel`, `FormatBookRender`, `DetailRow`, `FormatFooter`) | 6.8% |
+| 06 Your book + 06a More menu | features/book/ (`BookViewModel`, `BookContent`, `ChapterStrip`, `MoreMenu`); `AppBookThumb` large geometry, ring ticks | 5.5 / 5.1% (strip photo crops, text gamma) |
+| 02 Home · Your shelf | features/home/ (`HomeViewModel`, `HomeShelf`), core/widgets/book/app_shelf_spine.dart | 5.8% (text gamma) |
+
+
+
+## Final gate (2026-12-21)
+- Format clean, analyze clean, 261 Flutter tests + 3 tool tests pass. All 60 screens have review sheets in `design/review/screen_*.png`.
+- ui-reviewer (partial pass; it covered 09b/c/e/i, 05, 10a/b, 11 and T3 in depth): **ship after fixes**, no blockers.
+- Rejected: nav title should be 15 pt. Figma uses 13.5/18.9 on every nav bar except 09e.
+- Majors fixed (2026-12-21):
+  - 09e: the sheet is a fixed 470 pt (top y=374) with a scrolling grid, and the soft chip shows only on a lone photo.
+  - 10a/10b: `DragGhost` sits under the bin, so the active bin is visible.
+  - 09c/09i: rows match Figma within 1 pt, Style is back above the keyboard, and the caption has a blush mark while editing.
+  - 09b: helper, sheet, Zoom, Swap and Done are within 2 pt of Figma.
+  - 11: the fold uses the cloth colour. The cover follows the user's choice (logged).
+- User request: zoom and pan stay inside the photo frame (09b), and zooming out re-clamps the pan.
+- Minor, open: T3 glove placement; a few `sN + k` offsets left in `caption_panel.dart`; edit files split 2026-12-21 (`caption_controls`, `page_blocks`, `editor_body`); all under 300 lines. The 09b "0 left" is mock data, since the demo book uses every photo. Not yet reviewed individually: 07, 08, 12–15, I1–I9, T1/T2/T4. Their diffs are 1–13% except 15c (logged).

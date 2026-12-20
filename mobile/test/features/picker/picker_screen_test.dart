@@ -1,0 +1,102 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsake/data/repositories/auth_repository.dart';
+import 'package:keepsake/data/repositories/mock_data.dart';
+import 'package:keepsake/features/picker/picker_screen.dart';
+import 'package:keepsake/features/tour/tour_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/screen.dart';
+
+Finder _tile(int i) => find.byKey(Key('picker.tile.photo-${i + 1}'));
+
+void main() {
+  testWidgets('tour prompt: No thanks declines and shows the picker', (
+    tester,
+  ) async {
+    final tour = TourController();
+    await pumpScreen(tester, const PickerScreen(), tour: tour);
+    expect(find.text('Quick tour?'), findsOneWidget);
+    await tester.tap(find.text('No thanks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick tour?'), findsNothing);
+    expect(tour.answered, isTrue);
+    expect(tour.active, isFalse);
+    expect(find.text('Select Photos'), findsOneWidget);
+  });
+
+  testWidgets('tour prompt: Show me around starts the demo selection', (
+    tester,
+  ) async {
+    final tour = TourController();
+    await pumpScreen(
+      tester,
+      const PickerScreen(),
+      tour: tour,
+      reduceMotion: true,
+    );
+    await tester.tap(find.text('Show me around'));
+    await tester.pumpAndSettle();
+    expect(tour.active, isTrue);
+    expect(find.text('34 Photos Selected'), findsOneWidget);
+  });
+
+  testWidgets('tapping tiles numbers them in order', (tester) async {
+    await pumpScreen(tester, const PickerScreen(showTourPrompt: false));
+    await tester.tap(_tile(2));
+    await tester.tap(_tile(0));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: _tile(2), matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: _tile(0), matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(find.text('2 Photos Selected'), findsOneWidget);
+    await tester.tap(_tile(2));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: _tile(0), matching: find.text('1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Add is disabled under 20, then opens building', (tester) async {
+    await pumpScreen(
+      tester,
+      PickerScreen(
+        showTourPrompt: false,
+        initialSelection: MockData.library.take(19).toList(),
+      ),
+      auth: MockAuthRepository(user: MockData.account()),
+    );
+    await tester.tap(find.byKey(const Key('picker.add')));
+    await tester.pumpAndSettle();
+    expect(find.text('stub:building'), findsNothing);
+    await tester.tap(_tile(20));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('picker.add')));
+    await tester.pumpAndSettle();
+    expect(find.text('stub:building'), findsOneWidget);
+  });
+
+  testWidgets('Collections tab shows the empty note', (tester) async {
+    await pumpScreen(tester, const PickerScreen(showTourPrompt: false));
+    await tester.tap(find.byKey(const Key('picker.tab.collections')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No collections yet'), findsOneWidget);
+    expect(find.byKey(const Key('picker.grid')), findsNothing);
+  });
+
+  testWidgets('fits small and large phones at 1.3x text', (tester) async {
+    await expectScreenFits(tester, const PickerScreen());
+    await expectScreenFits(
+      tester,
+      PickerScreen(
+        showTourPrompt: false,
+        initialSelection: MockData.figmaSelection(),
+      ),
+    );
+  });
+}

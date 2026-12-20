@@ -1,0 +1,930 @@
+
+=== FRAME 78:40193 Keepsake design guide 1440x4439
+<swatch #FAF9F6 var=VariableID:78:42949>
+    KEEPSAKE · DESIGN GUIDE · V1
+    Calm paper, loud memories.
+    Keepsake turns a Gen Z camera roll into a printed book in under five minutes. The interface stays quiet and paper-like so the photos can be loud. This guide covers the rules that keep every screen feeling like the same product.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      01
+      Principles
+        Photos are the loudest thing
+        UI is paper and ink. Colour comes from people’s photos, never from buttons or badges.
+        One decision per screen
+        Each step asks one thing. Defaults are smart, so most people only press Continue.
+        Feel the object
+        Books have weight: page edges, cloth, shadow, a curl when you turn. Make it feel like holding the real thing.
+        Celebrate quietly
+        Progress is rewarded with print-ready scores, edition numbers and a growing shelf. No confetti, no points.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      02
+      Colour
+    Bound as Figma variables in “Keepsake Color”. Ink on paper for UI; terracotta accent only for attention (warnings, current step, live progress). Never use accent for primary buttons.
+        <swatch #FAF9F6 var=VariableID:78:42949>
+        paper
+        #FAF9F6 · App background
+        <swatch #F1EDE5 var=VariableID:78:42943>
+        paper-deep
+        #F1EDE5 · Stages, sheets, chips
+        <swatch #1C1C1C var=VariableID:78:42944>
+        ink
+        #1C1C1C · Text, primary buttons
+        <swatch #6B665F var=VariableID:78:42939>
+        ink-muted
+        #6B665F · Secondary text
+        <swatch #A39E95 var=VariableID:78:42941>
+        ink-faint
+        #A39E95 · Hints, counters
+        <swatch #DDD7CC var=VariableID:78:42947>
+        hairline
+        #DDD7CC · 0.5–1px borders
+        <swatch #B5603F var=VariableID:78:42938>
+        accent
+        #B5603F · Attention only
+        <swatch #F3E4DB var=VariableID:78:42948>
+        accent-soft
+        #F3E4DB · Warning surfaces
+        <swatch #D9CBB3 var=VariableID:78:42945>
+        oatmeal
+        #D9CBB3 · Cover shade
+        <swatch #8A9A7B var=VariableID:78:42946>
+        sage
+        #8A9A7B · Cover shade
+        <swatch #4A3426 var=VariableID:78:42940>
+        espresso
+        #4A3426 · Cover shade
+        <swatch #3A3A3A var=VariableID:78:42950>
+        charcoal
+        #3A3A3A · Cover shade
+        <swatch #5F7A52 var=VariableID:78:42942>
+        success
+        #5F7A52 · Delivered states
+    <swatch #DDD7CC var=VariableID:78:42947>
+      03
+      Typography
+    Instrument Serif for anything a person would read in the printed book (titles, chapters, captions). DM Sans for anything that is app UI (labels, buttons, prices). Never mix within a line.
+          Display
+          Instrument Serif 44/46, −1
+        Your camera roll, bound.
+          Title
+          Instrument Serif 32/36, −0.5
+        What should we call it?
+          Heading
+          Instrument Serif 24/28
+        Detty December
+          Body
+          DM Sans 15/22
+        Pick 20 to 60 photos. We lay them out for you.
+          Body Medium
+          DM Sans Medium 15/22
+        Continue to payment
+          Label
+          DM Sans Medium 13/18
+        Cover style
+          Caption
+          DM Sans 12/16
+        34 photos · 32 pages · edited 2h ago
+          Overline
+          DM Sans Medium 11/14, +8%
+        YOUR BOOK IS READY
+    <swatch #DDD7CC var=VariableID:78:42947>
+      04
+      Space, shape and lines
+        8-point grid
+        Screen margins 24. Card padding 16. Section gaps 24–40. Bottom CTA sits 96px above the screen bottom.
+        Radius
+        Buttons 28 (pill). Cards 14–16. Sheets 24 top. Chips 12–16. Photos 0: prints have square corners.
+        Hairlines
+        0.5px on dividers, 1px on cards, 1.5px ink stroke means selected. No heavy borders anywhere.
+        Touch targets
+        Minimum 44×44. Primary button 56 tall, full width. One primary button per screen.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      05
+      Core components
+    Main components live on the Keepsake v1 page (Components frame). Instances below.
+      [instance 78:40347 Button 300x56]
+      [instance 78:40348 Button 300x56]
+      <swatch #1C1C1C var=VariableID:78:42944>
+        Selected
+        Option
+      <swatch #1C1C1C var=VariableID:78:42944>
+        <swatch #FAF9F6 var=VariableID:78:42949>
+        Bottom sheet
+        24 radius, grab handle, segmented tabs (Layout · Adjust · Caption). Max 3 tabs. Never stack sheets.
+        Print-ready ring
+        60px ring, ink on hairline. Number in Heading serif. Below it, a checklist of fixes with one-tap actions.
+        Advisory card
+        accent-soft background, accent icon, one title, one sentence, max two text actions. Used for low-res and crop warnings.
+        Shelf
+        Spines are 24–40px wide, 120–160 tall, rotated serif title. Drafts show as a dashed spine in accent.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      06
+      Rendering books
+    The book must feel real. Every cover, spine and page uses the same recipe so they look like one set.
+        Page block
+        Four 0-blur drop shadows at +2…+5px alternating cream (#EDE6D8) and taupe (#C9BFAE), then one soft shadow (y 16, blur 26, 22%).
+        Cover material
+        Linen: texture image, Multiply 45%. Printed styles (Petal, Bold shapes, Pressed bloom, Photo wrap): smooth, no texture.
+        Light
+        Left-to-right gradient: white 14% → clear → black 14%. Hinge: 1px dark line at 7.5% width plus 1px light line beside it.
+        Pages
+        Paper texture Multiply 55%. Centre gutter shadow 3% of spread width. Photos get a 1px soft shadow, never rounded corners.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      07
+      Motion and haptics
+        Ease out, 240ms
+        Default transition. Sheets 320ms spring (damping 0.9). Nothing bounces more than once.
+        Book build
+        Pages drop onto the stack 80ms apart; spine thickens as the count rises. Light haptic per chapter completed.
+        Page curl
+        Real curl with shadow on swipe. Medium haptic when a page lands.
+        Lock-in
+        Photo snapping into a frame: soft haptic and a 1.02 scale pulse. Print-ready 100%: success haptic, ring closes.
+    <swatch #DDD7CC var=VariableID:78:42947>
+      08
+      Voice
+    Warm, short, a little playful. Sounds like a friend who is good at design, not a bank.
+      <swatch #F1EDE5 var=VariableID:78:42943>
+        Do
+        Off to the bindery.
+        This photo may print soft.
+        What should we call it?
+        Your fifth edition is joining the shelf.
+      <swatch #F3E4DB var=VariableID:78:42948>
+        Don’t
+        Order #4471 submitted successfully!
+        ERROR: Image resolution below 250 DPI
+        Enter album title (required)
+        Congrats!! You earned 50 points 🎉
+    <swatch #DDD7CC var=VariableID:78:42947>
+      09
+      Quiet gamification
+    Rewards are things you would keep, not points.
+        Print-ready score
+        0–100. Rises as people fix blurry photos, add a title and spine. 100% unlocks the ring-close moment.
+        Chapters
+        Auto-grouped by date and place. Naming them is optional but nudged, and counts toward the score.
+        Editions and shelf
+        Each order gets an Edition No. and a spine on the home shelf. The shelf is the trophy case.
+        Delivery story
+        Tracker shows real moments (“A peek from the bindery”). Gifting adds a note card and hides the price.
+
+=== FRAME 78:40443 01 · Foundations 2164x2579
+      KEEPSAKE · DEVELOPER HANDOFF
+      Foundations
+      Colour, type, grid, spacing, radius, elevation, motion and icon tokens. Colour and type are also saved as Figma variables and text styles.
+          Colour
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Ink
+            #1C1C1C
+            Primary text, primary buttons, selected borders
+            Text/Secondary
+            #6B6862
+            Body copy, meta
+            Text/Muted
+            #55524C
+            Secondary labels on cards
+            Text/Tertiary
+            #8C8880
+            Field labels, counters
+            Text/Disabled
+            #A9A59D
+            Queued / unavailable
+            Accent
+            #C4532F
+            Terracotta: status labels, issues, tour labels, destructive
+            Accent/Tint
+            #F6DCD0
+            Warning card background
+            Peach
+            #FFB892
+            Tour spotlight ring and glow
+            Surface/Paper
+            #F2F1ED
+            Screen background (with 5% linen texture)
+            Surface/Sheet
+            #F6F4F0
+            Bottom sheets, editor panel
+            Surface/Card
+            #FFFFFF
+            Cards, active tab pill, tip card
+            Surface/Sunken
+            #EEEBE5
+            Layout tiles, inactive chips
+            Line/Strong
+            #D8D2C6
+            Progress track, to-do segments
+            Line/Default
+            rgba(0,0,0,0.12)
+            Card borders, dividers
+            Tile/Placeholder
+            #CFCAC0
+            Empty photo slots
+            System/Blue
+            #2F7CF6
+            Native photo picker only
+          Cover shades (book colours)
+            Cover/Sand
+            #D9CFBD
+            Cover/Terracotta
+            #C2512F
+            Cover/Espresso
+            #4A2E22
+            Cover/Sage
+            #8A9B78
+            <swatch #3A3A3A var=VariableID:78:42950>
+            Cover/Charcoal
+            #3A3A3A
+          Type
+          Two families: Instrument Serif (display, titles, captions on the book) and DM Sans (UI). Sizes in pt.
+            Display/XL
+            Instrument Serif · 41/44 · 400 · tracking -1.5%
+            Off to the bindery.
+            Display/L
+            Instrument Serif · 30/34 · 400 · tracking -1.5%
+            Your book is taking shape
+            Title
+            Instrument Serif · 23/28 · 400 · tracking -1.5%
+            Detty December
+            Title/S
+            Instrument Serif · 21/26 · 400 · tracking -1.5%
+            Order confirmed
+            Caption/Serif
+            Instrument Serif Italic · 17/22 · 400 · tracking 0
+            When Rema came on and we lost it.
+            Button
+            DM Sans · 16.5/20 · 600 · tracking -1%
+            Start a new book
+            Body/L
+            DM Sans · 16/22 · 400 · tracking 0
+            14 Bourdillon Road, Ikoyi
+            Nav title
+            DM Sans · 15/20 · 500 · tracking 0
+            Your book
+            Body
+            DM Sans · 15/22 · 400 · tracking 0
+            Pick 20 to 60 photos.
+            Body/S
+            DM Sans · 13.5/19 · 400 · tracking 0
+            Fix 2 things to reach 100%
+            Label
+            DM Sans · 12.5/17 · 400 · tracking 0
+            34 photos · 32 pages
+            Caption
+            DM Sans · 11.5/16 · 400 · tracking 0
+            No sign-up needed until checkout
+            Eyebrow
+            DM Sans · 11/14 · 500 · tracking 12%
+            CHAPTERS WE FOUND
+          Grid
+            Status bar · 54
+            Home indicator · 34
+            Layout grid (applied to every screen frame)
+            Columns: 4, stretch, margin 24, gutter 16 (column = 73.5 pt).
+            Baseline: 8 pt rows. Spacing values come from the 4 pt scale.
+            Safe areas: top 54, bottom 34. Primary buttons sit 40 pt above the home indicator.
+            Sheets: full width, radius 28 top corners, content inset 16 (editor) or 24 (modal sheets).
+            Screens are absolutely positioned in the prototype; use stacks in code with the spacing shown in each frame.
+          Spacing
+            space/4
+            4 pt
+            space/8
+            8 pt
+            space/12
+            12 pt
+            space/16
+            16 pt
+            space/20
+            20 pt
+            space/24
+            24 pt
+            space/32
+            32 pt
+            space/40
+            40 pt
+            space/56
+            56 pt
+          Radius
+            radius/xs
+            3 pt
+            Photo thumbs, spread tiles
+            radius/sm
+            6 pt
+            Small thumbs, chips in grids
+            radius/md
+            12 pt
+            Cards, fields
+            radius/lg
+            14 pt
+            Layout tiles, tool buttons, toast
+            radius/xl
+            20 pt
+            Tour tip card
+            radius/2xl
+            24 pt
+            Modal card
+            radius/sheet
+            28 pt
+            Sheet top corners; 56-high buttons (pill)
+            radius/full
+            999 pt
+            Pills, swatches, avatars
+          Elevation
+            elev/hairline
+            rgba(0,0,0,0.06) 0 1px 2px
+            Pills, small cards
+            elev/card
+            rgba(40,30,20,0.18) 0 2px 3px, rgba(40,30,20,0.12) 0 6px 12px
+            Raised cards, tip card
+            elev/book
+            rgba(40,30,20,0.16) 0 2px 3px, rgba(40,30,20,0.13) 0 12px 22px, rgba(40,30,20,0.08) 0 26px 44px
+            Books and covers (contact + soft shadow)
+            elev/print
+            rgba(40,30,20,0.35) 0 6px 14px -8px
+            Spines, mounted prints
+            inset/pressed
+            rgba(70,50,25,0.16) 0 1px 2px inset, rgba(255,255,255,0.7) 0 -0.5px 0 inset
+            Mount windows, pressed wells
+          Motion
+            Screen push
+            New screen slides in from the right (100% → 0) while the old one moves to −28%. 0.42 s tween, ease (0.32, 0.72, 0, 1).
+            Cover style switch
+            Crossfade, no slide.
+            Appear (native layers)
+            0.35 s tweens, short staggered delays.
+            Press
+            Scale 0.97 over 0.08 s on every tappable element.
+            Bottom sheet
+            Slides up 0.3 s; backdrop fades 0.25 s; actions run 0.28 s after the sheet closes.
+            Modal card (tour prompt, end card)
+            Backdrop fade 0.18 s; card rises 12 pt over 0.22 s, ease (0.2, 0.8, 0.2, 1).
+            Selection badge
+            Spring pop from scale 0.2.
+            Leaf turn (building, preview)
+            0.9 s 3D page turn with shading, sheen and cast shadow.
+            Score ring
+            Counts up with ease (0.22, 1, 0.36, 1); pulses to 1.1 at the 50 and 100 ticks (0.35 s).
+            Tour spotlight
+            Hole moves 0.2 s; peach ring rotates every 2.6 s (linear); glow breathes every 2 s.
+            Page drag
+            Hold 260 ms (touch) to pick up; slots reflow 0.24 s; count rolls 0.22 s.
+            Undo toast
+            Rises 8 pt in 0.18 s; hides after 4.5 s.
+          Icons
+          Stroke 1.3–1.5 pt, Ink, 16–24 pt boxes. Exported SVGs.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            icon/status-bar
+            icon/gift
+            <swatch #1C1C1C var=VariableID:78:42944>
+            icon/check-filled
+            icon/progress-ring
+            icon/circle-empty
+            icon/key-delete
+            icon/back-chevron
+            icon/circle-outline
+            <swatch #1C1C1C var=VariableID:78:42944>
+            icon/check-filled-small
+            icon/alert
+            icon/close
+            icon/preview-light
+            <swatch #1C1C1C var=VariableID:78:42944>
+            icon/radio-on
+            icon/radio-off
+
+=== FRAME 78:41200 02 · Components & states 2460x3771
+      KEEPSAKE · DEVELOPER HANDOFF
+      Components & states
+      Every reusable piece, cut from the real screens. Each one is a Figma component; states sit side by side.
+          Navigation
+          Status bar and nav bars. Nav: 44 high, back/close 24 icon at x 16, title centred (Nav title), action right at 16.
+            Status bar
+            9:41
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 02-home · 390×54
+            Nav bar · back + title + more
+            Your book
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 06-your-book · 390×44
+            Nav bar · close (from order)
+            Edition No. 005
+            Help
+            From 15-track-order · 390×44
+            Nav bar · back (from home)
+            Edition No. 005
+            Help
+            From 15-track-home · 390×44
+          Buttons
+          Primary: Ink fill, white Button text, 56 high, full pill. Secondary: 1px Ink border, transparent. Pill: 34 high, Line/Default border, 16 icon + Label.
+            Button / Primary
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Start a new book
+            From 02-home · 354×68
+            Button / Secondary
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Looks perfect, continue
+            Your book is safe. Save it as a draft and pick up where you left off, or keep going.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Save as draft
+            From 11-preview-exit · 356×62
+            Button / Pill
+            Gift a book
+            From 02-home · 130×48
+          Controls
+          Tabs and segmented controls: Surface/Sunken track, white active pill with elev/hairline. Switch: 51×31, Ink when on.
+            Tabs · Layout active
+            Layout
+            Adjust
+            Caption
+            From 09-edit · 344×44
+            Tabs · Adjust active
+            Layout
+            Adjust
+            Caption
+            From 09-edit-adjust · 344×44
+            Tabs · Caption active
+            Layout
+            Adjust
+            Caption
+            From 09-edit-caption · 344×44
+            Segmented · For me
+            For me
+            Send as a gift
+            From 12-delivery-forme · 366×46
+            Segmented · Gift
+            For me
+            Send as a gift
+            From 12-delivery · 366×46
+            Switch · on (in card)
+            My cover spelling, spine text and photo crops are ready for print.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 11-preview · 354×86
+          Choices
+          Selected = 1.5 pt Ink border on white. Default = Line/Default border or Surface/Sunken fill.
+            Layout tiles · Gallery selected
+            Full bleed
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Gallery
+            Pair
+            Grid
+            From 09-edit · 366×128
+            Layout tiles · Grid selected
+            Full bleed
+            Gallery
+            Pair
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Grid
+            From 09-edit-grid-select · 366×128
+            Format card · default / selected
+            Everyday Softcover
+            [instance 78:41578 Everyday Softcover 78x16]
+            ₦28,500
+            Linen Hardcover
+            [instance 78:41582 Linen Hardcover 100x16]
+            ₦45,000
+            From 08-format · 362×86
+            Cover shade swatches
+            Cover shade
+            Espresso
+            <swatch #3A3A3A var=VariableID:78:42950>
+            From 08-format · 374×74
+            Type choice
+            Type
+            Aa
+            Editorial
+            Aa
+            Classic
+            Aa
+            Quiet
+            From 08-format · 374×84
+            Payment method · selected
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Card
+            Visa, Mastercard, Verve
+            Card number
+            5399  ••••  ••••  4417
+            Expiry
+            08 / 28
+            CVV
+            •••
+            From 13-payment · 366×219
+            Payment method · default
+            Bank transfer
+            Pay into a one-time account number
+            From 13-payment · 366×78
+          Cards
+          Cards: white or transparent on Paper, radius 12–16, Line/Default border.
+            Draft card
+            IN PROGRESS
+            Detty December
+            34 photos · 32 pages · edited 2h ago
+            92% print-ready
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 02-home · 370×136
+            Order status card
+            Edition No. 004 · Being bound
+            Arrives Tue
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 02-home · 350×70
+            Score card
+            Almost print-ready
+            Fix 2 things to reach 100% and print with confidence.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            92
+            From 06-your-book · 366×102
+            Checklist rows
+            <swatch #1C1C1C var=VariableID:78:42944>
+            34 photos placed across 32 pages
+            <swatch #1C1C1C var=VariableID:78:42944>
+            4 chapters named
+            2 photos may print blurry
+            Swap
+            From 06-your-book · 374×136
+            Chapter rows · done / placing / queued
+            CHAPTERS WE FOUND
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Landmark Beach, 20 Dec
+            8 photos
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Friendsmas, Ikoyi
+            11 photos
+            Flytime Fest night
+            placing…
+            From 04-building-b · 374×168
+            Print warning
+            !
+            This photo may print soft
+            It looks like a WhatsApp forward (1280×960). Try the Pair or Grid layout, or swap in the original.
+            Swap photo
+            Keep anyway
+            From 09-edit · 350×112
+          Feedback
+          Toast/Undo and the remove bar for page deletion.
+            Toast / Undo
+            FLYTIME FEST NIGHT
+            13–14
+            15–16
+            From 10-pages-undo · 362×52
+            Remove bar (while dragging)
+            17–18
+            <swatch #1C1C1C var=VariableID:78:42944>
+            32 of 60 pages · +₦1,500 per extra pair
+            Release to remove pages 3–4
+            <swatch #1C1C1C var=VariableID:78:42944>
+            From 10-pages-dragging · 398×103
+          Sheets
+          Bottom sheets on Surface/Sheet, radius 28 top, grabber 36×4, dim backdrop. Tap outside or drag down to close.
+            Sheet · More menu
+            <swatch #1C1C1C var=VariableID:78:42944>
+            34 photos placed across 32 pages
+            <swatch #1C1C1C var=VariableID:78:42944>
+            4 chapters named
+            2 photos may print blurry
+            Swap
+            Add spine text
+            Add
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Choose format & cover
+            <swatch #1C1C1C var=VariableID:78:42944>
+            ✎
+            Rename book
+            ◫
+            Preview book
+            Flip through it like the real thing
+            ⧉
+            Duplicate
+            Start a new book from this one
+            ↗
+            Share a sneak peek
+            Send a link people can flip through
+            ✕
+            Delete draft
+            From 06-your-book-more · 390×374
+            Sheet · Leave preview
+            Ready to print?
+            My cover spelling, spine text and photo crops are ready for print.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Looks perfect, continue
+            Go back and edit
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Leave the preview?
+            Your book is safe. Save it as a draft and pick up where you left off, or keep going.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Save as draft
+            Continue
+            From 11-preview-exit · 390×282
+            Sheet · Share a sneak peek
+            Your fifth edition is joining the shelf. We’ll text Tolu Adeyemi when it’s on the way. The price stays a secret.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            <swatch #3A3A3A var=VariableID:78:42950>
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Track my book
+            Share a sneak peek
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Share a sneak peek
+            Anyone with the link can flip through Detty December. They can’t edit it or see what you paid.
+            Detty December
+            logical-broccoli-296564.framer.app/preview?peek=1
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Copy
+            WhatsApp
+            More
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Instagram
+            Open
+            From 14-placed-share · 390×340
+            Sheet · Help
+            A peek from the bindery · 9:12 AM
+            Dispatched
+            Expected Tue 15 Dec
+            We’ll share the rider’s name and number.
+            Delivered
+            Expected Thu 17 Dec
+            Wrapped, with your note on top.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            How can we help?
+            Edition No. 005 · arriving Thursday
+            💬
+            Chat on WhatsApp
+            Usually replies in 5 minutes
+            ☎
+            Call us
+            8am–8pm, every day
+            ⌂
+            Change delivery address
+            Free until it's dispatched
+            !
+            Report a problem
+            From 15-track-help · 390×381
+            Sheet · Paying from abroad
+            Paying from abroad? Pay in USD with Apple Pay or card →
+            Receipt and tracking updates to
+            dami@example.com · +234 812 000 1122
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Pay ₦48,500
+            Secured by Paystack
+            <swatch #1C1C1C var=VariableID:78:42944>
+            USSD
+            *737#, *901#, *894# and more
+            PAYING FROM ABROAD
+            $31.40
+            ≈ ₦48,500 at today's rate. Delivered in Nigeria.
+            Pay
+            Pay with a USD card
+            From 13-payment-abroad · 390×300
+          Tour
+          Coach-mark parts. Tip cards are always light.
+            Tour · Prompt
+            4
+            5
+            6
+            7
+            8
+            10
+            11
+            12
+            Quick tour?
+            We’ll walk you through a demo book, from photos to delivery. Nothing is ordered or saved.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Show me around
+            No thanks
+            From T1-tour-prompt · 328×273
+            Tour · Tip card
+            7
+            8
+            9
+            Step 1 of 2
+            Skip tour
+            Tap photos to add or remove them
+            From T2-tour-pick-step · 312×142
+            Tour · End card
+            Your files passed our print check: 300 DPI, crops locked.
+            Printing & binding
+            In progress
+            Your 32 pages are on the press at our Lagos bindery. Linen is being cut for your espresso cover.
+            A peek from the bindery · 9:12 AM
+            That’s the tour
+            This was a demo book. Nothing was ordered, charged or added to your shelf.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Start my own book
+            Look around first
+            From T5-tour-end · 328×273
+            Tour · Pointer (user’s glove asset, use as is)
+            46×70 · fingertip at (21.7, 0.4) · white glow on dim
+    Magazine feel
+    8×8″ coffee table
+
+=== FRAME 78:42484 Components 1200x560
+<swatch #F1EDE5 var=VariableID:78:42943>
+    9:41
+    <swatch #1C1C1C var=VariableID:78:42944>
+    <swatch #1C1C1C var=VariableID:78:42944>
+      Button
+      Button
+
+=== FRAME 78:42502 Image library (generated) 3224x250
+
+=== FRAME 78:42518 Spread layouts 1240x1914
+<swatch #F1EDE5 var=VariableID:78:42943>
+    Spread layouts
+    Every layout a user can pick from the Layout tab. Shown at a real 8×8" spread ratio. Gallery is the default for photo pages; the title page always opens the book.
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        A KEEPSAKE EDITION
+        Detty December
+        Lagos · 2026
+        For the crew who made December unforgettable.
+        Landmark Beach, 20 Dec
+        01
+        Title page
+      Opens every book. Title, place and a short dedication facing your first photo.
+      Default for pages 1–2
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        Eko Bridge at golden hour
+        Lekki canopy walk
+        02
+        Gallery
+      One photo with generous white margins and a caption. The calm default.
+      Best for: portraits, single moments
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        “We drove until the road ran out.”
+        03
+        Full bleed
+      Photo runs to the edge of the page. Big and immersive; we keep the facing page quiet.
+      Best for: landscapes, hero shots
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        Road trip → Friendsmas
+        National Theatre selfie
+        04
+        Pair
+      Two photos side by side, sharing one caption. Great for before/after or two angles.
+      Best for: two people, two moments
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        05
+        Grid
+      Four photos in a tidy grid. Lets you fit more of the night without clutter.
+      Best for: parties, food, many small moments
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        Grad day.
+        06
+        Hero + two
+      One large photo with two small ones stacked beside it. Story-like rhythm.
+      Best for: chapters with one standout shot
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        fold zone
+        07
+        Panorama
+      One photo stretched across both pages. We keep faces away from the fold.
+      Use carefully: the middle sinks into the binding
+      <swatch #FAF9F6 var=VariableID:78:42949>
+        CHAPTER 3
+        Flytime Fest night
+        Three days, one voice left between us.
+        08
+        Words
+      A page for text only: a quote, a message to the crew, or a chapter title.
+      Best for: chapter openers, notes
+
+=== FRAME 78:42631 03 · New components (15 Dec 2026) 2000x1564
+  03 · New components
+  Photo slots, Add a photo, print-soft warning, and drag-to-bin removal. Values measured from the live prototype.
+  Bin · Idle / Active
+  64 pt white circle, shadow 0 8 22 −8 rgba(40,30,20,.4), 26 pt terracotta bin icon. Appears at the bottom centre while a spread is dragged, with a soft blur behind.
+  Over the bin: scale 1.22, fill #C4532F, white icon, glow 0 10 26 −8 terracotta 65%. First/last spreads show the bin faded.
+  Photo slot=Empty
+  1 pt dashed #D9A28C on white 60%, 22 pt terracotta + in the centre. Tap opens Add a photo.
+    May print soft
+  Badge / May print soft
+  White pill on the photo with a terracotta dot.
+  Remove option=Single page
+  Title + helper: later pages move back one, a blank page is added at the end.
+  Remove option=Whole spread
+  Terracotta title; book gets 2 pages shorter.
+  Remove option=Whole spread off
+  At 24 pages: faded, helper “Books need at least 24 pages”, not tappable.
+  Ink pill, white text, terracotta Undo. Shows 4.5 s.
+  Undo bar · Page / Spread
+  Same, “Pages a–b removed”.
+      !
+    This photo may print soft
+    It looks like a WhatsApp forward (1280×960). Try the Pair or Grid layout, or swap in the original.
+      Swap photo
+      Keep anyway
+  Warning card / May print soft
+  Blush card under the layout tiles: icon, title, body, Swap photo / Keep anyway.
+          Remove pages 5–6?
+          Remove one page or the whole spread
+        Only page 5
+        Left page. Later pages move back one, and a blank page is added at the end.
+        Only page 6
+        Right page. Later pages move back one, and a blank page is added at the end.
+        Both pages 5–6
+        Removes the spread. Your book gets 2 pages shorter.
+        Cancel
+  Sheet / Remove pages
+  Radius 28 top, grabber, spread thumbnail, three options, Cancel pill. Opens 0.3 s.
+        Add a photo
+        Cancel
+      From the photos you picked · unused first
+          On page
+  Sheet / Add a photo
+  Title, Cancel, subtitle “From the photos you picked · unused first”, 4-column grid, “On page” tag.
+    <swatch #1C1C1C var=VariableID:78:42944>
+      Page 6 removed
+        Undo
+    <swatch #1C1C1C var=VariableID:78:42944>
+      Pages 5–6 removed
+        Undo
+        Only page 5
+        Left page. Later pages move back one, and a blank page is added at the end.
+        Both pages 5–6
+        Removes the spread. Your book gets 2 pages shorter.
+        Both pages 5–6
+        Books need at least 24 pages
+
+=== FRAME 78:42776 04 · Sign-up & Text layout components (15 Dec 2026) 2000x1693
+  04 · Sign-up & Text layout
+  Sheet #F7F5F1, 28 pt top radius · pills 52 pt · titles Instrument Serif 31 · body DM Sans 14 #6B6862. Layout tiles 62 pt.
+  Button · Phone / Apple / Google
+  52 pt ink pill, white text, phone icon.
+  52 pt white pill, hairline border.
+  52 pt white pill, hairline border.
+      🇳🇬
+      +234
+      8120001122
+  Input / Phone
+  Nigerian flag + +234 prefix, number field. Send code enables at 10 digits. Email uses the same field.
+  <swatch #1C1C1C var=VariableID:78:42944>
+      TA
+  Avatar / Signed in
+  36 pt ink circle with initials at the top right of Home. Opens the account sheet.
+          <swatch #1C1C1C var=VariableID:78:42944>
+            Let’s save your book.
+          Sign in once so your 34 photos upload safely and your book stays yours, on any phone.
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Continue with phone
+            <swatch #1C1C1C var=VariableID:78:42944>
+            Continue with Apple
+            Continue with Google
+            Use email instead
+            Back to photos
+            No passwords, no forms. New here? This makes your account.
+  Sheet / Save your book
+  Mini shelf, “Let’s save your book.”, body, three pills, Use email instead, Back to photos, fine print “No passwords, no forms. New here? This makes your account.”
+          <swatch #1C1C1C var=VariableID:78:42944>
+            You’re all set.
+          Your photos are uploading to your account now. Let’s build your book.
+          <swatch #1C1C1C var=VariableID:78:42944>
+            Build my book
+  Sheet / All set
+  Mini shelf, terracotta check, “You’re all set.”, upload line, Build my book → /building.
+      <swatch #1C1C1C var=VariableID:78:42944>
+        TA
+          Tolu Adeyemi
+          +234 812 000 1122 · shelf backed up
+        Sign out
+      Sign back in anytime with the same number.
+  Sheet / Account
+  Avatar, name, number · shelf backed up, Sign out pill.
+      <swatch #1C1C1C var=VariableID:78:42944>
+      <swatch #1C1C1C var=VariableID:78:42944>
+      <swatch #1C1C1C var=VariableID:78:42944>
+      <swatch #1C1C1C var=VariableID:78:42944>
+      Text
+  Layout tile=Text
+  Fifth Layout tile (62 pt tiles): Full bleed, Gallery, Pair, Grid, Text. Selected tile has an ink outline.
+        A new chapter
+        When Rema came on and we lost it.
+  Page / Text
+  No photo. Centred Instrument Serif 21 heading (default “A new chapter”) and a short italic line, in the title-page style.
+      Editing
+      Heading
+    <swatch #1C1C1C var=VariableID:78:42944>
+      Short line
+  Chips / Editing
+  On a Text page the Caption tab shows “Editing: Heading / Short line” and hides Place.
+    <swatch #1C1C1C var=VariableID:78:42944>
+      Continue with phone
+        <swatch #1C1C1C var=VariableID:78:42944>
+      Continue with Apple
+      Continue with Google
