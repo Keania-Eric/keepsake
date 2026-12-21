@@ -29,7 +29,12 @@ Future<void> _placeGift(
       final gift = MockData.delivery(DeliveryFor.gift);
       await orders.saveDelivery(gift);
       final draft = await books.currentDraft();
-      await orders.place(book: draft!, delivery: gift, method: PayMethod.card);
+      await orders.place(
+        book: draft!,
+        delivery: gift,
+        method: PayMethod.card,
+        email: 'dami@example.com',
+      );
     })
     .then((_) {});
 

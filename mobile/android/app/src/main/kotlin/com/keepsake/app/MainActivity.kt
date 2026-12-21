@@ -1,5 +1,7 @@
 package com.keepsake.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// Paystack's payment sheet needs a ComponentActivity
+// (paystack.com/docs/developer-tools/flutter-sdk, "Android activity requirement").
+class MainActivity : FlutterFragmentActivity()

@@ -3,6 +3,21 @@ import '../models/checkout.dart';
 import '../models/order.dart';
 import 'mock_data.dart';
 
+/// The buyer closed the payment sheet: nothing to show.
+class PaymentCancelled implements Exception {
+  const PaymentCancelled();
+}
+
+/// The payment didn't go through; [message] is written for people.
+class PaymentFailed implements Exception {
+  const PaymentFailed(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'PaymentFailed($message)';
+}
+
 abstract interface class OrderRepository {
   /// The order still in production or transit, if any.
   Future<Order?> activeOrder();
@@ -16,7 +31,7 @@ abstract interface class OrderRepository {
   /// The form chosen last (12 → 13).
   Future<DeliveryDetails> chosenDelivery();
 
-  /// Who to send the receipt and tracking to (13).
+  /// The email for the receipt (13); Paystack requires one.
   Future<String> contact();
 
   Future<void> saveContact(String contact);
@@ -26,12 +41,19 @@ abstract interface class OrderRepository {
   Future<void> beginDemo();
   Future<void> endDemo();
 
-  /// Takes payment (mocked) and starts production of [book].
+  /// Takes payment and starts production of [book]. Throws
+  /// [PaymentCancelled] when the buyer closes the payment sheet and
+  /// [PaymentFailed] when the payment doesn't go through.
   Future<Order> place({
     required Book book,
     required DeliveryDetails delivery,
     required PayMethod method,
+    required String email,
   });
+
+  /// The order once its payment for [orderId] has arrived, for a buyer back
+  /// from Paystack's page. Throws [PaymentFailed] when it hasn't.
+  Future<Order> confirm(String orderId);
 }
 
 class MockOrderRepository implements OrderRepository {
@@ -73,6 +95,15 @@ class MockOrderRepository implements OrderRepository {
   }
 
   @override
+  Future<Order> confirm(String orderId) async {
+    await _latency();
+    return switch (_order) {
+      final o? when o.id == orderId => o,
+      _ => throw const PaymentFailed('We haven’t received this payment yet.'),
+    };
+  }
+
+  @override
   Future<DeliveryDetails> delivery(DeliveryFor forWhom) async {
     await _latency();
     return _forms[forWhom] ?? MockData.delivery(forWhom);
@@ -98,6 +129,7 @@ class MockOrderRepository implements OrderRepository {
     required Book book,
     required DeliveryDetails delivery,
     required PayMethod method,
+    required String email,
   }) async {
     await _latency();
     final now = _clock();

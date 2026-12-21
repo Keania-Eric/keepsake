@@ -10,12 +10,14 @@ import 'core/theme/app_theme.dart';
 import 'data/api/api_client.dart';
 import 'data/api/session_store.dart';
 import 'data/api/social_sign_in.dart';
+import 'data/payments/payment_sheet.dart';
 import 'data/photos/device_photo_source.dart';
 import 'data/photos/photo_source.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/book_repository.dart';
 import 'data/repositories/http_auth_repository.dart';
 import 'data/repositories/http_book_repository.dart';
+import 'data/repositories/http_order_repository.dart';
 import 'data/repositories/http_photo_repository.dart';
 import 'data/repositories/order_repository.dart';
 import 'data/repositories/photo_repository.dart';
@@ -67,6 +69,15 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
     ),
     _ => MockBookRepository(clock: widget.clock),
   };
+  late final OrderRepository _orders = switch (_auth) {
+    final HttpAuthRepository a => HttpOrderRepository(
+      api: _api,
+      token: a.token,
+      sheet: PaymentSheet.forPlatform(publicKey: AppConfig.paystackPublicKey),
+      clock: widget.clock,
+    ),
+    _ => MockOrderRepository(clock: widget.clock),
+  };
   final _tour = TourController();
   late final _guard = SignInGuard(auth: _auth, tour: _tour);
   late final GoRouter _router = widget.initialLocation == null
@@ -97,9 +108,7 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
     return MultiProvider(
       providers: [
         Provider<BookRepository>.value(value: _books),
-        Provider<OrderRepository>(
-          create: (_) => MockOrderRepository(clock: widget.clock),
-        ),
+        Provider<OrderRepository>.value(value: _orders),
         Provider<PhotoRepository>.value(value: _photos),
         Provider<AuthRepository>.value(value: _auth),
         ChangeNotifierProvider.value(value: _tour),

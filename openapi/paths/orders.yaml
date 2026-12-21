@@ -1,0 +1,137 @@
+# Order paths (Figma 12–14, Home's tracker) → OrderRepository in
+# mobile/lib/data/repositories/order_repository.dart. Payment is Paystack:
+# the server initializes the transaction and confirms it (verify call or
+# Paystack's signed webhook, which isn't part of this app contract; see
+# backend/docs/SETUP.md). The delivery form and the receipt email stay on
+# the device until the order is placed. The tour's demo never reaches here.
+
+parameters:
+  orderId: &orderId
+    name: id
+    in: path
+    required: true
+    schema: {type: string, format: uuid}
+
+orders:
+  post:
+    operationId: placeOrder
+    x-repository: OrderRepository.place
+    summary: Order a draft and start its payment.
+    description: |
+      13's Pay. The server prices the book (format, pages, delivery town),
+      creates the order and initializes a Paystack transaction in naira,
+      limited to the chosen method. Nothing is paid yet.
+    tags: [orders]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [book_id, delivery, email, method]
+            properties:
+              book_id: {type: string, format: uuid}
+              delivery: {$ref: ../components/orders.yaml#/DeliveryInput}
+              email: {type: string, format: email, maxLength: 255, description: For Paystack's receipt.}
+              method: {type: string, enum: [card, bank_transfer, ussd]}
+              return_url:
+                type: string
+                format: uri
+                maxLength: 2000
+                description: >-
+                  Web build only: where Paystack's checkout page sends the buyer
+                  after paying (it adds `trxref` and `reference`). Its origin must
+                  be one of the server's `APP_WEB_ORIGINS`, else 422. Without it,
+                  the server's own return page confirms the payment.
+          example:
+            book_id: 01a2975f-b4cf-756b-a8bc-7c7da20ff04c
+            delivery:
+              for: me
+              name: Dami Okafor
+              phone: '+2348120001122'
+              address: 7 Admiralty Way, Lekki Phase 1
+              city: Lagos, Lagos State
+            email: dami@example.com
+            method: card
+    responses:
+      '201':
+        description: The order, waiting for payment.
+        content:
+          application/json:
+            schema: {$ref: ../components/orders.yaml#/PendingOrder}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        description: The book was already ordered, or some photos are still uploading.
+        content:
+          application/json:
+            schema: {$ref: ../components/schemas.yaml#/Error}
+            examples:
+              notDraft:
+                value: {message: This book has been ordered and can't be changed.}
+              uploading:
+                value: {message: Some photos are still uploading. Keep the app open for a moment and try again.}
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+      '503':
+        description: Payments aren't available (not configured, or Paystack didn't answer).
+        content:
+          application/json:
+            schema: {$ref: ../components/schemas.yaml#/Error}
+            example: {message: Payments aren't available right now. Try again in a few minutes.}
+
+confirmations:
+  parameters: [*orderId]
+  post:
+    operationId: confirmOrderPayment
+    x-repository: [OrderRepository.place, OrderRepository.confirm]
+    summary: Check the order's payment with Paystack.
+    description: |
+      Called after Paystack's sheet reports success (and repeatedly by the
+      web build). The server asks Paystack and marks the order paid when the
+      payment succeeded for the full amount in naira. Paying again is
+      harmless: an order already paid answers 200.
+    tags: [orders]
+    responses:
+      '200':
+        description: Paid. The book is now ordered.
+        content:
+          application/json:
+            schema: {$ref: ../components/orders.yaml#/Order}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        description: Not paid (yet). Bank transfers can take a minute.
+        content:
+          application/json:
+            schema: {$ref: ../components/schemas.yaml#/Error}
+            example: {message: We haven't received this payment yet.}
+      '503':
+        description: Paystack didn't answer.
+        content:
+          application/json:
+            schema: {$ref: ../components/schemas.yaml#/Error}
+            example: {message: Payments aren't available right now. Try again in a few minutes.}
+
+active:
+  get:
+    operationId: activeOrder
+    x-repository: OrderRepository.activeOrder
+    summary: The newest paid order not yet delivered.
+    description: Home's tracker card. 204 when there is none.
+    tags: [orders]
+    responses:
+      '200':
+        description: The order.
+        content:
+          application/json:
+            schema: {$ref: ../components/orders.yaml#/Order}
+      '204':
+        description: No order in production or transit.
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated

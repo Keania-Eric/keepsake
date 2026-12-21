@@ -59,32 +59,65 @@ class PaymentViewModel extends DraftViewModel {
     if (book == null) return;
     _delivery = await orders.chosenDelivery();
     _contact = await orders.contact();
+    // An email account's address is the natural receipt email.
+    if (_contact.isEmpty) {
+      final user = await auth.currentUser();
+      if (user != null && user.isEmail) _contact = user.contact;
+    }
     notifyListeners();
   }
+
+  /// Paystack needs an email for every payment (DECISIONS 2026-12-21).
+  bool get emailValid => _email.hasMatch(_contact.trim());
+  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  bool get canPay => !_paying && emailValid;
+
+  /// Why the last payment didn't go through; null when nothing to show.
+  String? _error;
+  String? get error => _error;
 
   void choose(PayMethod m) {
     if (_paying || m == _method) return;
     _method = m;
+    _error = null;
     notifyListeners();
   }
 
   void setContact(String v) {
+    final wasValid = emailValid;
     _contact = v;
+    _error = null;
     orders.saveContact(v);
+    if (emailValid != wasValid) notifyListeners();
   }
 
-  /// Takes the (mock) payment; the new order, or null if it failed.
+  /// Takes the payment; the new order, or null when it was cancelled or
+  /// failed ([error] says why).
   Future<Order?> pay() async {
     final b = book;
     final d = _delivery;
-    if (_paying || b == null || d == null) return null;
+    if (!canPay || b == null || d == null) return null;
     _paying = true;
+    _error = null;
     notifyListeners();
     try {
-      final order = await orders.place(book: b, delivery: d, method: _method);
+      final order = await orders.place(
+        book: b,
+        delivery: d,
+        method: _method,
+        email: _contact.trim(),
+      );
       await _nameAccount(d);
       return order;
-    } on Object {
+    } on PaymentCancelled {
+      return null;
+    } on PaymentFailed catch (e) {
+      _error = e.message;
+      return null;
+    } on Object catch (e) {
+      debugPrint('Payment failed: $e');
+      _error = 'The payment didn’t go through. Try again.';
       return null;
     } finally {
       _paying = false;

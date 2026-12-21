@@ -1,0 +1,79 @@
+# Order schemas (Figma 12–14 and the Home tracker). Reference as
+# components/orders.yaml#/Name. Amounts are whole naira.
+
+DeliveryInput:
+  type: object
+  description: The delivery form (12 gift, 12a for me) as the buyer left it.
+  additionalProperties: false
+  required: [for, name, phone, address, city]
+  properties:
+    for: {type: string, enum: [me, gift]}
+    name: {type: string, minLength: 1, maxLength: 100}
+    phone: {type: string, minLength: 1, maxLength: 30}
+    address: {type: string, minLength: 1, maxLength: 200, description: 'Street, then area last: "14 Bourdillon Rd, Ikoyi".'}
+    city: {type: string, minLength: 1, maxLength: 100, description: '"City, State". The first part prices delivery (Lagos or elsewhere).'}
+    note: {type: string, maxLength: 300, description: Gift note.}
+    hide_price: {type: boolean, description: Leave the price off the packing slip (gift only).}
+  example:
+    for: gift
+    name: Tolu Adeyemi
+    phone: '+2348120001122'
+    address: 14 Bourdillon Rd, Ikoyi
+    city: Lagos, Lagos State
+    note: Happy birthday!
+    hide_price: true
+
+Order:
+  type: object
+  description: A paid order (`Order` in mobile/lib/data/models/order.dart).
+  additionalProperties: false
+  required: [id, book_id, edition, stage, arrival, placed_at, deliver_to, recipient, is_gift, total]
+  properties:
+    id: {type: string, format: uuid}
+    book_id: {type: string, format: uuid}
+    edition: {type: integer, minimum: 1, description: The buyer's nth paid order.}
+    stage: {type: string, enum: [printing, binding, shipping, delivered]}
+    arrival: {type: string, format: date, description: Expected delivery day.}
+    placed_at: {type: string, format: date-time, description: When the payment was confirmed.}
+    deliver_to: {type: string, description: 'Tracker line: "Gift to Tolu Adeyemi, Ikoyi" or "To you, Lekki Phase 1".'}
+    recipient: {type: string}
+    is_gift: {type: boolean}
+    total: {type: integer, description: Naira paid.}
+  example:
+    id: 01a29800-0000-7000-8000-0000000000a1
+    book_id: 01a2975f-b4cf-756b-a8bc-7c7da20ff04c
+    edition: 1
+    stage: printing
+    arrival: '2026-12-26'
+    placed_at: '2026-12-21T10:24:00Z'
+    deliver_to: Gift to Tolu Adeyemi, Ikoyi
+    recipient: Tolu Adeyemi
+    is_gift: true
+    total: 48500
+
+PendingOrder:
+  type: object
+  description: |
+    An order waiting for payment, with what Paystack's sheet needs. The app
+    opens the sheet with `access_code` (the web build opens
+    `authorization_url`), then asks the server to confirm.
+  additionalProperties: false
+  required: [id, total, payment]
+  properties:
+    id: {type: string, format: uuid}
+    total: {type: integer, description: Naira to pay, worked out by the server.}
+    payment:
+      type: object
+      additionalProperties: false
+      required: [access_code, authorization_url, reference]
+      properties:
+        access_code: {type: string}
+        authorization_url: {type: string, format: uri}
+        reference: {type: string}
+  example:
+    id: 01a29800-0000-7000-8000-0000000000a1
+    total: 48500
+    payment:
+      access_code: 3ni8kdavz62431k
+      authorization_url: https://checkout.paystack.com/3ni8kdavz62431k
+      reference: ks_01a29800000070008000000000000a1

@@ -41,6 +41,7 @@ void main() {
           book: draft!,
           delivery: gift,
           method: PayMethod.card,
+          email: 'dami@example.com',
         );
       });
       await pumpScreen(

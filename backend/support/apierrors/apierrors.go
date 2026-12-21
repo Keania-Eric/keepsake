@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/support/paystack"
 )
 
 func Fail(err error) *web.Response {
@@ -22,6 +23,12 @@ func Fail(err error) *web.Response {
 		return web.Abortf(http.StatusConflict, "This photo is already uploaded.")
 	case errors.Is(err, actions.ErrNoUpload):
 		return web.Invalid("photo", "The upload didn't arrive. Upload the photo again.")
+	case errors.Is(err, actions.ErrUploading):
+		return web.Abortf(http.StatusConflict, "Some photos are still uploading. Keep the app open for a moment and try again.")
+	case errors.Is(err, actions.ErrNotPaid):
+		return web.Abortf(http.StatusConflict, "We haven't received this payment yet.")
+	case errors.Is(err, paystack.ErrUnavailable):
+		return web.Abortf(http.StatusServiceUnavailable, "Payments aren't available right now. Try again in a few minutes.")
 	case errors.Is(err, actions.ErrNotAnImage):
 		return web.Invalid("photo", "That file isn't a JPEG, HEIC or PNG photo. Upload it again.")
 	}

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/activeorders"
 	"app/handlers/apitokens"
 	"app/handlers/bookchapters"
 	"app/handlers/bookcopies"
@@ -17,6 +18,9 @@ import (
 	"app/handlers/bookspreads"
 	"app/handlers/currentdrafts"
 	"app/handlers/me"
+	"app/handlers/orderconfirmations"
+	"app/handlers/orders"
+	"app/handlers/paystackwebhooks"
 	"app/handlers/photouploads"
 	"app/handlers/signincodes"
 	"app/handlers/socialtokens"
@@ -31,6 +35,9 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/codes", signincodes.Store)
 	route.Post("/auth/verify", tokens.Store)
 	route.Post("/auth/social/{provider}", socialtokens.Store)
+
+	// Paystack's events; authenticated by their signature, not a token.
+	route.Post("/webhooks/paystack", paystackwebhooks.Store)
 
 	signedIn := route.Middleware(auth.Via(apitokens.User))
 	signedIn.Get("/me", me.Show)
@@ -52,6 +59,10 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	signedIn.Post("/photos/{id}/upload", photouploads.Store)
 	signedIn.Post("/photos/{id}/uploaded", uploadedphotos.Store)
+
+	signedIn.Post("/orders", orders.Store)
+	signedIn.Get("/orders/active", activeorders.Show)
+	signedIn.Post("/orders/{id}/confirmations", orderconfirmations.Store)
 }
 
 func version(*web.Request) *web.Response {

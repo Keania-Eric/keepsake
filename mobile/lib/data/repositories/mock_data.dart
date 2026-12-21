@@ -97,7 +97,7 @@ abstract final class MockData {
   static const binderyPeekTime = '9:12 AM';
 
   /// The person using the app (12a, 13).
-  static const contact = 'dami@example.com · +234 812 000 1122';
+  static const contact = 'dami@example.com';
 
   /// The account from I8/I9. **[ASSUMPTION]** No step asks for a name, so
   /// every sign-in lands on Figma's Tolu Adeyemi.

@@ -1,5 +1,6 @@
 {
   "API_BASE_URL": "http://10.0.2.2:8000/api/v1",
   "GOOGLE_IOS_CLIENT_ID": "",
-  "GOOGLE_SERVER_CLIENT_ID": ""
+  "GOOGLE_SERVER_CLIENT_ID": "",
+  "PAYSTACK_PUBLIC_KEY": "pk_test_daeb2e4bf09448fe6d9ef963b2dc8bd7ae351dc5"
 }

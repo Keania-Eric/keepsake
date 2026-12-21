@@ -33,6 +33,10 @@ abstract class DraftViewModel extends ChangeNotifier {
     super.dispose();
   }
 
+  /// The book this screen works on: the current draft unless overridden.
+  @protected
+  Future<Book?> fetch() => _books.currentDraft();
+
   /// Called once the draft is in, before listeners hear about it.
   @protected
   void onLoaded(Book draft) {}
@@ -41,7 +45,7 @@ abstract class DraftViewModel extends ChangeNotifier {
     _state = const Loading();
     notifyListeners();
     try {
-      final draft = await _books.currentDraft();
+      final draft = await fetch();
       if (draft == null || draft.photos.isEmpty) {
         _state = const Empty();
       } else {

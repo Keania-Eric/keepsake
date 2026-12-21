@@ -20,7 +20,6 @@ import '../../data/repositories/order_repository.dart';
 import '../tour/tour_controller.dart';
 import 'payment_view_model.dart';
 import 'widgets/abroad_sheet.dart';
-import 'widgets/card_fields.dart';
 
 /// 13 · Payment. Pay → /placed.
 class PaymentScreen extends StatefulWidget {
@@ -56,13 +55,22 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<void> _pay() async {
     final order = await _vm.pay();
-    if (order != null && mounted) context.goNamed(Routes.placed);
+    if (order != null && mounted) {
+      // The tour's pretend payment isn't announced.
+      context.goNamed(
+        Routes.placed,
+        queryParameters: _vm.demo ? const {} : const {'paid': '1'},
+      );
+    }
   }
 
   Future<void> _abroad() async {
     final q = _vm.quote;
     if (q == null) return;
-    if (await showAbroadSheet(context, q) == true && mounted) await _pay();
+    if (await showAbroadSheet(context, q) == true && mounted) {
+      _vm.choose(PayMethod.card); // naira, by card (DECISIONS 2026-12-21)
+      await _pay();
+    }
   }
 
   @override
@@ -172,7 +180,6 @@ class _Body extends StatelessWidget {
                     subtitle: m.subtitle,
                     selected: vm.method == m,
                     onTap: () => vm.choose(m),
-                    expanded: m == PayMethod.card ? const CardFields() : null,
                   ),
                 ],
                 const SizedBox(height: AppSpacing.s4),
@@ -186,15 +193,14 @@ class _Body extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Paying from abroad? Pay in USD with Apple Pay or '
-                        'card →',
+                        'Paying from abroad? See it in US dollars →',
                         style: text.label.copyWith(color: colors.textMuted),
                       ),
                     ),
                   ),
                 ),
                 Text(
-                  'Receipt and tracking updates to',
+                  'Email for your receipt',
                   style: text.label.copyWith(color: colors.textSecondary),
                 ),
                 const SizedBox(height: AppSpacing.s2),
@@ -202,6 +208,9 @@ class _Body extends StatelessWidget {
                   key: const Key('payment.contact'),
                   controller: contact,
                   onChanged: vm.setContact,
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  autofillHints: const [AutofillHints.email],
                   style: text.input,
                   cursorColor: colors.ink,
                   decoration: InputDecoration(
@@ -228,14 +237,17 @@ class _Body extends StatelessWidget {
           child: AppButton(
             key: const Key('payment.pay'),
             label: vm.paying ? 'Paying…' : 'Pay ${Formatters.naira(q.total)}',
-            onPressed: vm.paying ? null : onPay,
+            onPressed: vm.canPay ? onPay : null,
           ),
         ),
         const SizedBox(height: AppSpacing.s6),
         Text(
-          'Secured by Paystack',
+          vm.error ?? 'Secured by Paystack',
+          key: const Key('payment.note'),
           textAlign: TextAlign.center,
-          style: text.caption.copyWith(color: colors.textFaint),
+          style: text.caption.copyWith(
+            color: vm.error == null ? colors.textFaint : colors.accent,
+          ),
         ),
         const SizedBox(height: AppSpacing.s4),
       ],

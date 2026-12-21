@@ -7,7 +7,9 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../data/models/checkout.dart';
 
-/// 13a · Paying from abroad: the USD amount at today's rate. True to pay.
+/// 13a · Paying from abroad: the dollar estimate. Everyone is charged in
+/// naira by card; the buyer's bank converts (DECISIONS 2026-12-21). True
+/// to pay.
 Future<bool?> showAbroadSheet(BuildContext context, Quote quote) =>
     showAppSheet<bool>(
       context: context,
@@ -45,22 +47,14 @@ class AbroadSheet extends StatelessWidget {
           style: text.displayAmountS,
         ),
         Text(
-          '≈ ${Formatters.naira(quote.total)} at today’s rate. '
-          'Delivered in Nigeria.',
+          'An estimate: you’re charged ${Formatters.naira(quote.total)} by '
+          'card and your bank converts it. Delivered in Nigeria.',
           style: text.fieldLabel.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s18),
         AppButton(
-          key: const Key('payment.abroad.pay'),
-          label: 'Pay',
-          size: AppButtonSize.compact,
-          onPressed: pay,
-        ),
-        const SizedBox(height: AppSpacing.s10),
-        AppButton(
           key: const Key('payment.abroad.card'),
-          label: 'Pay with a USD card',
-          variant: AppButtonVariant.secondary,
+          label: 'Pay by card',
           size: AppButtonSize.compact,
           onPressed: pay,
         ),

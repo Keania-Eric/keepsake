@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsake/core/widgets/app_button.dart';
 import 'package:keepsake/data/models/book.dart';
 import 'package:keepsake/data/models/checkout.dart';
+import 'package:keepsake/data/models/order.dart';
 import 'package:keepsake/data/models/user.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/book_repository.dart';
@@ -28,6 +30,27 @@ Finder _field(String key) => find.descendant(
   of: find.byKey(Key(key)),
   matching: find.byType(EditableText),
 );
+
+class _Refusing extends MockOrderRepository {
+  _Refusing(this.error) : super(clock: fixedClock);
+
+  final Exception error;
+  int tries = 0;
+
+  @override
+  Future<String> contact() async => '';
+
+  @override
+  Future<Order> place({
+    required Book book,
+    required DeliveryDetails delivery,
+    required PayMethod method,
+    required String email,
+  }) async {
+    tries++;
+    throw error;
+  }
+}
 
 void main() {
   group('12 Delivery', () {
@@ -136,6 +159,83 @@ void main() {
       expect(find.text('stub:placed'), findsOneWidget);
     });
 
+    testWidgets('Pay needs an email for the receipt', (tester) async {
+      final (books, orders) = await _repos(tester);
+      await pumpScreen(
+        tester,
+        const PaymentScreen(),
+        books: books,
+        orders: orders,
+        reduceMotion: true,
+      );
+      final pay = find.byKey(const Key('payment.pay'));
+      await tester.enterText(
+        find.byKey(const Key('payment.contact')),
+        '+234 812',
+      );
+      await tester.pump();
+      expect(tester.widget<AppButton>(pay).onPressed, isNull);
+      await tester.enterText(
+        find.byKey(const Key('payment.contact')),
+        'dami@example.com',
+      );
+      await tester.pump();
+      expect(tester.widget<AppButton>(pay).onPressed, isNotNull);
+    });
+
+    testWidgets('an email account fills in its own address', (tester) async {
+      final books = await figmaDraftRepo(tester);
+      final orders = _Refusing(const PaymentCancelled());
+      await pumpScreen(
+        tester,
+        const PaymentScreen(),
+        books: books,
+        orders: orders,
+        auth: MockAuthRepository(
+          user: const User(name: null, contact: 'ada@example.com'),
+        ),
+        reduceMotion: true,
+      );
+      expect(find.text('ada@example.com'), findsOneWidget);
+    });
+
+    for (final (label, error, note) in [
+      (
+        'a failed payment says why',
+        const PaymentFailed('Your card was declined.'),
+        'Your card was declined.',
+      ),
+      (
+        'a closed sheet says nothing',
+        const PaymentCancelled(),
+        'Secured by Paystack',
+      ),
+    ]) {
+      testWidgets(label, (tester) async {
+        final books = await figmaDraftRepo(tester);
+        final orders = _Refusing(error);
+        await pumpScreen(
+          tester,
+          const PaymentScreen(),
+          books: books,
+          orders: orders,
+          reduceMotion: true,
+        );
+        await tester.enterText(
+          find.byKey(const Key('payment.contact')),
+          'dami@example.com',
+        );
+        await tester.pump();
+        await _tap(tester, 'payment.pay');
+        expect(orders.tries, 1);
+        expect(find.text('stub:placed'), findsNothing);
+        expect(
+          tester.widget<Text>(find.byKey(const Key('payment.note'))).data,
+          note,
+        );
+      });
+    }
+
     // The account is named from the first "For me" order only (updateName).
     for (final (label, forWhom, demo, named) in [
       ('a For me order names an unnamed account', DeliveryFor.me, false, true),
@@ -191,7 +291,12 @@ void main() {
     ) => t.runAsync(() async {
       await orders.saveDelivery(d);
       final Book draft = (await books.currentDraft())!;
-      await orders.place(book: draft, delivery: d, method: PayMethod.card);
+      await orders.place(
+        book: draft,
+        delivery: d,
+        method: PayMethod.card,
+        email: 'dami@example.com',
+      );
     });
 
     testWidgets('a gift keeps the price secret', (tester) async {

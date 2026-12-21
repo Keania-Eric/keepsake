@@ -151,8 +151,13 @@ GoRouter buildRouter({
       GoRoute(
         path: Routes.placedPath,
         name: Routes.placed,
-        pageBuilder: (context, state) =>
-            pushPage(key: state.pageKey, child: const PlacedScreen()),
+        pageBuilder: (context, state) => pushPage(
+          key: state.pageKey,
+          child: PlacedScreen(
+            paying: state.uri.queryParameters['paying'],
+            paid: state.uri.queryParameters['paid'] == '1',
+          ),
+        ),
       ),
       GoRoute(
         path: Routes.trackPath,

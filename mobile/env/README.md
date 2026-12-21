@@ -19,6 +19,7 @@ Only public values belong here (URLs, OAuth client IDs), never secrets: these va
 | `API_BASE_URL` | the mobile API root; empty = mocks |
 | `GOOGLE_IOS_CLIENT_ID` | Google Cloud console › Credentials › the **iOS** OAuth client |
 | `GOOGLE_SERVER_CLIENT_ID` | the **Web** OAuth client. Android needs it to get an ID token |
+| `PAYSTACK_PUBLIC_KEY` | Paystack dashboard › Settings › API Keys: the **public** key (`pk_test_…`) matching the server's secret key. Used by Paystack's sheet on iOS/Android; the web build opens Paystack's checkout page instead |
 
 ## Apple and Google sign-in setup
 The code is in place (`lib/data/api/social_sign_in.dart`). Each needs account setup before it works:

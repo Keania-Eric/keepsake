@@ -17,4 +17,11 @@ abstract final class AppConfig {
   static const googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
   );
+
+  /// Paystack's public key (pk_test_… or pk_live_…), tied to the server's
+  /// secret key. Public by design: it can only open payments the server
+  /// started.
+  static const paystackPublicKey = String.fromEnvironment(
+    'PAYSTACK_PUBLIC_KEY',
+  );
 }

@@ -20,11 +20,16 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"INERTIA_SSR":          "false",
 			"MAIL_MAILER":          "log",
 			"OTEL_SDK_DISABLED":    "true",
-			"QUEUE_CONNECTION":     "sync",
-			"SEARCH_ENGINE":        "database",
-			"SESSION_DRIVER":       "memory",
-			"SMS_SENDER":           "log",
-			"WORKFLOW_STORE":       "memory",
+			// Never the developer's real keys from .env: tests that pay set
+			// fake ones (tests/feature paystackEnv) and fake Paystack's API.
+			"PAYSTACK_SECRET_KEY":     "",
+			"PAYSTACK_WEBHOOK_SECRET": "",
+			"APP_WEB_ORIGINS":         "",
+			"QUEUE_CONNECTION":        "sync",
+			"SEARCH_ENGINE":           "database",
+			"SESSION_DRIVER":          "memory",
+			"SMS_SENDER":              "log",
+			"WORKFLOW_STORE":          "memory",
 		}),
 		laraveltest.RefreshDatabase,
 	}, with...)
