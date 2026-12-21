@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Keepsake API
+  version: 0.1.0
+  description: |
+    Contract between the Keepsake app (`mobile/`) and its server (`backend/`).
+    Every path maps to a method on a repository interface in
+    `mobile/lib/data/repositories/`; the mapping is noted in each operation's
+    `x-repository` field. Field names are snake_case; the app maps them to its
+    camelCase models.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local development
+tags:
+  - name: auth
+    description: Passwordless sign-in (Figma I1–I9) → `AuthRepository`.
+security:
+  - bearer: []
+paths:
+  /auth/codes:
+    $ref: paths/auth.yaml#/codes
+  /auth/verify:
+    $ref: paths/auth.yaml#/verify
+  /auth/social/{provider}:
+    $ref: paths/auth.yaml#/social
+  /me:
+    $ref: paths/auth.yaml#/me
+  /auth/logout:
+    $ref: paths/auth.yaml#/logout
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Opaque token from `/auth/verify` or `/auth/social/{provider}`. The server stores only its SHA-256 hash.

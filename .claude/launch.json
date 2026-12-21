@@ -4,8 +4,20 @@
     {
       "name": "keepsake-web",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd mobile && exec flutter run -d web-server --web-hostname localhost --web-port 8080"],
+      "runtimeArgs": [
+        "-c",
+        "cd mobile && exec flutter run -d web-server --web-hostname localhost --web-port 8080"
+      ],
       "port": 8080
+    },
+    {
+      "name": "keepsake-api",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "export PATH=\"$HOME/.local/go/bin:$HOME/go/bin:$HOME/.laravel/bin:$PATH\"; podman start keepsake-pg >/dev/null; cd backend && exec laravel dev"
+      ],
+      "port": 8000
     }
   ]
 }

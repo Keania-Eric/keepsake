@@ -1,0 +1,29 @@
+# Shared responses. Reference as components/responses.yaml#/Name.
+
+Unauthenticated:
+  description: Missing, invalid or revoked token.
+  content:
+    application/json:
+      schema:
+        $ref: schemas.yaml#/Error
+      example:
+        message: Unauthenticated.
+Invalid:
+  description: The request failed validation.
+  content:
+    application/json:
+      schema:
+        $ref: schemas.yaml#/ValidationError
+TooManyRequests:
+  description: Rate limited. Wait `Retry-After` seconds.
+  headers:
+    Retry-After:
+      schema:
+        type: integer
+      description: Seconds until the next attempt is allowed.
+  content:
+    application/json:
+      schema:
+        $ref: schemas.yaml#/Error
+      example:
+        message: Too many attempts. Try again in 30 seconds.

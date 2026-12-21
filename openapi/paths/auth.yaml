@@ -1,0 +1,212 @@
+# Auth paths (Figma I1–I9) → AuthRepository in
+# mobile/lib/data/repositories/auth_repository.dart.
+
+codes:
+  post:
+    operationId: sendCode
+    x-repository: AuthRepository.sendCode
+    summary: Text or email a 6-digit sign-in code.
+    description: |
+      Works for new and returning contacts: verifying the code signs in, or
+      creates the account. Codes expire after 10 minutes. A new code can be
+      requested after `resend_after` seconds (the app's 0:30 countdown, I4).
+    tags: [auth]
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [to]
+            properties:
+              to:
+                $ref: ../components/schemas.yaml#/Contact
+          example:
+            to: '+2348120001122'
+    responses:
+      '202':
+        description: Code sent.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel, resend_after, expires_in]
+              properties:
+                channel:
+                  type: string
+                  enum: [sms, email]
+                resend_after:
+                  type: integer
+                  description: Seconds before another code may be sent.
+                  examples: [30]
+                expires_in:
+                  type: integer
+                  description: Seconds this code stays valid.
+                  examples: [600]
+            example:
+              channel: sms
+              resend_after: 30
+              expires_in: 600
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+      '429':
+        $ref: ../components/responses.yaml#/TooManyRequests
+
+verify:
+  post:
+    operationId: verifyCode
+    x-repository: AuthRepository.verify
+    summary: Check a code and sign in.
+    description: |
+      Returns a new token. Creates the account on first sign-in (I7 shows the
+      same welcome either way). Five wrong codes void the current code.
+    tags: [auth]
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [to, code, device_name]
+            properties:
+              to:
+                $ref: ../components/schemas.yaml#/Contact
+              code:
+                type: string
+                pattern: '^\d{6}$'
+              device_name:
+                type: string
+                maxLength: 100
+                description: Labels the token, e.g. "Tolu's iPhone".
+          example:
+            to: '+2348120001122'
+            code: '482913'
+            device_name: iPhone 16
+    responses:
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Session
+            example:
+              token: 1|kp_9cE2Q
+              user:
+                id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
+                name: null
+                contact: '+2348120001122'
+                contact_type: phone
+                providers: []
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+      '429':
+        $ref: ../components/responses.yaml#/TooManyRequests
+
+social:
+  post:
+    operationId: connectProvider
+    x-repository: AuthRepository.connect
+    summary: Sign in with Apple or Google.
+    description: |
+      The app signs in with the provider's native SDK and sends the ID token
+      it receives. The server checks its signature, issuer, audience, expiry
+      and nonce against the provider's public keys, then signs in or creates
+      the account. Apple sends the user's name only on the first sign-in, so
+      the app forwards it in `name`.
+    tags: [auth]
+    security: []
+    parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/SignInProvider
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id_token, device_name]
+            properties:
+              id_token:
+                type: string
+                description: JWT from Sign in with Apple or Google Sign-In.
+              nonce:
+                type: string
+                description: Raw nonce the app hashed into the sign-in request (required for Apple).
+              name:
+                type: string
+                maxLength: 100
+                description: Apple's first-sign-in name, if any.
+              device_name:
+                type: string
+                maxLength: 100
+          example:
+            id_token: eyJhbGciOiJSUzI1NiIs…
+            nonce: 3f9b2c…
+            name: Tolu Adeyemi
+            device_name: iPhone 16
+    responses:
+      '200':
+        description: Signed in.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Session
+            example:
+              token: 2|kp_Hk3vT
+              user:
+                id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
+                name: Tolu Adeyemi
+                contact: tolu@example.com
+                contact_type: email
+                providers: [apple]
+      '401':
+        description: The ID token failed verification.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Error
+            example:
+              message: We couldn't confirm that sign-in.
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+
+me:
+  get:
+    operationId: currentUser
+    x-repository: AuthRepository.currentUser
+    summary: The signed-in account.
+    description: The app treats 401 as signed out (`currentUser()` returns null).
+    tags: [auth]
+    responses:
+      '200':
+        description: The account.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/User
+            example:
+              id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
+              name: Tolu Adeyemi
+              contact: '+2348120001122'
+              contact_type: phone
+              providers: [google]
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+
+logout:
+  post:
+    operationId: signOut
+    x-repository: AuthRepository.signOut
+    summary: Revoke the token used for this request.
+    description: Other devices stay signed in.
+    tags: [auth]
+    responses:
+      '204':
+        description: Signed out.
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated

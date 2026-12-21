@@ -9,8 +9,10 @@ Turn the Figma designs into a polished Flutter app that matches them closely. **
 4. At the end of a work block, update `STATUS.md`: a few lines, no narrative.
 
 ## Scope and boundaries
-- Work inside `mobile/` only. Leave it only for repo-level config (`CLAUDE.md`, `.claude/`).
-- Frontend only. No backend, APIs, auth, databases, analytics or external services. Data comes from in-memory mock repositories, which are designed to be swapped for real ones later.
+- Folders: `mobile/` (Flutter app), `openapi/` (API contract), `backend/` (server, once the framework is chosen), plus repo-level config (`CLAUDE.md`, `.claude/`).
+- **Contract first.** Every endpoint goes into `openapi/` before any server or app code, derived from a repository interface in `mobile/lib/data/repositories/` (`x-repository`). Run `python3 -I openapi/check.py` after each spec change. See `openapi/README.md`.
+- The app keeps its mock repositories for tests, goldens and offline work. Real ones implement the same interfaces against the contract.
+- **Backend: Laravel Go (beta 0.x)** in `backend/`: the mobile JSON API (`openapi/`) plus a server-rendered admin CMS (Inertia). Its docs are newer than the model's training data, so never write framework code from memory. Look the API up in `reference/laravel-go/` (grep, then read only that section) and cite the page in the commit or PR.
 - Do not implement screens until `STATUS.md` says the current phase allows it.
 
 ## Architecture (details and rationale in `mobile/docs/ARCHITECTURE.md`)

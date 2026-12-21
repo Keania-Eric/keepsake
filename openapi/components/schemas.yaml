@@ -1,0 +1,71 @@
+# Shared schemas. Reference as components/schemas.yaml#/Name.
+
+User:
+  type: object
+  description: The signed-in account (`User` in mobile/lib/data/models/user.dart).
+  required: [id, name, contact]
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: [string, 'null']
+      description: |
+        From Apple or Google. Null after a phone or email sign-up until the
+        first order: placing an order sets it from the delivery name, if
+        still null. The app shows the contact while it is null.
+      examples: [Tolu Adeyemi]
+    contact:
+      type: string
+      description: Phone in E.164 (`+2348120001122`) or an email. The app formats it for display.
+      examples: ['+2348120001122']
+    contact_type:
+      type: string
+      enum: [phone, email]
+    providers:
+      type: array
+      description: Linked sign-in providers.
+      items:
+        $ref: '#/SignInProvider'
+SignInProvider:
+  type: string
+  enum: [apple, google]
+Contact:
+  type: string
+  description: Phone in E.164 or an email address.
+  minLength: 3
+  maxLength: 254
+  examples: ['+2348120001122', tolu@example.com]
+Session:
+  type: object
+  required: [token, user]
+  properties:
+    token:
+      type: string
+      description: 'Bearer token, shown once. Send as `Authorization: Bearer <token>`.'
+      examples: ['1|kp_9cE2…']
+    user:
+      $ref: '#/User'
+Error:
+  type: object
+  required: [message]
+  properties:
+    message:
+      type: string
+      examples: [Unauthenticated.]
+ValidationError:
+  type: object
+  description: 422 body. `errors` maps each field to its messages.
+  required: [message, errors]
+  properties:
+    message:
+      type: string
+      examples: [That code didn't match.]
+    errors:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+      examples:
+        - code: [That code didn't match.]
