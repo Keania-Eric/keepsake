@@ -3,3 +3,16 @@
 
 # Python bytecode (openapi/check.py)
 __pycache__/
+
+# Secrets and local data: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+*.sqlite
+mobile/android/key.properties
+mobile/ios/Runner/GoogleService-Info.plist
+mobile/android/app/google-services.json
