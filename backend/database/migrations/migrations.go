@@ -18,4 +18,5 @@ var All = []db.Migration{
 	{Name: "2026_12_24_000001_sessions_user_uuid", Run: sessionsUserUUID},
 	{Name: "2026_12_24_000002_create_order_events", Run: createOrderEvents},
 	{Name: "2026_12_24_000003_staff_roles_and_invitations", Run: staffRolesAndInvitations},
+	{Name: "2026_12_24_000004_create_price_lists", Run: createPriceLists},
 }

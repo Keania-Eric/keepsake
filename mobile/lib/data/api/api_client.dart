@@ -5,12 +5,15 @@ import 'package:http/http.dart' as http;
 
 /// A failed call. [message] is safe to show: the server writes it for people.
 class ApiException implements Exception {
-  const ApiException(this.status, this.message, {this.retryAfter});
+  const ApiException(this.status, this.message, {this.retryAfter, this.body});
 
   /// The HTTP status, or 0 when the server couldn't be reached.
   final int status;
   final String message;
   final Duration? retryAfter;
+
+  /// The error's JSON, for answers with more than a message (price_changed).
+  final Map<String, dynamic>? body;
 
   bool get isUnauthorized => status == 401;
   bool get isOffline => status == 0;
@@ -90,6 +93,7 @@ class ApiClient {
         final s? => Duration(seconds: s),
         null => null,
       },
+      body: json,
     );
   }
 

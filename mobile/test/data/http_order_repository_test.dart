@@ -118,6 +118,7 @@ void main() {
     delivery: MockData.delivery(DeliveryFor.gift),
     method: PayMethod.bankTransfer,
     email: ' dami@example.com ',
+    total: 48500,
   );
 
   setUp(() => settling = 0);
@@ -133,6 +134,7 @@ void main() {
     expect(body['book_id'], _book.id);
     expect(body['email'], 'dami@example.com');
     expect(body['method'], 'bank_transfer');
+    expect(body['expected_total'], 48500);
     expect((body['delivery'] as Map)['for'], 'gift');
     expect(body.containsKey('return_url'), isFalse);
     expect(sheet.opened, [
@@ -216,5 +218,49 @@ void main() {
     await r.endDemo();
     expect(requests, isEmpty);
     expect(sheet.opened, isEmpty);
+  });
+
+  test('prices changed since the buyer looked: nothing is charged', () async {
+    final opened = _Sheet(const SheetResult(SheetOutcome.paid));
+    final r = HttpOrderRepository(
+      api: ApiClient(
+        baseUrl: 'http://api.test/v1',
+        client: MockClient(
+          (_) async => _json({
+            'message': 'Our prices changed. Your total is now ₦54,000.',
+            'code': 'price_changed',
+            'total': 54000,
+          }, 409),
+        ),
+      ),
+      token: () async => 'kp_token',
+      sheet: opened,
+    );
+
+    await expectLater(
+      place(r),
+      throwsA(
+        isA<PriceChanged>()
+            .having((e) => e.total, 'total', 54000)
+            .having((e) => e.message, 'message', contains('₦54,000')),
+      ),
+    );
+    expect(opened.opened, isEmpty);
+  });
+
+  test('another conflict is still a failed payment', () async {
+    final r = HttpOrderRepository(
+      api: ApiClient(
+        baseUrl: 'http://api.test/v1',
+        client: MockClient(
+          (_) async =>
+              _json({'message': 'Some photos are still uploading.'}, 409),
+        ),
+      ),
+      token: () async => 'kp_token',
+      sheet: _Sheet(const SheetResult(SheetOutcome.paid)),
+    );
+
+    await expectLater(place(r), throwsA(isA<PaymentFailed>()));
   });
 }

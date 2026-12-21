@@ -42,6 +42,7 @@ void main() {
           delivery: gift,
           method: PayMethod.card,
           email: 'dami@example.com',
+          total: 48500,
         );
       });
       await pumpScreen(

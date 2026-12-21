@@ -11,6 +11,7 @@ import (
 	"app/handlers/admindashboard"
 	"app/handlers/adminorders"
 	"app/handlers/adminorderstages"
+	"app/handlers/adminprices"
 	"app/handlers/adminstaff"
 	"app/handlers/invitationacceptances"
 	"app/handlers/paymentreturns"
@@ -39,6 +40,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/orders/{order}", adminorders.Show).Name("admin.orders.show")
 		route.Patch("/orders/{order}", adminorders.Update)
 		route.Post("/orders/{order}/stages", adminorderstages.Store)
+		route.Get("/prices", adminprices.Index).Name("admin.prices")
+		route.Post("/prices", adminprices.Store)
 		route.Get("/staff", adminstaff.Index).Name("admin.staff")
 		route.Patch("/staff/{user}", adminstaff.Update)
 		route.Delete("/staff/{user}", adminstaff.Destroy)

@@ -36,7 +36,9 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
 - Dashboard (`/admin`, `handlers/admindashboard`): amount made (sum of paid orders' totals, before Paystack fees), paid orders and how many await payment, pending fulfilment (paid, not delivered) by stage, books (and how many ordered), customers (accounts without a staff role); then the five paid orders waiting longest.
 - Order page (`/admin/orders/{order}`): the book, delivery (gift note, hidden price), customer, payment (reference to search in Paystack for refunds), arrival date (editable until delivered) and history. Stages move one step at a time, or back one to undo (`handlers/adminorderstages`); every move and date change is kept in `order_events` with who made it.
 - Email: invitations are queued mail (`mails/`, `resources/views/mails/`). Locally `MAIL_MAILER=log` writes them to the log; production needs a mail provider (open question).
-- Built: sign-in, dashboard, orders list and order page with stages, team and invitations. Next: prices (STATUS.md).
+- Prices (`/admin/prices`, admins only, `models.ManagePrices`): softcover, hardcover, each extra 2 pages, Lagos and elsewhere delivery with their wording, naira per US dollar. The 32 included pages are fixed (`models.IncludedPages`). Each save is a new row in `price_lists` (the newest is in force; the rest is the history, with who saved it); saving shows what changes and two worked examples first. The launch prices are the first row, from the migration.
+- Every order is priced from the newest list (`actions.CurrentPrices`, `models.PriceList.Total`). The app sends the total it showed (`expected_total`); a different total gets 409 `price_changed` with the new one, and nothing is charged. Paid orders keep their price.
+- Built: sign-in, dashboard, orders list and order page with stages, team and invitations, prices. Next: job pack (STATUS.md).
 
 ## Data
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.

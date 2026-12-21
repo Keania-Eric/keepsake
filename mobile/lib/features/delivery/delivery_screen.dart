@@ -15,6 +15,7 @@ import '../../core/widgets/app_switch.dart';
 import '../../data/models/checkout.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/price_repository.dart';
 import 'delivery_view_model.dart';
 import 'widgets/delivery_form.dart';
 import 'widgets/totals_block.dart';
@@ -31,6 +32,7 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
   late final _vm = DeliveryViewModel(
     books: context.read<BookRepository>(),
     orders: context.read<OrderRepository>(),
+    prices: context.read<PriceRepository>(),
   );
 
   @override

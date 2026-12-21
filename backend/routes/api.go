@@ -22,6 +22,7 @@ import (
 	"app/handlers/orders"
 	"app/handlers/paystackwebhooks"
 	"app/handlers/photouploads"
+	"app/handlers/prices"
 	"app/handlers/signincodes"
 	"app/handlers/socialtokens"
 	"app/handlers/tokens"
@@ -35,6 +36,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/codes", signincodes.Store)
 	route.Post("/auth/verify", tokens.Store)
 	route.Post("/auth/social/{provider}", socialtokens.Store)
+	route.Get("/prices", prices.Show)
 
 	// Paystack's events; authenticated by their signature, not a token.
 	route.Post("/webhooks/paystack", paystackwebhooks.Store)

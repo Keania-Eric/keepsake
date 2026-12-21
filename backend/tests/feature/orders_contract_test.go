@@ -27,6 +27,10 @@ func TestOrdersContract(t *testing.T) {
 	rec.Record("placeOrder", app.PostJSON("/api/v1/orders", map[string]any{"book_id": book})).AssertUnprocessable()
 	rec.Record("placeOrder", app.PostJSON("/api/v1/orders", orderBody(missing, "gift"))).AssertNotFound()
 	rec.Record("placeOrder", app.PostJSON("/api/v1/orders", orderBody(waiting, "gift"))).AssertConflict()
+	stale := orderBody(book, "gift")
+	stale["expected_total"] = 40000
+	rec.Record("placeOrder", app.PostJSON("/api/v1/orders", stale)).AssertConflict()
+	rec.Record("getPrices", anon.GetJSON("/api/v1/prices")).AssertOK()
 	pending := rec.Record("placeOrder", app.PostJSON("/api/v1/orders", orderBody(book, "gift"))).AssertCreated().JSON[pendingJSON]()
 	confirm := "/api/v1/orders/" + pending.ID + "/confirmations"
 

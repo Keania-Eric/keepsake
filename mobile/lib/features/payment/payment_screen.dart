@@ -17,6 +17,7 @@ import '../../data/models/checkout.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/price_repository.dart';
 import '../tour/tour_controller.dart';
 import 'payment_view_model.dart';
 import 'widgets/abroad_sheet.dart';
@@ -33,6 +34,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   late final _vm = PaymentViewModel(
     books: context.read<BookRepository>(),
     orders: context.read<OrderRepository>(),
+    prices: context.read<PriceRepository>(),
     auth: context.read<AuthRepository>(),
     demo: context.read<TourController>().active,
   );

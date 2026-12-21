@@ -1,0 +1,21 @@
+# Price paths (Figma 08, 10, 12, 13, 13a) → PriceRepository in
+# mobile/lib/data/repositories/price_repository.dart. Staff edit the list in
+# the admin; the server prices every order from it.
+
+prices:
+  get:
+    operationId: getPrices
+    x-repository: PriceRepository.refresh
+    summary: The current price list.
+    description: |
+      Public, so the app can show prices before sign-in. The app keeps the
+      last list it read; an order placed against an old list gets 409 from
+      placeOrder with the new total.
+    tags: [prices]
+    security: []
+    responses:
+      '200':
+        description: The prices in whole naira.
+        content:
+          application/json:
+            schema: {$ref: ../components/prices.yaml#/PriceList}

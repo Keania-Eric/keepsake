@@ -34,6 +34,7 @@ Future<void> _placeGift(
         delivery: gift,
         method: PayMethod.card,
         email: 'dami@example.com',
+        total: 48500,
       );
     })
     .then((_) {});

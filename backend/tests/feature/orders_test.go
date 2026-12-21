@@ -47,6 +47,7 @@ func TestDeliveryOutsideLagosAndLongerBooksCostMore(t *testing.T) {
 
 	body := orderBody(book, "me")
 	body["delivery"].(map[string]any)["city"] = "Abuja, FCT"
+	body["expected_total"] = 28500 + 5000
 	got := app.PostJSON("/api/v1/orders", body).AssertCreated().JSON[pendingJSON]()
 	if got.Total != 28500+5000 {
 		t.Fatalf("total = %d, want 33500", got.Total)

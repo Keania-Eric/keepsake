@@ -14,6 +14,7 @@ import '../../core/widgets/app_undo_toast.dart';
 import '../../data/models/book.dart';
 import '../../data/models/spread.dart';
 import '../../data/repositories/book_repository.dart';
+import '../../data/repositories/price_repository.dart';
 import '../tour/tour_controller.dart';
 import '../tour/tour_layer.dart';
 import 'pages_view_model.dart';
@@ -33,7 +34,10 @@ class PagesScreen extends StatefulWidget {
 }
 
 class _PagesScreenState extends State<PagesScreen> {
-  late final _vm = PagesViewModel(books: context.read<BookRepository>());
+  late final _vm = PagesViewModel(
+    books: context.read<BookRepository>(),
+    prices: context.read<PriceRepository>(),
+  );
   int? _dragging;
 
   /// Finger position while a spread is lifted (global coordinates).
@@ -204,7 +208,10 @@ class _PagesScreenState extends State<PagesScreen> {
                                     ],
                                   ),
                                 ),
-                                PagesFooter(pages: _vm.pageCount),
+                                PagesFooter(
+                                  pages: _vm.pageCount,
+                                  pricePerPair: _vm.pricePerPair,
+                                ),
                               ],
                             ),
                           },

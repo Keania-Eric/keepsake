@@ -15,6 +15,7 @@
 | Auth (I1–I9) | 0.1 | built, contract-checked (13 responses) | connected |
 | Books, photos (02–11) | 0.2 | built, contract-tested | connected (bundled demo library) |
 | Orders and Paystack (12–14, Home tracker) | 0.3 | built, contract-tested | connected; needs Paystack test keys to take a payment |
+| Prices (08, 10, 12, 13, 13a) | 0.4 | built, contract-tested; edited in the admin | connected; keeps the last list offline (launch prices before any) |
 
 ## Contract check against the backend
 `backend/tests/feature/contract_test.go` produces every documented response of each implemented operation. Record them, then validate:

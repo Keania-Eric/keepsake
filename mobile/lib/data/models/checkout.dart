@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'book.dart';
+import 'price_list.dart';
 
 /// Who the book ships to (12).
 enum DeliveryFor { me, gift }
@@ -81,36 +82,33 @@ class Quote {
     required this.book,
     required this.deliveryLabel,
     required this.delivery,
+    required this.nairaPerUsd,
   });
 
-  /// Prices from 08 and 10; Lagos delivery from 12. **[ASSUMPTION]**
-  /// elsewhere in Nigeria costs ₦5,000 and takes 3–5 days.
-  factory Quote.of(Book b, DeliveryDetails d) {
-    final base = switch (b.format) {
-      BookFormat.hardcover => hardcover,
-      BookFormat.softcover => softcover,
-    };
-    final extraPairs = ((b.pageCount - basePages) / 2).ceil().clamp(0, 99);
+  /// [b] delivered to [d] at [p]: the format's price, each started pair of
+  /// pages beyond the included ones, and Lagos or elsewhere delivery.
+  factory Quote.of(Book b, DeliveryDetails d, PriceList p) {
     final lagos = d.town.toLowerCase() == 'lagos';
     return Quote(
       bookLabel: '${formatName(b.format)} · ${b.pageCount} pages',
-      book: base + extraPairs * pricePerPair,
+      book: bookPrice(b.format, b.pageCount, p),
       deliveryLabel: lagos
-          ? 'Delivery · Lagos, 2–3 days'
-          : 'Delivery · ${d.town.isEmpty ? 'Nigeria' : d.town}, 3–5 days',
-      delivery: lagos ? lagosDelivery : nationalDelivery,
+          ? 'Delivery · Lagos, ${p.lagosTime}'
+          : 'Delivery · ${d.town.isEmpty ? 'Nigeria' : d.town}, ${p.elsewhereTime}',
+      delivery: lagos ? p.lagosDelivery : p.elsewhereDelivery,
+      nairaPerUsd: p.nairaPerUsd,
     );
   }
 
-  static const softcover = 28500;
-  static const hardcover = 45000;
-  static const basePages = 32;
-  static const pricePerPair = 1500;
-  static const lagosDelivery = 3500;
-  static const nationalDelivery = 5000;
-
-  /// Naira per US dollar for 13a: Figma's ₦48,500 ≈ $31.40.
-  static const nairaPerUsd = 48500 / 31.40;
+  /// A book before delivery.
+  static int bookPrice(BookFormat f, int pages, PriceList p) {
+    final base = switch (f) {
+      BookFormat.hardcover => p.hardcover,
+      BookFormat.softcover => p.softcover,
+    };
+    final extraPairs = ((pages - p.includedPages) / 2).ceil().clamp(0, 99);
+    return base + extraPairs * p.extraPair;
+  }
 
   static String formatName(BookFormat f) => switch (f) {
     BookFormat.hardcover => 'Linen Hardcover',
@@ -121,6 +119,7 @@ class Quote {
   final int book;
   final String deliveryLabel;
   final int delivery;
+  final double nairaPerUsd;
 
   int get total => book + delivery;
   double get totalUsd => total / nairaPerUsd;

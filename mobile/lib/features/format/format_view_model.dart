@@ -1,22 +1,31 @@
 import '../../core/utils/view_state.dart';
 import '../../data/models/book.dart';
 import '../../data/models/cover_design.dart';
+import '../../data/repositories/price_repository.dart';
 import '../shared/draft_view_model.dart';
 
 /// Drives 08: format, shade, type and the cover text, all live on the
 /// render; Continue saves them.
 class FormatViewModel extends DraftViewModel {
-  FormatViewModel({required super.books});
+  FormatViewModel({required super.books, required this.prices});
+
+  final PriceRepository prices;
 
   static const maxTitle = 30;
   static const maxSubtitle = 40;
   static const maxSpine = 32;
 
-  /// Naira prices from Figma 08.
-  static const prices = {
-    BookFormat.softcover: 28500,
-    BookFormat.hardcover: 45000,
+  /// A format's price with the included pages (08), from the price list.
+  int priceOf(BookFormat f) => switch (f) {
+    BookFormat.softcover => prices.latest.softcover,
+    BookFormat.hardcover => prices.latest.hardcover,
   };
+
+  @override
+  Future<void> load() async {
+    await prices.refresh();
+    await super.load();
+  }
 
   Book? get book => switch (state) {
     Ready(:final data) => data,

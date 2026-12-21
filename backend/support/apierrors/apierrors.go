@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"go.laravel.com/number"
 	"go.laravel.com/web"
 
 	"app/actions"
@@ -12,6 +13,13 @@ import (
 )
 
 func Fail(err error) *web.Response {
+	if changed, ok := errors.AsType[actions.PriceChanged](err); ok {
+		return web.JSON(map[string]any{
+			"message": "Our prices changed while you were checking out. Your total is now ₦" + number.Format(changed.Total) + ".",
+			"code":    "price_changed",
+			"total":   changed.Total,
+		}).WithStatus(http.StatusConflict)
+	}
 	switch {
 	case errors.Is(err, actions.ErrNotFound):
 		return web.Abortf(http.StatusNotFound, "Not found.")

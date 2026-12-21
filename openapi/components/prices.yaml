@@ -1,0 +1,42 @@
+# Price schemas. Reference as components/prices.yaml#/Name. Amounts are
+# whole naira.
+
+PriceList:
+  type: object
+  description: '`PriceList` in mobile/lib/data/models/price_list.dart.'
+  additionalProperties: false
+  required: [softcover, hardcover, included_pages, extra_pair, lagos_delivery, lagos_time, elsewhere_delivery, elsewhere_time, naira_per_usd]
+  properties:
+    softcover: {type: integer, minimum: 0, description: Everyday Softcover with the included pages.}
+    hardcover: {type: integer, minimum: 0, description: Linen Hardcover with the included pages.}
+    included_pages: {type: integer, minimum: 0, description: Pages in the base price.}
+    extra_pair: {type: integer, minimum: 0, description: Each 2 pages beyond the included ones.}
+    lagos_delivery: {type: integer, minimum: 0, description: Delivery when the city's first part is Lagos.}
+    lagos_time: {type: string, maxLength: 40, description: 'How long Lagos delivery takes: "2–3 days".'}
+    elsewhere_delivery: {type: integer, minimum: 0, description: Delivery anywhere else in Nigeria.}
+    elsewhere_time: {type: string, maxLength: 40, description: 'How long it takes elsewhere: "3–5 days".'}
+    naira_per_usd: {type: number, exclusiveMinimum: 0, description: For 13a's estimate in dollars only; every charge is in naira.}
+  example:
+    softcover: 28500
+    hardcover: 45000
+    included_pages: 32
+    extra_pair: 1500
+    lagos_delivery: 3500
+    lagos_time: 2–3 days
+    elsewhere_delivery: 5000
+    elsewhere_time: 3–5 days
+    naira_per_usd: 1544.59
+
+PriceChanged:
+  type: object
+  description: 409 from placeOrder when the prices changed since the app read them.
+  additionalProperties: false
+  required: [message, code, total]
+  properties:
+    message: {type: string}
+    code: {type: string, const: price_changed}
+    total: {type: integer, description: The total at today's prices.}
+  example:
+    message: Our prices changed while you were checking out. Your total is now ₦50,000.
+    code: price_changed
+    total: 50000

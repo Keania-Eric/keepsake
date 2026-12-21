@@ -119,6 +119,8 @@ func orderBody(bookID, forWhom string) map[string]any {
 		},
 		"email":  "dami@example.com",
 		"method": "card",
+		// A 24-page Linen Hardcover to Lagos at the launch prices.
+		"expected_total": 48500,
 	}
 }
 

@@ -18,6 +18,18 @@ class PaymentFailed implements Exception {
   String toString() => 'PaymentFailed($message)';
 }
 
+/// The prices changed since the buyer saw the total: nothing was charged.
+/// [total] is today's; reload the prices and show it before paying again.
+class PriceChanged implements Exception {
+  const PriceChanged({required this.total, required this.message});
+
+  final int total;
+  final String message;
+
+  @override
+  String toString() => 'PriceChanged($total)';
+}
+
 abstract interface class OrderRepository {
   /// The order still in production or transit, if any.
   Future<Order?> activeOrder();
@@ -41,7 +53,8 @@ abstract interface class OrderRepository {
   Future<void> beginDemo();
   Future<void> endDemo();
 
-  /// Takes payment and starts production of [book]. Throws
+  /// Takes payment and starts production of [book]. [total] is what the
+  /// buyer saw. Throws [PriceChanged] when today's total differs,
   /// [PaymentCancelled] when the buyer closes the payment sheet and
   /// [PaymentFailed] when the payment doesn't go through.
   Future<Order> place({
@@ -49,6 +62,7 @@ abstract interface class OrderRepository {
     required DeliveryDetails delivery,
     required PayMethod method,
     required String email,
+    required int total,
   });
 
   /// The order once its payment for [orderId] has arrived, for a buyer back
@@ -130,6 +144,7 @@ class MockOrderRepository implements OrderRepository {
     required DeliveryDetails delivery,
     required PayMethod method,
     required String email,
+    required int total,
   }) async {
     await _latency();
     final now = _clock();
@@ -145,7 +160,7 @@ class MockOrderRepository implements OrderRepository {
           : 'To you, ${delivery.area}',
       recipient: delivery.name,
       isGift: delivery.isGift,
-      total: Quote.of(book, delivery).total,
+      total: total,
     );
     _order = order;
     return order;

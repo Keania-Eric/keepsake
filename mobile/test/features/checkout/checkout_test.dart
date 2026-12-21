@@ -46,6 +46,7 @@ class _Refusing extends MockOrderRepository {
     required DeliveryDetails delivery,
     required PayMethod method,
     required String email,
+    required int total,
   }) async {
     tries++;
     throw error;
@@ -296,6 +297,7 @@ void main() {
         delivery: d,
         method: PayMethod.card,
         email: 'dami@example.com',
+        total: 48500,
       );
     });
 

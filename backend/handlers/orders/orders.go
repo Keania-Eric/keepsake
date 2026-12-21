@@ -23,6 +23,8 @@ type NewOrder struct {
 	Delivery Delivery `json:"delivery"`
 	Email    string   `json:"email"`
 	Method   string   `json:"method"`
+	// ExpectedTotal is the total 13 showed the buyer.
+	ExpectedTotal int64 `json:"expected_total"`
 	// ReturnURL is where Paystack's page sends a web buyer back to.
 	ReturnURL string `json:"return_url"`
 }
@@ -32,6 +34,7 @@ func (f *NewOrder) Rules() validation.Rules {
 		rule.Field(&f.BookID, rule.Required, rule.UUID),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
 		rule.Field(&f.Method, rule.Required, rule.In("card", "bank_transfer", "ussd")),
+		rule.Field(&f.ExpectedTotal, rule.Required, rule.Min(0)),
 		rule.Field(&f.ReturnURL, rule.Max(2000), rule.URLSchemes("http", "https"), rule.Func(webApp)),
 	)
 }
@@ -100,7 +103,7 @@ func Store(r *web.Request) *web.Response {
 	if back == "" {
 		back = urls.To(r, ReturnPath)
 	}
-	order, err := actions.PlaceOrder(r, *models.CurrentUser(r), form.BookID, delivery, form.Email, form.Method, back)
+	order, err := actions.PlaceOrder(r, *models.CurrentUser(r), form.BookID, delivery, form.Email, form.Method, back, form.ExpectedTotal)
 	if err != nil {
 		return apierrors.Fail(err)
 	}

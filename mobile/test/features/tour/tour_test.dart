@@ -67,6 +67,7 @@ void main() {
       delivery: MockData.delivery(DeliveryFor.gift),
       method: PayMethod.card,
       email: 'dami@example.com',
+      total: 48500,
     );
     await books.endDemo();
     await orders.endDemo();
@@ -199,6 +200,7 @@ void main() {
           delivery: MockData.delivery(DeliveryFor.gift),
           method: PayMethod.card,
           email: 'dami@example.com',
+          total: 48500,
         );
       });
       await pumpScreen(

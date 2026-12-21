@@ -18,6 +18,7 @@ import '../../core/widgets/choices/app_type_choice.dart';
 import '../../data/models/book.dart';
 import '../../data/models/cover_design.dart';
 import '../../data/repositories/book_repository.dart';
+import '../../data/repositories/price_repository.dart';
 import 'format_view_model.dart';
 import 'widgets/detail_row.dart';
 import 'widgets/format_book_render.dart';
@@ -33,7 +34,10 @@ class FormatScreen extends StatefulWidget {
 }
 
 class _FormatScreenState extends State<FormatScreen> {
-  late final _vm = FormatViewModel(books: context.read<BookRepository>());
+  late final _vm = FormatViewModel(
+    books: context.read<BookRepository>(),
+    prices: context.read<PriceRepository>(),
+  );
 
   @override
   void initState() {
@@ -91,9 +95,7 @@ class _FormatScreenState extends State<FormatScreen> {
                 ),
                 if (_vm.book case final book?)
                   FormatFooter(
-                    price: Formatters.naira(
-                      FormatViewModel.prices[book.format] ?? 0,
-                    ),
+                    price: Formatters.naira(_vm.priceOf(book.format)),
                     meta: '${book.pageCount} pages · ships in 5–7 days',
                     onContinue: _vm.canContinue ? _continue : null,
                   ),
@@ -157,7 +159,7 @@ class _Details extends StatelessWidget {
                       subtitle: f == BookFormat.softcover
                           ? 'Magazine feel'
                           : '8×8″ coffee table',
-                      price: Formatters.naira(FormatViewModel.prices[f] ?? 0),
+                      price: Formatters.naira(vm.priceOf(f)),
                       selected: book.format == f,
                       onTap: () => vm.setFormat(f),
                     ),

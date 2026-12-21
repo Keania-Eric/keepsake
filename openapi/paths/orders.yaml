@@ -18,8 +18,9 @@ orders:
     x-repository: OrderRepository.place
     summary: Order a draft and start its payment.
     description: |
-      13's Pay. The server prices the book (format, pages, delivery town),
-      creates the order and initializes a Paystack transaction in naira,
+      13's Pay. The server prices the book (format, pages, delivery town)
+      from the current price list, checks it against the total the buyer
+      saw, creates the order and initializes a Paystack transaction in naira,
       limited to the chosen method. Nothing is paid yet.
     tags: [orders]
     requestBody:
@@ -29,12 +30,13 @@ orders:
           schema:
             type: object
             additionalProperties: false
-            required: [book_id, delivery, email, method]
+            required: [book_id, delivery, email, method, expected_total]
             properties:
               book_id: {type: string, format: uuid}
               delivery: {$ref: ../components/orders.yaml#/DeliveryInput}
               email: {type: string, format: email, maxLength: 255, description: For Paystack's receipt.}
               method: {type: string, enum: [card, bank_transfer, ussd]}
+              expected_total: {type: integer, minimum: 0, description: The total 13 showed, in naira. A different price gets 409 price_changed.}
               return_url:
                 type: string
                 format: uri
@@ -54,6 +56,7 @@ orders:
               city: Lagos, Lagos State
             email: dami@example.com
             method: card
+            expected_total: 48500
     responses:
       '201':
         description: The order, waiting for payment.
@@ -65,11 +68,18 @@ orders:
       '404':
         $ref: ../components/responses.yaml#/NotFound
       '409':
-        description: The book was already ordered, or some photos are still uploading.
+        description: >-
+          The book was already ordered, some photos are still uploading, or the
+          prices changed (`code: price_changed`, with the new total).
         content:
           application/json:
-            schema: {$ref: ../components/schemas.yaml#/Error}
+            schema:
+              anyOf:
+                - {$ref: ../components/prices.yaml#/PriceChanged}
+                - {$ref: ../components/schemas.yaml#/Error}
             examples:
+              priceChanged:
+                value: {message: Our prices changed while you were checking out. Your total is now ₦50,000., code: price_changed, total: 50000}
               notDraft:
                 value: {message: This book has been ordered and can't be changed.}
               uploading:

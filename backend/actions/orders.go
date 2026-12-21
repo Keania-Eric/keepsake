@@ -21,33 +21,17 @@ var (
 	ErrNotPaid   = errors.New("the payment hasn't been received")
 )
 
-// Prices in naira, as the app's Quote (mobile/lib/data/models/checkout.dart).
-const (
-	Softcover        = 28500
-	Hardcover        = 45000
-	BasePages        = 32
-	PricePerPair     = 1500
-	LagosDelivery    = 3500
-	NationalDelivery = 5000
-	// ArrivalDays from payment to the door (Figma 14's tracker).
-	ArrivalDays = 5
-)
+// ArrivalDays from payment to the door (Figma 14's tracker).
+const ArrivalDays = 5
 
-// Price is what the buyer pays for book delivered to d, in naira.
-func Price(book models.Book, d models.Delivery) int64 {
-	total := int64(Hardcover)
-	if book.Format == "softcover" {
-		total = Softcover
-	}
-	if extra := book.PageCount - BasePages; extra > 0 {
-		total += (extra + 1) / 2 * PricePerPair
-	}
-	town, _, _ := strings.Cut(d.City, ",")
-	if strings.EqualFold(strings.TrimSpace(town), "lagos") {
-		return total + LagosDelivery
-	}
+// PriceChanged is placeOrder's answer when the buyer saw another total.
+type PriceChanged struct{ Total int64 }
 
-	return total + NationalDelivery
+func (e PriceChanged) Error() string { return "the prices changed" }
+
+// CurrentPrices is the newest price list.
+func CurrentPrices(ctx context.Context) (models.PriceList, error) {
+	return model.Query[models.PriceList]().OrderByDesc("created_at").OrderByDesc("id").First(ctx)
 }
 
 // Channels limits Paystack's sheet to the method picked on 13.
@@ -57,9 +41,10 @@ var Channels = map[string][]string{
 	"ussd":          {"ussd"},
 }
 
-// PlaceOrder prices user's draft, saves the order and starts its Paystack
-// transaction. Nothing is paid yet.
-func PlaceOrder(ctx context.Context, user models.User, bookID string, d models.Delivery, email, method, callbackURL string) (models.Order, error) {
+// PlaceOrder prices user's draft at today's prices, which must match the
+// total the buyer saw, saves the order and starts its Paystack transaction.
+// Nothing is paid yet.
+func PlaceOrder(ctx context.Context, user models.User, bookID string, d models.Delivery, email, method, callbackURL string, expected int64) (models.Order, error) {
 	book, err := OwnBook(ctx, user, bookID)
 	if err != nil {
 		return models.Order{}, err
@@ -76,11 +61,19 @@ func PlaceOrder(ctx context.Context, user models.User, bookID string, d models.D
 	if pending > 0 {
 		return models.Order{}, ErrUploading
 	}
+	prices, err := CurrentPrices(ctx)
+	if err != nil {
+		return models.Order{}, err
+	}
+	total := prices.Total(book.Format, book.PageCount, d.City)
+	if total != expected {
+		return models.Order{}, PriceChanged{Total: total}
+	}
 
 	id := uuid.NewV7()
 	order := models.Order{
 		ID: id, UserID: user.ID, BookID: book.ID, Status: models.OrderAwaitingPayment,
-		Method: method, Email: email, Delivery: db.NewJSON(d), Total: Price(book, d),
+		Method: method, Email: email, Delivery: db.NewJSON(d), Total: total,
 		Reference: "ks-" + id.String(),
 	}
 	init, err := services.From(ctx).Paystack.Initialize(ctx, paystack.InitInput{

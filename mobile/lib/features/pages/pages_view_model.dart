@@ -4,6 +4,7 @@ import '../../core/theme/app_motion.dart';
 import '../../core/utils/view_state.dart';
 import '../../data/models/book.dart';
 import '../../data/models/spread.dart';
+import '../../data/repositories/price_repository.dart';
 import '../shared/draft_view_model.dart';
 
 /// Which part of a spread the remove sheet takes out (10c).
@@ -13,14 +14,18 @@ enum RemovePart { left, right, both }
 class PagesViewModel extends DraftViewModel {
   PagesViewModel({
     required super.books,
+    required this.prices,
     this.undoWindow = AppMotion.toastVisible,
   });
 
   final Duration undoWindow;
+  final PriceRepository prices;
 
   static const minPages = 24;
   static const maxPages = 60;
-  static const pricePerPair = 1500;
+
+  /// Each 2 pages beyond the included ones (10's footer).
+  int get pricePerPair => prices.latest.extraPair;
 
   List<Spread> _spreads = const [];
   List<Spread> get spreads => _spreads;
@@ -58,6 +63,7 @@ class PagesViewModel extends DraftViewModel {
 
   @override
   Future<void> load() async {
+    await prices.refresh();
     await super.load();
     final b = _book;
     if (b == null) return;

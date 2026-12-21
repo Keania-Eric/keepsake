@@ -72,6 +72,7 @@ class HttpOrderRepository implements OrderRepository {
     required DeliveryDetails delivery,
     required PayMethod method,
     required String email,
+    required int total,
   }) async {
     if (_demo case final d?) {
       return d.place(
@@ -79,6 +80,7 @@ class HttpOrderRepository implements OrderRepository {
         delivery: delivery,
         method: method,
         email: email,
+        total: total,
       );
     }
     final token = await _token();
@@ -90,6 +92,7 @@ class HttpOrderRepository implements OrderRepository {
           'delivery': OrderJson.delivery(delivery),
           'email': email.trim(),
           'method': OrderJson.method(method),
+          'expected_total': total,
           'return_url': ?_sheet.returnUrl,
         },
         token: token,
@@ -138,6 +141,9 @@ class HttpOrderRepository implements OrderRepository {
     try {
       return await call();
     } on ApiException catch (e) {
+      if (e.status == 409 && e.body?['code'] == 'price_changed') {
+        throw PriceChanged(total: e.body?['total'] as int, message: e.message);
+      }
       throw PaymentFailed(e.message);
     }
   }

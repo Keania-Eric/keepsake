@@ -8,9 +8,14 @@ import '../pages_view_model.dart';
 /// Page meter (10): 200 pt bar of pages used out of 60, and the extra-pair
 /// price. Sits on the sheet surface with a hairline above.
 class PagesFooter extends StatelessWidget {
-  const PagesFooter({super.key, required this.pages});
+  const PagesFooter({
+    super.key,
+    required this.pages,
+    required this.pricePerPair,
+  });
 
   final int pages;
+  final int pricePerPair;
 
   static const _barWidth = 200.0;
   static const _barHeight = 3.0;
@@ -62,7 +67,7 @@ class PagesFooter extends StatelessWidget {
             const SizedBox(height: _textGap),
             Text(
               '$pages of ${PagesViewModel.maxPages} pages · '
-              '+${Formatters.naira(PagesViewModel.pricePerPair)} per extra pair',
+              '+${Formatters.naira(pricePerPair)} per extra pair',
               key: const Key('pages.count'),
               style: context.text.fieldLabel.copyWith(
                 color: colors.textSecondary,

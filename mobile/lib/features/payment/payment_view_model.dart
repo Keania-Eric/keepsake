@@ -6,6 +6,7 @@ import '../../data/models/checkout.dart';
 import '../../data/models/order.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/price_repository.dart';
 import '../shared/draft_view_model.dart';
 
 /// 13 · Payment (and 13a, paying in USD): method, contact, Pay.
@@ -13,11 +14,13 @@ class PaymentViewModel extends DraftViewModel {
   PaymentViewModel({
     required super.books,
     required this.orders,
+    required this.prices,
     required this.auth,
     this.demo = false,
   });
 
   final OrderRepository orders;
+  final PriceRepository prices;
   final AuthRepository auth;
 
   /// The tour: nothing is ordered, so the account isn't named either.
@@ -41,7 +44,7 @@ class PaymentViewModel extends DraftViewModel {
   Quote? get quote {
     final b = book;
     final d = _delivery;
-    return b == null || d == null ? null : Quote.of(b, d);
+    return b == null || d == null ? null : Quote.of(b, d, prices.latest);
   }
 
   /// "Linen Hardcover · 32 pages · gift to Lagos".
@@ -55,6 +58,7 @@ class PaymentViewModel extends DraftViewModel {
 
   @override
   Future<void> load() async {
+    await prices.refresh();
     await super.load();
     if (book == null) return;
     _delivery = await orders.chosenDelivery();
@@ -97,7 +101,8 @@ class PaymentViewModel extends DraftViewModel {
   Future<Order?> pay() async {
     final b = book;
     final d = _delivery;
-    if (!canPay || b == null || d == null) return null;
+    final q = quote;
+    if (!canPay || b == null || d == null || q == null) return null;
     _paying = true;
     _error = null;
     notifyListeners();
@@ -107,10 +112,16 @@ class PaymentViewModel extends DraftViewModel {
         delivery: d,
         method: _method,
         email: _contact.trim(),
+        total: q.total,
       );
       await _nameAccount(d);
       return order;
     } on PaymentCancelled {
+      return null;
+    } on PriceChanged catch (e) {
+      // The headline shows today's total once the list is reloaded.
+      await prices.refresh();
+      _error = e.message;
       return null;
     } on PaymentFailed catch (e) {
       _error = e.message;
