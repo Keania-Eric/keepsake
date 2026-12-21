@@ -3,7 +3,8 @@
 User:
   type: object
   description: The signed-in account (`User` in mobile/lib/data/models/user.dart).
-  required: [id, name, contact]
+  required: [id, name, contact, contact_type, providers]
+  additionalProperties: false
   properties:
     id:
       type: string
@@ -38,12 +39,13 @@ Contact:
   examples: ['+2348120001122', tolu@example.com]
 Session:
   type: object
+  additionalProperties: false
   required: [token, user]
   properties:
     token:
       type: string
       description: 'Bearer token, shown once. Send as `Authorization: Bearer <token>`.'
-      examples: ['1|kp_9cE2…']
+      examples: ['kp_5N0A6cm4r3v2fw8SXkmawLi9OTIQBH3l-3fwXns5Jh0']
     user:
       $ref: '#/User'
 Error:

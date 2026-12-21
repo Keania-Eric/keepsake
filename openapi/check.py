@@ -8,8 +8,14 @@ python3 -I openapi/check.py
    mobile/lib/data/repositories/.
 4. Every example validates against its schema (JSON Schema 2020-12).
 5. operationIds are unique.
+
+With --responses DIR (recorded by the backend's contract tests, see
+openapi/README.md), it also checks real responses: each status is documented,
+each body validates against its schema, and every documented status of a
+recorded operation was produced.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -83,11 +89,62 @@ def check_examples(schema, examples, where):
             errors.append(f"{where}: example invalid: {e.message}")
 
 
+def check_responses(ops: dict, folder: Path) -> str:
+    files = sorted(folder.glob("*.jsonl"))
+    if not files:
+        errors.append(f"{folder}: no recorded responses (*.jsonl)")
+        return ""
+    seen: dict[str, set[str]] = {}
+    for f in files:
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            rec = json.loads(line)
+            oid, status = rec["operation"], str(rec["status"])
+            where = f"{f.name}:{n} {oid} {status}"
+            op = ops.get(oid)
+            if op is None:
+                errors.append(f"{where}: no such operationId in the spec")
+                continue
+            seen.setdefault(oid, set()).add(status)
+            documented = op.get("responses", {})
+            response = documented.get(status, documented.get("default"))
+            if response is None:
+                errors.append(f"{where}: status not documented")
+                continue
+            media = response.get("content", {}).get("application/json")
+            if media is None:
+                if rec["body"] is not None:
+                    errors.append(f"{where}: documented without a body, but got one")
+                continue
+            if not rec["content_type"].startswith("application/json"):
+                errors.append(f"{where}: Content-Type is {rec['content_type']!r}")
+            try:
+                jsonschema.validate(rec["body"], media.get("schema", {}),
+                                    cls=jsonschema.Draft202012Validator)
+            except jsonschema.ValidationError as e:
+                path = "/".join(map(str, e.absolute_path)) or "body"
+                errors.append(f"{where}: {path}: {e.message}")
+    for oid, statuses in seen.items():
+        missing = set(ops[oid].get("responses", {})) - statuses - {"default"}
+        for status in sorted(missing):
+            errors.append(f"{oid}: documented {status} was never produced by the contract tests")
+    untested = sorted(set(ops) - set(seen))
+    return (f" {sum(map(len, seen.values()))} recorded responses valid"
+            f" ({len(seen)}/{len(ops)} operations"
+            + (f"; not yet implemented: {', '.join(untested)}" if untested else "") + ").")
+
+
 def main() -> int:
+    args = sys.argv[1:]
+    responses = None
+    if args[:1] == ["--responses"] and len(args) == 2:
+        responses = Path(args[1])
+    elif args:
+        sys.exit("usage: check.py [--responses DIR]")
     root_path = ROOT / "openapi.yaml"
     spec = deref(load(root_path), root_path)
     methods = dart_methods()
     op_ids = set()
+    ops: dict[str, dict] = {}
     for route, item in spec.get("paths", {}).items():
         for verb in METHODS:
             op = item.get(verb)
@@ -101,6 +158,7 @@ def main() -> int:
             if oid in op_ids:
                 errors.append(f"{where}: duplicate operationId {oid}")
             op_ids.add(oid)
+            ops[oid] = op
             repo = op.get("x-repository")
             if repo and repo not in methods:
                 errors.append(f"{where}: x-repository {repo} not found in Dart")
@@ -122,12 +180,13 @@ def main() -> int:
             for v in node:
                 walk(v, where)
     walk(spec, "spec")
+    recorded = check_responses(ops, responses) if responses else ""
     if errors:
         print("\n".join(sorted(set(errors))))
         return 1
     ops = len(op_ids)
     print(f"OK: {ops} operations, all refs resolve, examples valid, "
-          f"x-repository matches Dart ({len(methods)} methods found).")
+          f"x-repository matches Dart ({len(methods)} methods found)." + recorded)
     return 0
 
 

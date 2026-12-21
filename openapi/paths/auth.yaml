@@ -92,7 +92,7 @@ verify:
             schema:
               $ref: ../components/schemas.yaml#/Session
             example:
-              token: 1|kp_9cE2Q
+              token: kp_5N0A6cm4r3v2fw8SXkmawLi9OTIQBH3l-3fwXns5Jh0
               user:
                 id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
                 name: null
@@ -157,7 +157,7 @@ social:
             schema:
               $ref: ../components/schemas.yaml#/Session
             example:
-              token: 2|kp_Hk3vT
+              token: kp_Hk3vTq0bXc1mWJ8yZ2eR7uLp4sN6dA9fG5hK0jM3oI8
               user:
                 id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
                 name: Tolu Adeyemi

@@ -6,13 +6,13 @@ import (
 	"go.laravel.com/schema"
 )
 
+// App users sign in without a password: by phone or email code, or Apple/Google...
 func createUsersTable(ctx context.Context) error {
 	return schema.Create(ctx, "users", func(table *schema.Blueprint) {
-		table.ID()
-		table.String("name")
-		table.String("email").Unique()
-		table.Timestamp("email_verified_at").Nullable()
-		table.String("password")
+		table.UUID("id").Primary()
+		table.String("name").Nullable()
+		table.String("contact").Unique()
+		table.String("contact_type")
 		table.RememberToken()
 		table.Timestamps()
 	})

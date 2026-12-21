@@ -2,31 +2,38 @@ package models
 
 import (
 	"context"
-	"strconv"
 	"time"
+	"uuid"
 
 	"go.laravel.com/auth"
 )
 
+type ContactType string
+
+const (
+	ContactPhone ContactType = "phone"
+	ContactEmail ContactType = "email"
+)
+
+// User is an app user. They sign in without a password, so AuthPassword is empty...
 type User struct {
-	ID              int64      `json:"id"`
-	Name            string     `json:"name"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        string     `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID            uuid.UUID   `json:"id"`
+	Name          *string     `json:"name"`
+	Contact       string      `json:"contact"`
+	ContactType   ContactType `json:"contact_type"`
+	RememberToken *string     `json:"-"`
+	CreatedAt     time.Time   `json:"-"`
+	UpdatedAt     time.Time   `json:"-"`
 }
 
 var _ auth.Authenticatable = User{}
 
 func (u User) AuthIdentifier() string {
-	return strconv.FormatInt(u.ID, 10)
+	return u.ID.String()
 }
 
 func (u User) AuthPassword() string {
-	return u.Password
+	return ""
 }
 
 func (u User) AuthRememberToken() string {
