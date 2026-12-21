@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/admincustomers"
 	"app/handlers/admindashboard"
 	"app/handlers/adminorderdeliveries"
 	"app/handlers/adminorderjobs"
@@ -49,6 +50,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/orders/{order}/job", adminorderjobs.Show).Name("admin.orders.job")
 		route.Get("/orders/{order}/photos", adminorderphotos.Show).Name("admin.orders.photos")
 		route.Patch("/orders/{order}/delivery", adminorderdeliveries.Update)
+		route.Get("/customers", admincustomers.Index).Name("admin.customers")
+		route.Get("/customers/{customer}", admincustomers.Show).Name("admin.customers.show")
 		route.Get("/support", adminsupport.Index).Name("admin.support")
 		route.Get("/support/{report}", adminsupport.Show).Name("admin.support.show")
 		route.Patch("/support/{report}", adminsupport.Update)

@@ -67,7 +67,7 @@ func Show(r *web.Request) *web.Response {
 			"pages": book.PageCount, "printScore": book.PrintScore,
 		},
 		"customer": map[string]any{
-			"name": customer.DisplayName(), "contact": customer.Contact,
+			"id": customer.ID, "name": customer.DisplayName(), "contact": customer.Contact,
 			"contactType": customer.ContactType, "paidOrders": orders,
 		},
 		"history": history,

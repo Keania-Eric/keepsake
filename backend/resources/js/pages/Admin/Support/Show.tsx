@@ -8,7 +8,7 @@ import { reasonLabels, statusLabels } from '@/lib/support';
 
 interface Props {
     report: { id: string; reason: string; message: string; status: string; at: string };
-    customer: { name: string; contact: string; contactType: string };
+    customer: { id: string; name: string; contact: string; contactType: string };
     order: { id: string; edition: number | null; title: string; stage: string | null; status: string } | null;
     notes: { kind: string; body: string; by: string; at: string }[];
     statuses: string[];
@@ -116,7 +116,14 @@ export default function SupportShow({ report, customer, order, notes, statuses }
 
                     <Card title="Customer">
                         <dl>
-                            <Fact label="Name">{customer.name}</Fact>
+                            <Fact label="Name">
+                                <Link
+                                    href={`/admin/customers/${customer.id}`}
+                                    className="underline-offset-4 hover:underline"
+                                >
+                                    {customer.name}
+                                </Link>
+                            </Fact>
                             <Fact label={customer.contactType === 'phone' ? 'Phone' : 'Email'}>
                                 <a href={reach} className="underline-offset-4 hover:underline">
                                     {customer.contact}

@@ -24,7 +24,7 @@ interface Props {
     };
     delivery: Delivery;
     book: { title: string; subtitle: string | null; format: string; pages: number; printScore: number };
-    customer: { name: string; contact: string; contactType: string; paidOrders: number };
+    customer: { id: string; name: string; contact: string; contactType: string; paidOrders: number };
     history: HistoryEvent[];
     stages: string[];
 }
@@ -102,7 +102,14 @@ export default function Show({ order, delivery, book, customer, history, stages 
 
                 <Card title="Customer">
                     <dl>
-                        <Fact label="Name">{customer.name}</Fact>
+                        <Fact label="Name">
+                            <Link
+                                href={`/admin/customers/${customer.id}`}
+                                className="underline-offset-4 hover:underline"
+                            >
+                                {customer.name}
+                            </Link>
+                        </Fact>
                         <Fact label={customer.contactType === 'phone' ? 'Phone' : 'Email'}>{customer.contact}</Fact>
                         <Fact label="Receipt to">{order.email}</Fact>
                         <Fact label="Paid orders">{customer.paidOrders}</Fact>

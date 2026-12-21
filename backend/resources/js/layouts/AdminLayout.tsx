@@ -19,7 +19,7 @@ const nav: NavItem[] = [
     { label: 'Dashboard', href: '/admin', icon: 'dashboard' },
     { label: 'Orders', href: '/admin/orders', icon: 'orders' },
     { label: 'Support', href: '/admin/support', icon: 'support' },
-    { label: 'Customers', href: '/admin/customers', icon: 'customers', soon: true },
+    { label: 'Customers', href: '/admin/customers', icon: 'customers' },
     { label: 'Prices', href: '/admin/prices', icon: 'prices', adminOnly: true },
     { label: 'Team', href: '/admin/staff', icon: 'team', adminOnly: true },
     { label: 'Settings', href: '/admin/settings', icon: 'settings', adminOnly: true },

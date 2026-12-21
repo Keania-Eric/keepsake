@@ -56,7 +56,7 @@ func Show(r *web.Request) *web.Response {
 			"status": report.Status, "at": report.CreatedAt,
 		},
 		"customer": map[string]any{
-			"name": customer.DisplayName(), "contact": customer.Contact, "contactType": customer.ContactType,
+			"id": customer.ID, "name": customer.DisplayName(), "contact": customer.Contact, "contactType": customer.ContactType,
 		},
 		"order":    order,
 		"notes":    notes,

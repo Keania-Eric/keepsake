@@ -70,7 +70,7 @@ func TestCustomersChangeTheAddressUntilItShips(t *testing.T) {
 		"order_id": order.ID, "kind": "address", "user_id": nil,
 		"value": "Tolu Adeyemi, 3 Glover Rd, Ikoyi, Lagos, Lagos State · +2348120001122",
 	})
-	app.PutJSON(path, newAddress()).AssertOK() // the same again is no change
+	app.PutJSON(path, newAddress()).AssertOK()    // the same again is no change
 	client.AssertDatabaseCount("order_events", 2) // the change and the buyer's email
 
 	_, stranger := signedIn(t, client)
