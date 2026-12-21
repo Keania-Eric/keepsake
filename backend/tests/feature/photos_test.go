@@ -80,6 +80,13 @@ func TestABadUploadIsRefusedAndCanBeRetried(t *testing.T) {
 	put(t, client, app.PostJSON(base+"/upload", map[string]any{"content_type": "image/jpeg", "bytes": len(jpeg) + 1}).AssertOK().JSON[target](), jpeg)
 	app.PostJSON(base+"/uploaded", nil).AssertUnprocessable()
 
+	// An image bomb: a tiny file claiming 65535×65535 pixels.
+	bomb := []byte{0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 'J', 'F', 'I', 'F', 0, 1, 1, 0, 0, 1, 0, 1, 0, 0,
+		0xFF, 0xC0, 0, 17, 8, 0xFF, 0xFF, 0xFF, 0xFF, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0}
+	put(t, client, app.PostJSON(base+"/upload", map[string]any{"content_type": "image/jpeg", "bytes": len(bomb)}).AssertOK().JSON[target](), bomb)
+	app.PostJSON(base+"/uploaded", nil).AssertUnprocessable().AssertInvalid("photo").AssertSee("too large")
+	client.Disk("local").AssertMissing(path)
+
 	put(t, client, app.PostJSON(base+"/upload", map[string]any{"content_type": "image/jpeg", "bytes": len(jpeg)}).AssertOK().JSON[target](), jpeg)
 	app.PostJSON(base+"/uploaded", nil).AssertOK().AssertJSONPath("status", "uploaded")
 }

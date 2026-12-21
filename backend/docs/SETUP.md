@@ -58,6 +58,6 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.
 
 ## Production secrets (checked 2026-12-21)
-- Set these in the host's environment, never in git: `APP_ENV=production`, `APP_DEBUG=false` (with debug on, a server error's page shows its message and stack to anyone: deployment.md), a **new** `APP_KEY` (`./app key:generate --show`; not the local one), the Paystack **live** secret key and webhook secret, and the mail API key.
+- Set these in the host's environment, never in git: `APP_ENV=production`, `APP_DEBUG=false` (with debug on, a server error's page shows its message and stack to anyone: deployment.md), a **new** `APP_KEY` (`./app key:generate --show`; not the local one), the Paystack **live** secret key and webhook secret, and the mail API key. `APP_WEB_ORIGINS` lists only the real web app's origin: no localhost, since Paystack may send buyers back to any origin listed.
 - The app (`mobile/env/*.json`) carries only public values: the API URL, Google client IDs and the Paystack **public** key. A secret key there would ship inside every install.
 - Before each release, check that git history holds no keys: `git log --all -p | grep -E "sk_live_|sk_test_[A-Za-z0-9]{20,}"` should print nothing.

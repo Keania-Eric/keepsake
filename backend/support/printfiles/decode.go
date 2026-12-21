@@ -3,7 +3,9 @@ package printfiles
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"image"
+	"io"
 
 	_ "image/jpeg"
 	_ "image/png"
@@ -18,7 +20,41 @@ type Photo struct {
 	Orientation int
 }
 
+// ErrTooLarge is a photo with more pixels than the server will decode. The
+// decoder allocates every pixel up front, so a small crafted file claiming
+// 65535×65535 would otherwise take gigabytes.
+var ErrTooLarge = errors.New("the photo has more pixels than the server decodes")
+
+// Pixel limits: above any phone camera's JPEG (200 MP); PNGs (screenshots,
+// edits) can hold 8 bytes a pixel, so theirs is lower.
+const (
+	MaxJPEGPixels = 210_000_000
+	MaxPNGPixels  = 60_000_000
+)
+
+// CheckSize reads only an image's header. It returns ErrTooLarge for one
+// past the limits; a header it can't read is left to the decoder, which
+// fails on it before allocating.
+func CheckSize(r io.Reader) error {
+	cfg, format, err := image.DecodeConfig(r)
+	if err != nil {
+		return nil
+	}
+	limit := int64(MaxJPEGPixels)
+	if format == "png" {
+		limit = MaxPNGPixels
+	}
+	if int64(cfg.Width)*int64(cfg.Height) > limit {
+		return ErrTooLarge
+	}
+
+	return nil
+}
+
 func Decode(data []byte) (Photo, error) {
+	if err := CheckSize(bytes.NewReader(data)); err != nil {
+		return Photo{}, err
+	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 
 	return Photo{Image: img, Orientation: orientation(data)}, err

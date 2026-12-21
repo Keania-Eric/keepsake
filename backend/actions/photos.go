@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/storage"
 
 	"app/models"
+	"app/support/printfiles"
 )
 
 const (
@@ -25,6 +26,7 @@ var (
 	ErrUploaded   = errors.New("this photo is already uploaded")
 	ErrNoUpload   = errors.New("no upload arrived for this photo")
 	ErrNotAnImage = errors.New("the upload isn't a JPEG, HEIC or PNG image")
+	ErrTooLarge   = printfiles.ErrTooLarge
 )
 
 var extensions = map[string]string{"image/jpeg": "jpg", "image/heic": "heic", "image/png": "png"}
@@ -78,6 +80,10 @@ func ConfirmUpload(ctx context.Context, photo *models.Photo) error {
 		_ = storage.Delete(ctx, *photo.Path)
 		return ErrNotAnImage
 	}
+	if err := fits(ctx, *photo.Path, *photo.ContentType); err != nil {
+		_ = storage.Delete(ctx, *photo.Path)
+		return err
+	}
 
 	return model.Update(ctx, photo, db.Values{"status": models.PhotoUploaded})
 }
@@ -105,6 +111,21 @@ func looksLike(ctx context.Context, path, contentType string) bool {
 	}
 
 	return false
+}
+
+// fits refuses a photo too large to decode (an image bomb) before it can
+// reach a print file.
+func fits(ctx context.Context, path, contentType string) error {
+	if !printfiles.Decodable(contentType) {
+		return nil
+	}
+	f, err := storage.ReadStream(ctx, path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	return printfiles.CheckSize(f)
 }
 
 // DeleteFiles removes stored photo files, best effort: a leftover file is

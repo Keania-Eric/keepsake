@@ -47,6 +47,8 @@ func Fail(err error) *web.Response {
 		return web.Abortf(http.StatusServiceUnavailable, "Payments aren't available right now. Try again in a few minutes.")
 	case errors.Is(err, actions.ErrNotAnImage):
 		return web.Invalid("photo", "That file isn't a JPEG, HEIC or PNG photo. Upload it again.")
+	case errors.Is(err, actions.ErrTooLarge):
+		return web.Invalid("photo", "That photo is too large for us to print. Choose a smaller copy of it.")
 	}
 
 	return web.Fail(err)

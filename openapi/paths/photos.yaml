@@ -69,6 +69,8 @@ uploaded:
       The server checks the stored file (it exists, is an image, matches the
       declared size) and marks the photo `uploaded`. 422 if the file is
       missing or isn't an image: ask for a new target and upload again.
+      Also 422 for a photo over 210 MP (JPEG) or 60 MP (PNG), which the
+      server won't decode: uploading it again fails the same way.
       Confirming twice is harmless.
     tags: [photos]
     responses:
