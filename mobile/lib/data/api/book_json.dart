@@ -160,6 +160,7 @@ abstract final class BookJson {
         pageCount: j['page_count'] as int,
         chapterCount: j['chapter_count'] as int,
         blurryCount: j['blurry_count'] as int,
+        emptySlots: j['empty_slots'] as int? ?? 0,
         needsSpineText: j['needs_spine_text'] as bool,
         spreads: [
           for (final s in (j['spreads'] as List).cast<Map<String, dynamic>>())

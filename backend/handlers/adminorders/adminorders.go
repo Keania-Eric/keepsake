@@ -23,6 +23,7 @@ type Row struct {
 	ID        string     `json:"id"`
 	Reference string     `json:"reference"`
 	Edition   *int64     `json:"edition"`
+	Job       *int64     `json:"job"`
 	Title     string     `json:"title"`
 	Format    string     `json:"format"`
 	Pages     int64      `json:"pages"`
@@ -155,7 +156,7 @@ func row(o models.Order, books map[uuid.UUID]models.Book, users map[uuid.UUID]mo
 	}
 
 	return Row{
-		ID: o.ID.String(), Reference: o.Reference, Edition: o.Edition,
+		ID: o.ID.String(), Reference: o.Reference, Edition: o.Edition, Job: o.Job,
 		Title: b.Title, Format: b.Format, Pages: b.PageCount,
 		Customer: customer, Recipient: d.Name, City: d.City, IsGift: d.For == "gift",
 		Status: string(o.Status), Stage: stage, Total: o.Total,

@@ -2,11 +2,18 @@ import { Head, Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import PackingSlip, { type Slip } from '@/components/jobs/PackingSlip';
-import { formatDate, formatEdition, formatLabels } from '@/lib/format';
+import { formatDate, formatEdition, formatJob, formatLabels } from '@/lib/format';
 import { describeCrop, type JobFile, type JobPage, layoutLabels } from '@/lib/job';
 
 interface Props {
-    order: { id: string; reference: string; edition: number | null; paidAt: string | null; arrival: string | null };
+    order: {
+        id: string;
+        reference: string;
+        edition: number | null;
+        job: number | null;
+        paidAt: string | null;
+        arrival: string | null;
+    };
     book: {
         title: string;
         subtitle: string | null;
@@ -30,7 +37,7 @@ export default function Job({ order, book, cover, pages, warnings, slip }: Props
 
     return (
         <main className="paper min-h-screen px-4 py-6 print:p-0">
-            <Head title={`Job sheet · ${edition} ${title} · Keepsake Admin`} />
+            <Head title={`${formatJob(order.job)} · ${title} · Keepsake Admin`} />
             <nav className="mx-auto mb-4 flex max-w-[52rem] flex-wrap items-center gap-3 print:hidden">
                 <Link
                     href={`/admin/orders/${order.id}`}
@@ -40,11 +47,25 @@ export default function Job({ order, book, cover, pages, warnings, slip }: Props
                 </Link>
                 <span className="flex-1" />
                 <a
-                    href={`/admin/orders/${order.id}/photos`}
+                    href={`/admin/orders/${order.id}/print/pages`}
                     className="rounded-full border border-ink px-5 py-2.5 text-[14px]"
                     download
                 >
-                    Download photos
+                    Pages PDF
+                </a>
+                <a
+                    href={`/admin/orders/${order.id}/print/cover`}
+                    className="rounded-full border border-ink px-5 py-2.5 text-[14px]"
+                    download
+                >
+                    Cover PDF
+                </a>
+                <a
+                    href={`/admin/orders/${order.id}/photos`}
+                    className="rounded-full border border-line px-5 py-2.5 text-[14px] text-ink-soft"
+                    download
+                >
+                    Photos (zip)
                 </a>
                 <button
                     type="button"
@@ -56,9 +77,11 @@ export default function Job({ order, book, cover, pages, warnings, slip }: Props
             </nav>
 
             <article className="sheet" aria-label="Job sheet">
-                <p className="eyebrow text-ink-muted">Job sheet · {order.reference}</p>
+                <p className="eyebrow text-ink-muted">
+                    Job sheet · {edition} · {order.reference}
+                </p>
                 <h1 className="display mt-1">
-                    {edition} {title}
+                    {formatJob(order.job)} {title}
                 </h1>
                 {book.subtitle && <p className="mt-1 text-ink-soft">{book.subtitle}</p>}
                 <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 text-[14px] sm:grid-cols-3">

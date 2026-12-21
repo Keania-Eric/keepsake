@@ -43,6 +43,10 @@ abstract interface class OrderRepository {
   /// The order still in production or transit, if any.
   Future<Order?> activeOrder();
 
+  /// Whether the tracker can show a photo from the bindery (15c). Only the
+  /// demo has one; staff can't upload them yet.
+  bool get binderyPhotos;
+
   /// The delivery form as last left, or the prefilled one.
   Future<DeliveryDetails> delivery(DeliveryFor forWhom);
 
@@ -114,6 +118,9 @@ class MockOrderRepository implements OrderRepository {
     // A zero-length delay never fires under fake async.
     if (delay > Duration.zero) await Future<void>.delayed(delay);
   }
+
+  @override
+  bool get binderyPhotos => true;
 
   @override
   Future<Order?> activeOrder() async {

@@ -38,6 +38,7 @@ type Order struct {
 	AccessCode       *string
 	AuthorizationURL *string
 	Edition          *int64
+	Job              *int64
 	Stage            *OrderStage
 	Arrival          *date.Date
 	PaidAt           *time.Time

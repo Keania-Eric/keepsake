@@ -24,6 +24,7 @@ class PrintCheck {
     required this.pageCount,
     required this.chapterCount,
     required this.blurryCount,
+    this.emptySlots = 0,
     required this.needsSpineText,
     required this.spreads,
   });
@@ -36,10 +37,17 @@ class PrintCheck {
 
   /// Photos too small to print sharp.
   final int blurryCount;
+
+  /// Photo frames with no photo; the book can't be ordered until they're
+  /// filled or their pages removed.
+  final int emptySlots;
   final bool needsSpineText;
 
   /// One spread per chapter.
   final List<StripSpread> spreads;
 
-  int get fixesLeft => (blurryCount > 0 ? 1 : 0) + (needsSpineText ? 1 : 0);
+  int get fixesLeft =>
+      (blurryCount > 0 ? 1 : 0) +
+      (emptySlots > 0 ? 1 : 0) +
+      (needsSpineText ? 1 : 0);
 }

@@ -74,6 +74,23 @@ void main() {
     expect(find.text('Your shelf'), findsOneWidget);
   });
 
+  testWidgets('a returning customer opens on Home, not Welcome', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      auth: MockAuthRepository(user: MockData.account()),
+      location: '/',
+    );
+    expect(find.text('Your shelf'), findsOneWidget);
+    expect(find.text('Make your first book'), findsNothing);
+  });
+
+  testWidgets('a first visit opens on Welcome', (tester) async {
+    await _pumpApp(tester, auth: MockAuthRepository(), location: '/');
+    expect(find.text('Make your first book'), findsOneWidget);
+  });
+
   testWidgets('signed in: protected routes open directly', (tester) async {
     await _pumpApp(tester, auth: MockAuthRepository(user: MockData.account()));
     await _push(tester, '/your-book');

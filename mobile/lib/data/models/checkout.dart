@@ -20,6 +20,15 @@ class DeliveryDetails {
     this.hidePrice = false,
   });
 
+  /// An empty form; a gift leaves the price off by default (12a).
+  const DeliveryDetails.blank(this.forWhom)
+    : name = '',
+      phone = '',
+      address = '',
+      city = '',
+      note = '',
+      hidePrice = forWhom == DeliveryFor.gift;
+
   final DeliveryFor forWhom;
   final String name;
   final String phone;

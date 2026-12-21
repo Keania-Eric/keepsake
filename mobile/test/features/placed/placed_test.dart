@@ -83,7 +83,7 @@ void main() {
       reduceMotion: true,
     );
     expect(find.text('No. 005'), findsOneWidget);
-    expect(find.textContaining('text Tolu Adeyemi'), findsOneWidget);
+    expect(find.textContaining('on its way to Tolu Adeyemi'), findsOneWidget);
     expect(_toast(tester).visible, isTrue);
     expect(find.text(PlacedViewModel.paidNotice), findsOneWidget);
 

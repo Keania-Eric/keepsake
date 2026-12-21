@@ -133,6 +133,26 @@ void main() {
 
   setUp(() => settling = 0);
 
+  test('a real customer starts with empty delivery forms', () async {
+    final r = repo();
+    final me = await r.chosenDelivery();
+    expect(me.forWhom, DeliveryFor.me);
+    expect(me.complete, isFalse);
+    expect(me.name, isEmpty);
+    final gift = await r.delivery(DeliveryFor.gift);
+    expect([gift.name, gift.address, gift.note], everyElement(isEmpty));
+    expect(gift.hidePrice, isTrue);
+
+    final filled = const DeliveryDetails.blank(DeliveryFor.gift)
+        .copyWith(name: 'Kemi');
+    await r.saveDelivery(filled);
+    expect((await r.chosenDelivery()).name, 'Kemi');
+  });
+
+  test('real orders have no bindery photo to show', () {
+    expect(repo().binderyPhotos, isFalse);
+  });
+
   test('Pay starts the order, opens the sheet, then confirms it', () async {
     final r = repo();
     final order = await place(r);

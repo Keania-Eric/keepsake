@@ -122,6 +122,44 @@ void main() {
     ]);
     expect(steps[1].peek, isFalse);
     expect(steps.last.body, 'Wrapped and ready for your shelf.');
+    // Finished and current steps read as done, not as still to come.
+    expect(
+      [steps[1].meta, steps[1].body],
+      ['Done', 'Your 32 pages are printed and bound.'],
+    );
+    expect(
+      [steps[2].meta, steps[2].body],
+      ['On its way', 'Our rider calls you before arriving.'],
+    );
+
+    final printing = TrackViewModel.steps(
+      Order(
+        id: 'o',
+        bookId: 'b',
+        edition: 2,
+        stage: OrderStage.printing,
+        arrival: DateTime(2026, 12, 17),
+      ),
+      null,
+    );
+    expect(printing[1].meta, 'In progress');
+    expect(printing[1].peek, isTrue, reason: 'the demo shows Figma 15c');
+    final real = TrackViewModel.steps(
+      Order(
+        id: 'o',
+        bookId: 'b',
+        edition: 2,
+        stage: OrderStage.printing,
+        arrival: DateTime(2026, 12, 17),
+      ),
+      null,
+      binderyPhotos: false,
+    );
+    expect(real[1].peek, isFalse, reason: 'no bindery photos yet');
+    expect(
+      printing[2].body,
+      'We’ll share the rider’s name and number.',
+    ); // Figma 15
   });
 
   testWidgets('no active order says so', (tester) async {

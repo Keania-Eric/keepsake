@@ -34,9 +34,9 @@ class PagesViewModel extends DraftViewModel {
   bool get canRemoveSpread => pageCount - 2 >= minPages;
   bool get canAdd => pageCount + 2 <= maxPages;
 
-  /// Title spread and the closing spread stay put.
+  /// The title spread stays put; any other can move or go.
   bool canMove(int i) => i > 0 && i < _spreads.length;
-  bool canRemove(int i) => i > 0 && i < _spreads.length - 1;
+  bool canRemove(int i) => i > 0 && i < _spreads.length;
 
   static const spreadsPerSection = 4;
 
@@ -136,20 +136,19 @@ class PagesViewModel extends DraftViewModel {
     notifyListeners();
   }
 
-  /// "+ Add 2 pages": a blank spread before the closing one.
+  /// "+ Add 2 pages": one blank spread at the end, in the last chapter.
   void addPages() {
     if (!canAdd) return;
-    final next = [..._spreads];
-    final last = next.isEmpty ? '' : next.last.chapter;
-    next.insert(
-      next.isEmpty ? 0 : next.length - 1,
+    final last = _spreads.isEmpty ? '' : _spreads.last.chapter;
+    final next = [
+      ..._spreads,
       Spread(
         number: 0,
         chapter: last,
         left: const BookPage(layout: PageLayout.fullBleed, slots: [null]),
         right: const BookPage(layout: PageLayout.fullBleed, slots: [null]),
       ),
-    );
+    ];
     _commit(next);
   }
 

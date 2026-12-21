@@ -36,6 +36,7 @@ type fakePaystack struct {
 	Status   string
 	Kobo     int64
 	Currency string
+	Refuse   string // Paystack's message when it refuses to start a payment
 }
 
 func newFakePaystack(client *laraveltest.Client) *fakePaystack {
@@ -43,6 +44,9 @@ func newFakePaystack(client *laraveltest.Client) *fakePaystack {
 	f.Fake = httpclienttest.New(client).
 		Respond("api.paystack.co/transaction/initialize", httpclienttest.AnswerFunc(func(req *httpclienttest.Request) httpclienttest.Answer {
 			ref, _ := req.Data()["reference"].(string)
+			if f.Refuse != "" {
+				return httpclienttest.JSON(map[string]any{"status": false, "message": f.Refuse}).WithStatus(400)
+			}
 			return httpclienttest.JSON(map[string]any{
 				"status": true, "message": "Authorization URL created",
 				"data": map[string]any{

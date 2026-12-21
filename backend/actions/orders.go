@@ -3,6 +3,8 @@ package actions
 import (
 	"context"
 	"errors"
+	"fmt"
+	laravel "go.laravel.com"
 	"strings"
 	"time"
 	"uuid"
@@ -13,6 +15,7 @@ import (
 
 	"app/models"
 	"app/services"
+	"app/support/bookmaker"
 	"app/support/paystack"
 )
 
@@ -20,6 +23,11 @@ var (
 	ErrUploading = errors.New("some photos are still uploading")
 	ErrNotPaid   = errors.New("the payment hasn't been received")
 )
+
+// EmptyFrames refuses an order whose book would print a blank photo frame.
+type EmptyFrames struct{ Page int }
+
+func (e EmptyFrames) Error() string { return fmt.Sprintf("page %d has an empty photo frame", e.Page) }
 
 // ArrivalDays from payment to the door (Figma 14's tracker).
 const ArrivalDays = 5
@@ -61,6 +69,13 @@ func PlaceOrder(ctx context.Context, user models.User, bookID string, d models.D
 	if pending > 0 {
 		return models.Order{}, ErrUploading
 	}
+	spreads, _, err := Spreads(ctx, book)
+	if err != nil {
+		return models.Order{}, err
+	}
+	if page := bookmaker.FirstEmptyPage(spreads); page > 0 {
+		return models.Order{}, EmptyFrames{Page: page}
+	}
 	prices, err := CurrentPrices(ctx)
 	if err != nil {
 		return models.Order{}, err
@@ -82,6 +97,7 @@ func PlaceOrder(ctx context.Context, user models.User, bookID string, d models.D
 		CallbackURL: callbackURL,
 	})
 	if err != nil {
+		laravel.Report(ctx, fmt.Errorf("starting payment for order %s: %w", id, err))
 		return models.Order{}, err
 	}
 	order.AccessCode, order.AuthorizationURL = &init.AccessCode, &init.AuthorizationURL
@@ -150,9 +166,19 @@ func ConfirmPayment(ctx context.Context, order models.Order) (models.Order, erro
 			paidAt = txn.PaidAt.UTC()
 		}
 		edition := paid + 1
+		// The unique index settles a race: the loser's confirmation fails
+		// and is retried (the app polls, Paystack resends its webhook).
+		last, err := db.SelectOne[struct{ Job *int64 }](ctx, "select max(job) as job from orders")
+		if err != nil {
+			return err
+		}
+		job := int64(1)
+		if last.Job != nil {
+			job = *last.Job + 1
+		}
 		arrival := date.Today(ctx).AddDays(ArrivalDays)
 		if err := model.Update(ctx, &order, db.Values{
-			"status": models.OrderPaid, "stage": models.StagePrinting, "edition": edition,
+			"status": models.OrderPaid, "stage": models.StagePrinting, "edition": edition, "job": job,
 			"arrival": arrival, "paid_at": paidAt,
 		}); err != nil {
 			return err

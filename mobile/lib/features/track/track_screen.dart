@@ -162,7 +162,10 @@ class _TrackScreenState extends State<TrackScreen> {
                       actionKey: const Key('track.retry'),
                       onAction: _vm.load,
                     ),
-                    Ready(:final data) => _Body(data: data),
+                    Ready(:final data) => _Body(
+                      data: data,
+                      binderyPhotos: _vm.orders.binderyPhotos,
+                    ),
                   },
                 ),
               ],
@@ -175,9 +178,10 @@ class _TrackScreenState extends State<TrackScreen> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.data});
+  const _Body({required this.data, required this.binderyPhotos});
 
   final TrackData data;
+  final bool binderyPhotos;
 
   static const _headerTop = AppSpacing.s12;
   static const _timelineTop = AppSpacing.s36;
@@ -201,7 +205,11 @@ class _Body extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: _timelineInset),
             child: Timeline(
-              steps: TrackViewModel.steps(o, data.book),
+              steps: TrackViewModel.steps(
+                o,
+                data.book,
+                binderyPhotos: binderyPhotos,
+              ),
               peek: BinderyPeekCard(onOpen: () => showBinderyPeek(context)),
             ),
           ),

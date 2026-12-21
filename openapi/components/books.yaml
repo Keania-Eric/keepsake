@@ -219,7 +219,7 @@ PrintCheck:
   type: object
   description: How ready a draft is to print (06 score card, checklist and chapter strip).
   additionalProperties: false
-  required: [score, photo_count, page_count, chapter_count, blurry_count, needs_spine_text, spreads]
+  required: [score, photo_count, page_count, chapter_count, blurry_count, empty_slots, needs_spine_text, spreads]
   properties:
     score: {type: integer, minimum: 0, maximum: 100}
     photo_count: {type: integer}
@@ -228,6 +228,10 @@ PrintCheck:
     blurry_count:
       type: integer
       description: Photos too small to print sharp at their placed size.
+    empty_slots:
+      type: integer
+      minimum: 0
+      description: Photo frames with no photo. Each costs 2 points, and placeOrder refuses the book (409) until they're filled or their pages removed.
     needs_spine_text: {type: boolean}
     spreads:
       type: array

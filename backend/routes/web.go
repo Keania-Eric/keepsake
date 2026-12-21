@@ -13,6 +13,7 @@ import (
 	"app/handlers/adminorderdeliveries"
 	"app/handlers/adminorderjobs"
 	"app/handlers/adminorderphotos"
+	"app/handlers/adminorderprints"
 	"app/handlers/adminorders"
 	"app/handlers/adminorderstages"
 	"app/handlers/adminprices"
@@ -49,6 +50,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/orders/{order}/stages", adminorderstages.Store)
 		route.Get("/orders/{order}/job", adminorderjobs.Show).Name("admin.orders.job")
 		route.Get("/orders/{order}/photos", adminorderphotos.Show).Name("admin.orders.photos")
+		route.Get("/orders/{order}/print/{file}", adminorderprints.Show).Name("admin.orders.print")
 		route.Patch("/orders/{order}/delivery", adminorderdeliveries.Update)
 		route.Get("/customers", admincustomers.Index).Name("admin.customers")
 		route.Get("/customers/{customer}", admincustomers.Show).Name("admin.customers.show")

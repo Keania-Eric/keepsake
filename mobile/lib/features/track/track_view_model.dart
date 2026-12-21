@@ -158,7 +158,7 @@ class TrackViewModel extends ChangeNotifier {
   static String title(Order o) =>
       'Edition No. ${Formatters.edition(o.edition)}';
 
-  static List<TrackStep> steps(Order o, Book? b) {
+  static List<TrackStep> steps(Order o, Book? b, {bool binderyPhotos = true}) {
     final making =
         o.stage == OrderStage.printing || o.stage == OrderStage.binding;
     TrackStatus at(int i) {
@@ -190,17 +190,28 @@ class TrackViewModel extends ChangeNotifier {
       ),
       TrackStep(
         title: 'Printing & binding',
-        meta: 'In progress',
-        body:
-            'Your $pages pages are on the press at our Lagos bindery. '
-            '$coverLine',
+        meta: making ? 'In progress' : 'Done',
+        body: making
+            ? 'Your $pages pages are on the press at our Lagos bindery. '
+                  '$coverLine'
+            : 'Your $pages pages are printed and bound.',
         state: at(1),
-        peek: making,
+        peek: making && binderyPhotos,
       ),
       TrackStep(
         title: 'Dispatched',
-        meta: 'Expected ${Formatters.shortDate(o.dispatchAt)}',
-        body: 'We’ll share the rider’s name and number.',
+        meta: switch (at(2)) {
+          TrackStatus.future =>
+            'Expected ${Formatters.shortDate(o.dispatchAt)}',
+          TrackStatus.current => 'On its way',
+          TrackStatus.done => 'Done',
+        },
+        body: switch ((at(2), o.isGift)) {
+          (TrackStatus.future, _) => 'We’ll share the rider’s name and number.',
+          (_, true) =>
+            'Our rider calls ${o.recipient ?? 'them'} before arriving.',
+          (_, false) => 'Our rider calls you before arriving.',
+        },
         state: at(2),
       ),
       TrackStep(

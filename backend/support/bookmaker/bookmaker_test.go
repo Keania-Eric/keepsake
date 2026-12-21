@@ -147,8 +147,8 @@ func TestSoft(t *testing.T) {
 }
 
 func TestCheckScoresSoftPhotosAndSpine(t *testing.T) {
-	pics := day(20, 4)
-	pics[1].Width, pics[1].Height = 600, 400
+	pics := day(20, 23)                      // the cover and one a page: no empty frames
+	pics[0].Width, pics[0].Height = 600, 400 // the cover, first in the strip
 	spreads := Layout(pics, pics[0].ID, 24)
 	byID := map[uuid.UUID]Pic{}
 	for _, p := range pics {
@@ -168,5 +168,23 @@ func TestCheckScoresSoftPhotosAndSpine(t *testing.T) {
 	spine := "Dec"
 	if got := Check(pics, spreads, &spine); got.Score != 100 || got.BlurryCount != 0 {
 		t.Fatalf("%+v", got)
+	}
+}
+
+func TestCheckCountsEmptyFrames(t *testing.T) {
+	pics := day(20, 20) // 24 pages: the title page, then 19 photos for 22 pages
+	spreads := Layout(pics, pics[0].ID, 24)
+	spine := "Dec"
+
+	got := Check(pics, spreads, &spine)
+	if got.EmptySlots != 3 || got.Score != 100-3*2 {
+		t.Fatalf("%+v", got)
+	}
+	if page := FirstEmptyPage(spreads); page != 22 {
+		t.Fatalf("first empty page %d, want 22", page)
+	}
+	full := Layout(day(20, 23), day(20, 23)[0].ID, 24)
+	if page := FirstEmptyPage(full); page != 0 {
+		t.Fatalf("first empty page %d, want 0", page)
 	}
 }

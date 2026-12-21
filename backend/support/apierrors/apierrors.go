@@ -13,12 +13,18 @@ import (
 )
 
 func Fail(err error) *web.Response {
+	if rejected, ok := errors.AsType[paystack.Rejected](err); ok && rejected.AboutEmail() {
+		return web.Invalid("email", "Paystack won't send a receipt to this email. Check it, or use another.")
+	}
 	if changed, ok := errors.AsType[actions.PriceChanged](err); ok {
 		return web.JSON(map[string]any{
 			"message": "Our prices changed while you were checking out. Your total is now ₦" + number.Format(changed.Total) + ".",
 			"code":    "price_changed",
 			"total":   changed.Total,
 		}).WithStatus(http.StatusConflict)
+	}
+	if empty, ok := errors.AsType[actions.EmptyFrames](err); ok {
+		return web.Abortf(http.StatusConflict, "Page %d has an empty photo frame. Add a photo or remove the page, then order.", empty.Page)
 	}
 	switch {
 	case errors.Is(err, actions.ErrNotFound):
@@ -37,7 +43,7 @@ func Fail(err error) *web.Response {
 		return web.Abortf(http.StatusConflict, "Your book is already on its way. Message us and we'll help.")
 	case errors.Is(err, actions.ErrNotPaid):
 		return web.Abortf(http.StatusConflict, "We haven't received this payment yet.")
-	case errors.Is(err, paystack.ErrUnavailable):
+	case errors.Is(err, paystack.ErrUnavailable), errors.As(err, new(paystack.Rejected)):
 		return web.Abortf(http.StatusServiceUnavailable, "Payments aren't available right now. Try again in a few minutes.")
 	case errors.Is(err, actions.ErrNotAnImage):
 		return web.Invalid("photo", "That file isn't a JPEG, HEIC or PNG photo. Upload it again.")

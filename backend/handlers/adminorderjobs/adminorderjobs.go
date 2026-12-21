@@ -39,7 +39,7 @@ func Show(r *web.Request) *web.Response {
 
 	return inertia.Render("Admin/Orders/Job", inertia.Props{
 		"order": map[string]any{
-			"id": order.ID, "reference": order.Reference, "edition": order.Edition,
+			"id": order.ID, "reference": order.Reference, "edition": order.Edition, "job": order.Job,
 			"paidAt": order.PaidAt, "arrival": order.Arrival, "stage": order.Stage,
 		},
 		"book": map[string]any{

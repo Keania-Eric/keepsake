@@ -69,8 +69,9 @@ orders:
         $ref: ../components/responses.yaml#/NotFound
       '409':
         description: >-
-          The book was already ordered, some photos are still uploading, or the
-          prices changed (`code: price_changed`, with the new total).
+          The book was already ordered, some photos are still uploading, a
+          page has an empty photo frame, or the prices changed
+          (`code: price_changed`, with the new total).
         content:
           application/json:
             schema:
@@ -84,6 +85,8 @@ orders:
                 value: {message: This book has been ordered and can't be changed.}
               uploading:
                 value: {message: Some photos are still uploading. Keep the app open for a moment and try again.}
+              emptyFrame:
+                value: {message: Page 24 has an empty photo frame. Add a photo or remove the page, then order.}
       '422':
         $ref: ../components/responses.yaml#/Invalid
       '503':

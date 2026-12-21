@@ -29,7 +29,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	next, err := unfulfilled().OrderBy("paid_at").Limit(5).Get(r)
+	next, err := unfulfilled().OrderBy("paid_at").OrderBy("job").Limit(5).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}

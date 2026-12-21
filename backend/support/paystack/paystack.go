@@ -23,6 +23,15 @@ const BaseURL = "https://api.paystack.co"
 // ErrUnavailable: no secret key, or Paystack didn't answer as documented.
 var ErrUnavailable = errors.New("paystack is unavailable")
 
+// Rejected: Paystack refused the request itself (a 4xx), such as an email
+// address it won't send a receipt to. Message is Paystack's own words.
+type Rejected struct{ Message string }
+
+func (e Rejected) Error() string { return "paystack rejected the request: " + e.Message }
+
+// AboutEmail is true when Paystack refused the buyer's email address.
+func (e Rejected) AboutEmail() bool { return strings.Contains(strings.ToLower(e.Message), "email") }
+
 // Client calls Paystack with the secret key. The zero value is unconfigured.
 type Client struct {
 	SecretKey     string
@@ -87,6 +96,9 @@ func (c Client) Initialize(ctx context.Context, in InitInput) (Init, error) {
 		return Init{}, errors.Join(ErrUnavailable, err)
 	}
 	body, err := res.JSON[envelope[Init]]()
+	if err == nil && res.ClientError() && body.Message != "" {
+		return Init{}, Rejected{Message: body.Message}
+	}
 	if err != nil || !res.Successful() || !body.Status || body.Data.AccessCode == "" {
 		return Init{}, errors.Join(ErrUnavailable, errors.New(res.Text()))
 	}

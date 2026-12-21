@@ -30,8 +30,10 @@ class HttpOrderRepository implements OrderRepository {
   @visibleForTesting
   final Duration poll;
 
-  /// Forms and contact as left on this device (like the mock's).
-  late final _local = MockOrderRepository(clock: _clock);
+  /// The delivery forms as left on this device. They start blank: a real
+  /// customer never sees the tour's demo names and addresses.
+  final _forms = <DeliveryFor, DeliveryDetails>{};
+  DeliveryFor _chosen = DeliveryFor.me;
   MockOrderRepository? _demo;
 
   /// A sheet or page reports success: a transfer may still need a moment.
@@ -55,6 +57,9 @@ class HttpOrderRepository implements OrderRepository {
   }
 
   @override
+  bool get binderyPhotos => _demo?.binderyPhotos ?? false;
+
+  @override
   Future<Order?> activeOrder() async {
     if (_demo case final d?) return d.activeOrder();
     final json = await _api.get('orders/active', token: await _token());
@@ -62,16 +67,21 @@ class HttpOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<DeliveryDetails> delivery(DeliveryFor forWhom) =>
-      (_demo ?? _local).delivery(forWhom);
+  Future<DeliveryDetails> delivery(DeliveryFor forWhom) async =>
+      await _demo?.delivery(forWhom) ??
+      _forms[forWhom] ??
+      DeliveryDetails.blank(forWhom);
 
   @override
-  Future<void> saveDelivery(DeliveryDetails details) =>
-      (_demo ?? _local).saveDelivery(details);
+  Future<void> saveDelivery(DeliveryDetails details) async {
+    if (_demo case final d?) return d.saveDelivery(details);
+    _forms[details.forWhom] = details;
+    _chosen = details.forWhom;
+  }
 
   @override
-  Future<DeliveryDetails> chosenDelivery() =>
-      (_demo ?? _local).chosenDelivery();
+  Future<DeliveryDetails> chosenDelivery() async =>
+      await _demo?.chosenDelivery() ?? await delivery(_chosen);
 
   @override
   Future<String> contact() async => _demo != null ? _demo!.contact() : _email;

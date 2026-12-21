@@ -190,6 +190,11 @@ class Spread {
 
   BookPage page(bool isLeft) => isLeft ? left : right;
 
+  /// Photo frames on either page with no photo yet.
+  int get emptySlots =>
+      left.slots.where((s) => s == null).length +
+      right.slots.where((s) => s == null).length;
+
   Spread renumbered(int index) =>
       Spread(number: index * 2 + 1, chapter: chapter, left: left, right: right);
 

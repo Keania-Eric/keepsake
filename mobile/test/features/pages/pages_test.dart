@@ -132,8 +132,9 @@ void main() {
     await g.up();
   });
 
-  testWidgets('+ Add 2 pages grows the book', (tester) async {
-    await _pump(tester, await figmaDraftRepo(tester));
+  testWidgets('+ Add 2 pages adds one blank spread at the end', (tester) async {
+    final books = await figmaDraftRepo(tester);
+    await _pump(tester, books);
     await tester.scrollUntilVisible(
       find.byKey(const Key('pages.add')),
       300,
@@ -146,6 +147,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('34 pages'), findsOneWidget);
     expect(PagesViewModel.maxPages, 60);
+
+    final saved = await tester.runAsync(() async {
+      final draft = await books.currentDraft();
+      return draft == null ? null : books.spreads(draft);
+    });
+    final added = saved?.last;
+    expect(added?.number, 33, reason: 'one blank spread, at the end');
+    expect(added?.left.slots, [null]);
+    expect(added?.right.slots, [null]);
+    expect(saved?[saved.length - 2].left.slots.whereType<Object>(), isNotEmpty);
   });
 
   testWidgets('Done saves and opens the preview', (tester) async {

@@ -75,6 +75,39 @@ void main() {
     expect(find.text('stub:delivery'), findsOneWidget);
   });
 
+  testWidgets('an empty photo frame stops the order and shows the page', (
+    tester,
+  ) async {
+    final books = await figmaDraftRepo(tester);
+    await emptyPage(tester, books, 6);
+    await pumpScreen(
+      tester,
+      const PreviewScreen(),
+      books: books,
+      reduceMotion: true,
+    );
+    expect(find.text('Page 6 has an empty photo frame'), findsOneWidget);
+    expect(find.text('100% print-ready'), findsNothing);
+    await _tap(tester, 'preview.continue');
+    expect(find.text('stub:delivery'), findsNothing);
+    await tester.tap(find.text('Show me'));
+    await tester.pumpAndSettle();
+    expect(find.text('stub:pages'), findsOneWidget);
+  });
+
+  testWidgets('the empty-frame card fits every size and 1.3× text', (
+    tester,
+  ) async {
+    final books = await figmaDraftRepo(tester);
+    await emptyPage(tester, books, 6);
+    await expectScreenFits(
+      tester,
+      const PreviewScreen(),
+      books: books,
+      reduceMotion: true,
+    );
+  });
+
   testWidgets('Go back and edit opens the editor', (tester) async {
     await pumpScreen(
       tester,

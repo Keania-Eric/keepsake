@@ -19,6 +19,7 @@ import '../../data/models/book.dart';
 import '../../data/models/cover_design.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/price_repository.dart';
+import '../tour/tour_controller.dart';
 import 'format_view_model.dart';
 import 'widgets/detail_row.dart';
 import 'widgets/format_book_render.dart';
@@ -55,7 +56,11 @@ class _FormatScreenState extends State<FormatScreen> {
       context.canPop() ? context.pop() : context.goNamed(Routes.cover);
 
   Future<void> _continue() async {
-    if (await _vm.save() && mounted) await context.pushNamed(Routes.edit);
+    if (!await _vm.save() || !mounted) return;
+    // The tour's coach marks start in the editor; everyone else sees all
+    // pages first and taps the one to change.
+    final tour = context.read<TourController>().active;
+    await context.pushNamed(tour ? Routes.edit : Routes.pages);
   }
 
   @override

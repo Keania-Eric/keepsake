@@ -312,13 +312,13 @@ void main() {
         reduceMotion: true,
       );
       expect(find.text('No. 005'), findsOneWidget);
-      expect(find.textContaining('text Tolu Adeyemi'), findsOneWidget);
+      expect(find.textContaining('on its way to Tolu Adeyemi'), findsOneWidget);
       expect(find.textContaining('price stays a secret'), findsOneWidget);
       await _tap(tester, 'placed.track');
       expect(find.text('stub:track'), findsOneWidget);
     });
 
-    testWidgets('for me, it texts you', (tester) async {
+    testWidgets('for me, it emails you', (tester) async {
       final (books, orders) = await _repos(tester);
       await place(tester, books, orders, MockData.delivery(DeliveryFor.me));
       await pumpScreen(
@@ -328,7 +328,10 @@ void main() {
         orders: orders,
         reduceMotion: true,
       );
-      expect(find.textContaining('text you'), findsOneWidget);
+      expect(
+        find.textContaining('email you when it’s on its way.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('secret'), findsNothing);
     });
 

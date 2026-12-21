@@ -17,6 +17,7 @@
 | Orders and Paystack (12–14, Home tracker) | 0.3 | built, contract-tested | connected; needs Paystack test keys to take a payment |
 | Prices (08, 10, 12, 13, 13a) | 0.4 | built, contract-tested; edited in the admin | connected; keeps the last list offline (launch prices before any) |
 | Support and address changes (15b) | 0.5 | built, contract-tested; inbox and settings in the admin | connected; WhatsApp and phone open outside the app |
+| Empty photo frames (06, 13) | 0.6 | `PrintCheck.empty_slots`; placeOrder 409 while a frame is empty | connected |
 
 ## Contract check against the backend
 `backend/tests/feature/contract_test.go` produces every documented response of each implemented operation. Record them, then validate:

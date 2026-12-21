@@ -127,6 +127,7 @@ class _BookScreenState extends State<BookScreen> {
                             ),
                             onAddSpine: () => context.pushNamed(Routes.format),
                             onSpread: (_) => context.pushNamed(Routes.pages),
+                            onFill: () => context.pushNamed(Routes.pages),
                           ),
                         ),
                         Positioned(

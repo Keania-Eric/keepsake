@@ -160,7 +160,11 @@ class MockBookRepository implements BookRepository {
   @override
   Future<PrintCheck> printCheck(Book book) async {
     await _latency();
-    return MockData.printCheck(book, MockData.chapters(book.photos.length));
+    return MockData.printCheck(
+      book,
+      MockData.chapters(book.photos.length),
+      laid: _spreads[book.id] ?? MockSpreads.forBook(book),
+    );
   }
 
   @override

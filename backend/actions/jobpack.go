@@ -25,6 +25,8 @@ type Job struct {
 	Pages    []JobPage
 	Cover    []JobFile
 	Warnings []string
+	spreads  []models.Spread
+	photos   map[uuid.UUID]models.Photo
 }
 
 type JobPage struct {
@@ -77,7 +79,7 @@ func LoadJob(ctx context.Context, order models.Order) (Job, error) {
 		byID[p.ID] = p
 	}
 
-	job := Job{Order: order, Book: book, Customer: customer}
+	job := Job{Order: order, Book: book, Customer: customer, spreads: spreads, photos: byID}
 	file := func(name string, p models.Photo, layout string) JobFile {
 		f := JobFile{Name: name, photo: p, layout: layout}
 		f.Missing = p.Status != models.PhotoUploaded || p.Path == nil
@@ -116,6 +118,9 @@ func LoadJob(ctx context.Context, order models.Order) (Job, error) {
 		if f.Missing {
 			job.Warnings = append(job.Warnings, "The "+strings.ReplaceAll(f.Name, "-", " ")+" isn't in the photos.")
 		}
+	}
+	if _, ok := printfiles.ArtTemplates[book.Cover.V.Template]; ok {
+		job.Warnings = append(job.Warnings, "The cover art is screen resolution (about 77 DPI): it may print soft.")
 	}
 	if book.SpineText == nil || strings.TrimSpace(*book.SpineText) == "" {
 		job.Warnings = append(job.Warnings, "No spine text: leave the spine blank.")

@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 
 import StagePill from '@/components/StagePill';
 import AdminLayout from '@/layouts/AdminLayout';
-import { formatDate, formatEdition, formatLabels, formatNaira, stageLabels } from '@/lib/format';
+import { formatDate, formatEdition, formatJob, formatLabels, formatNaira, stageLabels } from '@/lib/format';
 
 interface Row {
     id: string;
     reference: string;
     edition: number | null;
+    job: number | null;
     title: string;
     format: string;
     pages: number;
@@ -110,7 +111,7 @@ export default function OrdersIndex({ orders, tab, tabs, counts, q }: Props) {
                     <table className="w-full min-w-[860px] text-left text-[13.5px]">
                         <thead className="border-b border-line text-ink-muted">
                             <tr>
-                                <Th>Edition</Th>
+                                <Th>Job</Th>
                                 <Th>Book</Th>
                                 <Th>Customer</Th>
                                 <Th>Deliver to</Th>
@@ -123,8 +124,13 @@ export default function OrdersIndex({ orders, tab, tabs, counts, q }: Props) {
                         <tbody>
                             {orders.data.map((o) => (
                                 <tr key={o.id} className="border-b border-line-soft last:border-0 hover:bg-card/70">
-                                    <Td className="font-serif text-[17px] whitespace-nowrap">
-                                        {formatEdition(o.edition)}
+                                    <Td className="whitespace-nowrap">
+                                        <span className="font-serif text-[17px]">{formatJob(o.job)}</span>
+                                        {o.edition != null && (
+                                            <span className="block text-[12px] text-ink-muted">
+                                                Their {formatEdition(o.edition)}
+                                            </span>
+                                        )}
                                     </Td>
                                     <Td>
                                         <Link

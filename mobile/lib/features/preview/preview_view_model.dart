@@ -40,6 +40,10 @@ class PreviewViewModel extends DraftViewModel {
   int _index = 0;
   int get index => _index;
 
+  /// First page with an empty photo frame, or null when every frame has one.
+  int? _emptyPage;
+  int? get emptyPage => _emptyPage;
+
   /// The "ready for print" switch: records consent, never blocks (11).
   bool _confirmed = true;
   bool get confirmed => _confirmed;
@@ -60,6 +64,10 @@ class PreviewViewModel extends DraftViewModel {
     } on Object {
       // The covers still preview without spreads.
     }
+    final empty = spreads.indexWhere((s) => s.emptySlots > 0);
+    _emptyPage = empty < 0
+        ? null
+        : 2 * empty + (spreads[empty].left.slots.contains(null) ? 1 : 2);
     _leaves = [
       const FrontCover(),
       const Endpaper(),

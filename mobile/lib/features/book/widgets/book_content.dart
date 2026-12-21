@@ -16,12 +16,16 @@ class BookContent extends StatelessWidget {
     required this.onSwap,
     required this.onAddSpine,
     required this.onSpread,
+    required this.onFill,
   });
 
   final BookSummary summary;
   final VoidCallback onSwap;
   final VoidCallback onAddSpine;
   final ValueChanged<int> onSpread;
+
+  /// Opens all pages to fill or remove empty photo frames.
+  final VoidCallback onFill;
 
   // Gaps and margins measured on 06 (390×844). The score card sits 16 from
   // the edges and the checklist 20, as drawn.
@@ -85,6 +89,15 @@ class BookContent extends StatelessWidget {
                   label: '${check.chapterCount} chapters named',
                   done: true,
                 ),
+                if (check.emptySlots > 0)
+                  AppChecklistItem(
+                    label:
+                        '${check.emptySlots} empty photo '
+                        '${check.emptySlots == 1 ? 'frame' : 'frames'}',
+                    done: false,
+                    actionLabel: 'Fill',
+                    onAction: onFill,
+                  ),
                 if (check.blurryCount > 0)
                   AppChecklistItem(
                     label:

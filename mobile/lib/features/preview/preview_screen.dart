@@ -51,6 +51,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
     if (await _vm.saveDraftAndLeave() && mounted) context.goNamed(Routes.home);
   }
 
+  Future<void> _fill() async {
+    await context.pushNamed(Routes.pages);
+    if (mounted) await _vm.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -127,6 +132,8 @@ class _PreviewScreenState extends State<PreviewScreen> {
                               onContinue: () =>
                                   context.pushNamed(Routes.delivery),
                               onEdit: () => context.pushNamed(Routes.edit),
+                              emptyPage: _vm.emptyPage,
+                              onFill: _fill,
                             ),
                     ),
                   ],

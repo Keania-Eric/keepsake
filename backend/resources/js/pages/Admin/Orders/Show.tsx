@@ -6,13 +6,14 @@ import DeliveryCard, { type Delivery } from '@/components/orders/DeliveryCard';
 import StageTrack, { type HistoryEvent } from '@/components/orders/StageTrack';
 import StagePill from '@/components/StagePill';
 import AdminLayout from '@/layouts/AdminLayout';
-import { formatDate, formatEdition, formatLabels, formatNaira, stageLabels } from '@/lib/format';
+import { formatDate, formatEdition, formatJob, formatLabels, formatNaira, stageLabels } from '@/lib/format';
 
 interface Props {
     order: {
         id: string;
         reference: string;
         edition: number | null;
+        job: number | null;
         status: string;
         stage: string | null;
         total: number;
@@ -38,13 +39,17 @@ export default function Show({ order, delivery, book, customer, history, stages 
 
     return (
         <AdminLayout title="Order">
-            <Head title={`${formatEdition(order.edition)} ${title} · Keepsake Admin`} />
+            <Head title={`${formatJob(order.job)} ${title} · Keepsake Admin`} />
             <Link href="/admin/orders" className="text-[13px] text-ink-soft underline-offset-4 hover:underline">
                 ← Orders
             </Link>
             <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="eyebrow text-ink-muted">{formatEdition(order.edition)}</p>
+                    <p className="eyebrow text-ink-muted">
+                        {order.job == null
+                            ? formatEdition(order.edition)
+                            : `${formatJob(order.job)} · Their ${formatEdition(order.edition)}`}
+                    </p>
                     <h1 className="display mt-1">{title}</h1>
                 </div>
                 <StagePill status={order.status} stage={order.stage} />

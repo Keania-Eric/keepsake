@@ -21,4 +21,5 @@ var All = []db.Migration{
 	{Name: "2026_12_24_000004_create_price_lists", Run: createPriceLists},
 	{Name: "2026_12_24_000005_create_support", Run: createSupport},
 	{Name: "2026_12_24_000006_widen_order_event_values", Run: widenOrderEventValues},
+	{Name: "2026_12_25_000000_add_job_numbers", Run: addJobNumbers},
 }

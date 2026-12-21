@@ -73,18 +73,25 @@ type PrintCheck struct {
 	PageCount      int           `json:"page_count"`
 	ChapterCount   int           `json:"chapter_count"`
 	BlurryCount    int           `json:"blurry_count"`
+	EmptySlots     int           `json:"empty_slots"`
 	NeedsSpineText bool          `json:"needs_spine_text"`
 	Spreads        []StripSpread `json:"spreads"`
 }
 
 // Check scores a book for print (06). Each soft photo costs 2 points unless
-// its page's warning was kept anyway (09g); a missing spine text costs 4, as
-// the app's mock scored it. Spreads must already have their Soft flags.
+// its page's warning was kept anyway (09g), each empty photo frame 2 (it
+// prints blank, and the book can't be ordered with one); a missing spine
+// text costs 4, as the app's mock scored it. Spreads must already have
+// their Soft flags.
 func Check(pics []Pic, spreads []models.Spread, spineText *string) PrintCheck {
 	blurry := map[uuid.UUID]bool{}
+	empty := 0
 	for _, s := range spreads {
 		for _, page := range []models.Page{s.Left, s.Right} {
 			for _, slot := range page.Slots {
+				if slot == nil {
+					empty++
+				}
 				if slot != nil && slot.Soft && !page.SoftAccepted {
 					blurry[slot.PhotoID] = true
 				}
@@ -100,7 +107,7 @@ func Check(pics []Pic, spreads []models.Spread, spineText *string) PrintCheck {
 		}
 	}
 	noSpine := spineText == nil || strings.TrimSpace(*spineText) == ""
-	score := 100 - 2*len(blurry)
+	score := 100 - 2*len(blurry) - 2*empty
 	if noSpine {
 		score -= 4
 	}
@@ -111,7 +118,24 @@ func Check(pics []Pic, spreads []models.Spread, spineText *string) PrintCheck {
 		PageCount:      2 * len(spreads),
 		ChapterCount:   len(chapters),
 		BlurryCount:    len(blurry),
+		EmptySlots:     empty,
 		NeedsSpineText: noSpine,
 		Spreads:        strip,
 	}
+}
+
+// FirstEmptyPage is the number of the first page with an empty photo frame,
+// or 0 when every frame has a photo.
+func FirstEmptyPage(spreads []models.Spread) int {
+	for i, s := range spreads {
+		for k, page := range []models.Page{s.Left, s.Right} {
+			for _, slot := range page.Slots {
+				if slot == nil {
+					return 2*i + 1 + k
+				}
+			}
+		}
+	}
+
+	return 0
 }

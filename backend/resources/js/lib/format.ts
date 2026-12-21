@@ -14,7 +14,12 @@ export function formatDate(value: string | null | undefined): string {
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** No. 005 */
+/** Job 0042: the bindery's number, counting every paid order. */
+export function formatJob(job: number | null | undefined): string {
+    return job == null ? '—' : `Job ${String(job).padStart(4, '0')}`;
+}
+
+/** No. 005: the customer's own count of their books. */
 export function formatEdition(edition: number | null): string {
     return edition == null ? '—' : `No. ${String(edition).padStart(3, '0')}`;
 }

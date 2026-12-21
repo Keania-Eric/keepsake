@@ -9,6 +9,7 @@ import 'package:keepsake/features/book/book_screen.dart';
 import 'package:keepsake/features/book/book_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/figma_draft.dart';
 import '../../helpers/screen.dart';
 
 Future<MockBookRepository> _draftRepo() async {
@@ -92,6 +93,24 @@ void main() {
     expect(find.text('2 photos may print blurry'), findsOneWidget);
     expect(find.text('Add spine text'), findsOneWidget);
     expect(find.byKey(const Key('book.spread.flag')), findsOneWidget);
+  });
+
+  testWidgets('empty photo frames are a fix that opens all pages', (
+    tester,
+  ) async {
+    final repo = await tester.runAsync(_draftRepo);
+    if (repo == null) return;
+    await emptyPage(tester, repo, 5);
+    await _pump(tester, repo);
+    expect(find.text('1 empty photo frame'), findsOneWidget);
+    expect(find.text('90'), findsOneWidget, reason: '92, less 2 a frame');
+    expect(
+      find.text('Fix 3 things to reach 100% and print with confidence.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('checklist.action.Fill')));
+    await tester.pumpAndSettle();
+    expect(find.text('stub:pages'), findsOneWidget);
   });
 
   testWidgets('actions go to their screens', (tester) async {

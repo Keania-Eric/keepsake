@@ -61,12 +61,13 @@ class PlacedViewModel extends DraftViewModel {
     // The order is the record; the forms on this device may be gone (web
     // reload after Paystack's page).
     final gift = _order?.isGift ?? d?.isGift ?? false;
-    final who = gift ? (_order?.recipient ?? d?.name ?? 'them') : 'you';
+    // The buyer gets the emails; a gift's recipient is never contacted.
+    final to = gift ? ' to ${_order?.recipient ?? d?.name ?? 'them'}' : '';
     final secret = gift && d != null && d.isGift && d.hidePrice
         ? ' The price stays a secret.'
         : '';
-    return 'Your $ordinal edition is joining the shelf. We’ll text $who '
-        'when it’s on the way.$secret';
+    return 'Your $ordinal edition is joining the shelf. We’ll email you '
+        'when it’s on its way$to.$secret';
   }
 
   /// The paid book: once paid it is no longer the current draft.

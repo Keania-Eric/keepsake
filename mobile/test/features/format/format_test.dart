@@ -6,14 +6,24 @@ import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
 import 'package:keepsake/features/format/format_screen.dart';
 import 'package:keepsake/features/format/format_view_model.dart';
+import 'package:keepsake/features/tour/tour_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/figma_draft.dart';
 import '../../helpers/flaky_repo.dart';
 import '../../helpers/screen.dart';
 
-Future<void> _pump(WidgetTester tester, BookRepository books) =>
-    pumpScreen(tester, const FormatScreen(), books: books, reduceMotion: true);
+Future<void> _pump(
+  WidgetTester tester,
+  BookRepository books, {
+  TourController? tour,
+}) => pumpScreen(
+  tester,
+  const FormatScreen(),
+  books: books,
+  tour: tour,
+  reduceMotion: true,
+);
 
 void main() {
   test('naira formats with commas', () {
@@ -63,7 +73,7 @@ void main() {
     expect(find.text('stub:edit'), findsNothing);
   });
 
-  testWidgets('Continue saves format, type and spine, opens /edit', (
+  testWidgets('Continue saves format, type and spine, opens all pages', (
     tester,
   ) async {
     final books = await figmaDraftRepo(tester);
@@ -73,11 +83,24 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('format.continue')));
     await tester.pumpAndSettle();
-    expect(find.text('stub:edit'), findsOneWidget);
+    expect(find.text('stub:pages'), findsOneWidget);
     final saved = await tester.runAsync(books.currentDraft);
     expect(saved?.format, BookFormat.softcover);
     expect(saved?.cover.type, CoverType.quiet);
     expect(saved?.spineText, 'Detty December · 2026');
+  });
+
+  testWidgets('the tour still opens the editor, where its marks start', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      await figmaDraftRepo(tester),
+      tour: TourController()..start(),
+    );
+    await tester.tap(find.byKey(const Key('format.continue')));
+    await tester.pumpAndSettle();
+    expect(find.text('stub:edit'), findsOneWidget);
   });
 
   testWidgets('a failed load can be retried', (tester) async {

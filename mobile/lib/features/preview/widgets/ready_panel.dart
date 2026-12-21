@@ -8,6 +8,7 @@ import '../../../core/utils/context_ext.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../core/widgets/app_switch.dart';
+import '../../../core/widgets/app_warning_card.dart';
 
 /// 11's lower half: ready chip, "Ready to print?", the consent card and
 /// the two ways on.
@@ -18,12 +19,18 @@ class ReadyPanel extends StatelessWidget {
     required this.onConfirmed,
     required this.onContinue,
     required this.onEdit,
+    this.emptyPage,
+    this.onFill,
   });
 
   final bool confirmed;
   final ValueChanged<bool> onConfirmed;
   final VoidCallback onContinue;
   final VoidCallback onEdit;
+
+  /// First page with an empty photo frame: the book can't be ordered yet.
+  final int? emptyPage;
+  final VoidCallback? onFill;
 
   static const _cardMin = 74.0;
 
@@ -35,51 +42,66 @@ class ReadyPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Align(alignment: Alignment.centerLeft, child: _ReadyChip()),
-        const SizedBox(height: AppSpacing.s16),
-        Text('Ready to print?', style: text.displayL),
-        const SizedBox(height: AppSpacing.s20),
-        Semantics(
-          toggled: confirmed,
-          child: AppPressable(
-            key: const Key('preview.confirm'),
-            onTap: () => onConfirmed(!confirmed),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: _cardMin),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.s16 + 1,
-                AppSpacing.s14,
-                AppSpacing.s16 + 1,
-                AppSpacing.s14,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surfaceGlass,
-                border: Border.all(color: colors.ink),
-                borderRadius: BorderRadius.circular(AppRadii.md + 2),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'My cover spelling, spine text and photo crops are '
-                      'ready for print.',
-                      style: text.body,
+        if (emptyPage case final page?) ...[
+          Text('Almost ready', style: text.displayL),
+          const SizedBox(height: AppSpacing.s20),
+          AppWarningCard(
+            key: const Key('preview.emptyFrame'),
+            title: 'Page $page has an empty photo frame',
+            body: 'It would print blank. Add a photo or remove the page.',
+            primaryAction: 'Show me',
+            onPrimary: onFill,
+          ),
+        ] else ...[
+          const Align(alignment: Alignment.centerLeft, child: _ReadyChip()),
+          const SizedBox(height: AppSpacing.s16),
+          Text('Ready to print?', style: text.displayL),
+          const SizedBox(height: AppSpacing.s20),
+          Semantics(
+            toggled: confirmed,
+            child: AppPressable(
+              key: const Key('preview.confirm'),
+              onTap: () => onConfirmed(!confirmed),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: _cardMin),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s16 + 1,
+                  AppSpacing.s14,
+                  AppSpacing.s16 + 1,
+                  AppSpacing.s14,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceGlass,
+                  border: Border.all(color: colors.ink),
+                  borderRadius: BorderRadius.circular(AppRadii.md + 2),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'My cover spelling, spine text and photo crops are '
+                        'ready for print.',
+                        style: text.body,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.s10),
-                  ExcludeSemantics(
-                    child: AppSwitch(value: confirmed, onChanged: onConfirmed),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.s10),
+                    ExcludeSemantics(
+                      child: AppSwitch(
+                        value: confirmed,
+                        onChanged: onConfirmed,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
         const SizedBox(height: AppSpacing.s16 + 1),
         AppButton(
           key: const Key('preview.continue'),
           label: 'Looks perfect, continue',
-          onPressed: onContinue,
+          onPressed: emptyPage == null ? onContinue : null,
         ),
         AppPressable(
           key: const Key('preview.edit'),

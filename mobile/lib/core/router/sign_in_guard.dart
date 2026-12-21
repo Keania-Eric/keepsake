@@ -43,6 +43,13 @@ class SignInGuard {
     GoRouterState next,
     GoRouter router,
   ) async {
+    // A returning customer opens on their shelf, not "Make your first book".
+    if (next.uri.path == Routes.welcomePath &&
+        !tour.active &&
+        router.routerDelegate.currentConfiguration.isEmpty &&
+        await auth.currentUser() != null) {
+      return Block.then(() => router.go(Routes.homePath));
+    }
     if (!protectedPaths.contains(next.uri.path) || tour.active) {
       return const Allow();
     }

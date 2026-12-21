@@ -9,6 +9,7 @@ import '../models/name_ideas.dart';
 import '../models/order.dart';
 import '../models/photo.dart';
 import '../models/print_check.dart';
+import '../models/spread.dart';
 import '../models/user.dart';
 
 /// Demo content taken from the Figma screens (02 Home). Colours here are
@@ -216,7 +217,12 @@ abstract final class MockData {
 
   /// 06's check for Figma's draft: 92, two soft photos (both in the third
   /// chapter's spread), spine text missing.
-  static PrintCheck printCheck(Book book, List<Chapter> chapters) {
+  static PrintCheck printCheck(
+    Book book,
+    List<Chapter> chapters, {
+    List<Spread> laid = const [],
+  }) {
+    final empty = laid.fold(0, (n, s) => n + s.emptySlots);
     final photos = book.photos;
     final assets = {for (final p in photos) p.asset};
     var start = 0;
@@ -240,11 +246,12 @@ abstract final class MockData {
     final blurry = spreads.any((s) => s.flagged) ? 2 : 0;
     final spineMissing = book.spineText?.trim().isEmpty ?? true;
     return PrintCheck(
-      score: 100 - blurry * 2 - (spineMissing ? 4 : 0),
+      score: 100 - blurry * 2 - empty * 2 - (spineMissing ? 4 : 0),
       photoCount: photos.length,
       pageCount: book.pageCount,
       chapterCount: chapters.length,
       blurryCount: blurry,
+      emptySlots: empty,
       needsSpineText: spineMissing,
       spreads: spreads,
     );
