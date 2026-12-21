@@ -2,9 +2,11 @@ package feature_test
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/mailtest"
 	"go.laravel.com/sms"
@@ -172,4 +174,26 @@ func TestMeNeedsAValidToken(t *testing.T) {
 
 	client.GetJSON("/api/v1/me").AssertUnauthorized()
 	client.WithToken("kp_nope").GetJSON("/api/v1/me").AssertUnauthorized()
+}
+
+func TestTheAccountCanBeNamed(t *testing.T) {
+	client := tests.New(t)
+	user, mine := signedIn(t, client)
+
+	mine.PatchJSON("/api/v1/me", map[string]any{"name": "  Tolu Adeyemi  "}).
+		AssertOK().
+		AssertJSON(map[string]any{"id": user.ID, "name": "Tolu Adeyemi"})
+	mine.GetJSON("/api/v1/me").AssertJSON(map[string]any{"name": "Tolu Adeyemi"})
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": "Tolu Adeyemi"})
+}
+
+func TestANameMustBeGivenAndShort(t *testing.T) {
+	client := tests.New(t)
+	user, mine := signedIn(t, client)
+
+	mine.PatchJSON("/api/v1/me", map[string]any{"name": "   "}).AssertInvalid("name")
+	mine.PatchJSON("/api/v1/me", map[string]any{}).AssertInvalid("name")
+	mine.PatchJSON("/api/v1/me", map[string]any{"name": strings.Repeat("a", 101)}).AssertInvalid("name")
+	client.WithToken("").PatchJSON("/api/v1/me", map[string]any{"name": "Tolu"}).AssertUnauthorized()
+	client.AssertDatabaseHas("users", db.Values{"id": user.ID, "name": *user.Name}) // unchanged
 }

@@ -75,6 +75,21 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<User> updateName(String name) async {
+    await currentUser();
+    final s = _session;
+    if (s == null) throw const AuthFailure('You’re signed out.');
+    final user = await _guard(
+      () => _api.patch('me', body: {'name': name.trim()}, token: s.token),
+    );
+    if (user == null) {
+      throw const AuthFailure('Something went wrong. Try again.');
+    }
+    await _save((token: s.token, user: user));
+    return _user(user);
+  }
+
+  @override
   Future<void> signOut() async {
     final token = _session?.token;
     await _clear();

@@ -266,4 +266,28 @@ void main() {
 
     expect(social.signOuts, 1);
   });
+
+  test('updateName sends the trimmed name and keeps the new account', () async {
+    await store.write((token: 'kp_1', user: _user));
+    final auth = repo(
+      (r) async => r.method == 'PATCH'
+          ? _json({..._user, 'name': 'Dami Okafor'}, 200)
+          : _json(_user, 200),
+    );
+
+    final user = await auth.updateName('  Dami Okafor ');
+
+    final patch = sent.singleWhere((r) => r.method == 'PATCH');
+    expect(patch.url.path, '/api/v1/me');
+    expect(patch.headers['authorization'], 'Bearer kp_1');
+    expect(jsonDecode(patch.body), {'name': 'Dami Okafor'});
+    expect(user.name, 'Dami Okafor');
+    expect((await auth.currentUser())?.name, 'Dami Okafor');
+    expect(store.session?.user['name'], 'Dami Okafor');
+  });
+
+  test('updateName signed out fails without calling the server', () async {
+    final auth = repo((r) async => fail('no request'));
+    await expectLater(auth.updateName('Dami'), throwsA(isA<AuthFailure>()));
+  });
 }

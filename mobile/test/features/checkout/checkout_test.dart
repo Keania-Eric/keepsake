@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepsake/data/models/book.dart';
 import 'package:keepsake/data/models/checkout.dart';
+import 'package:keepsake/data/models/user.dart';
+import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
 import 'package:keepsake/data/repositories/order_repository.dart';
 import 'package:keepsake/features/delivery/delivery_screen.dart';
 import 'package:keepsake/features/payment/payment_screen.dart';
 import 'package:keepsake/features/placed/placed_screen.dart';
+import 'package:keepsake/features/tour/tour_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/figma_draft.dart';
@@ -131,6 +134,51 @@ void main() {
       expect(find.text(r'$31.40'), findsOneWidget);
       await _tap(tester, 'payment.abroad.card');
       expect(find.text('stub:placed'), findsOneWidget);
+    });
+
+    // The account is named from the first "For me" order only (updateName).
+    for (final (label, forWhom, demo, named) in [
+      ('a For me order names an unnamed account', DeliveryFor.me, false, true),
+      ('a gift never names the account', DeliveryFor.gift, false, false),
+      ('the tour never names the account', DeliveryFor.me, true, false),
+    ]) {
+      testWidgets(label, (tester) async {
+        final (books, orders) = await _repos(tester);
+        await orders.saveDelivery(MockData.delivery(forWhom));
+        final auth = MockAuthRepository(
+          user: const User(name: null, contact: 'dami@example.com'),
+        );
+        final tour = TourController();
+        if (demo) tour.start();
+        await pumpScreen(
+          tester,
+          const PaymentScreen(),
+          books: books,
+          orders: orders,
+          auth: auth,
+          tour: tour,
+          reduceMotion: true,
+        );
+        await _tap(tester, 'payment.pay');
+        expect(find.text('stub:placed'), findsOneWidget);
+        expect(auth.user?.name, named ? 'Dami Okafor' : isNull);
+      });
+    }
+
+    testWidgets('an account with a name keeps it', (tester) async {
+      final (books, orders) = await _repos(tester);
+      await orders.saveDelivery(MockData.delivery(DeliveryFor.me));
+      final auth = MockAuthRepository(user: MockData.account());
+      await pumpScreen(
+        tester,
+        const PaymentScreen(),
+        books: books,
+        orders: orders,
+        auth: auth,
+        reduceMotion: true,
+      );
+      await _tap(tester, 'payment.pay');
+      expect(auth.user?.name, 'Tolu Adeyemi');
     });
   });
 

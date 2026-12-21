@@ -28,6 +28,9 @@ abstract interface class AuthRepository {
 
   Future<User> connect(SignInProvider provider);
 
+  /// Names the signed-in account (from the first "For me" checkout).
+  Future<User> updateName(String name);
+
   Future<void> signOut();
 }
 
@@ -61,6 +64,14 @@ class MockAuthRepository implements AuthRepository {
   Future<User> connect(SignInProvider provider) async {
     await _latency();
     return user = MockData.account();
+  }
+
+  @override
+  Future<User> updateName(String name) async {
+    await _latency();
+    final u = user;
+    if (u == null) throw const AuthFailure('You’re signed out.');
+    return user = User(name: name.trim(), contact: u.contact);
   }
 
   @override

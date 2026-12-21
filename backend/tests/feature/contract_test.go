@@ -52,6 +52,10 @@ func TestAuthContract(t *testing.T) {
 	rec.Record("currentUser", client.GetJSON("/api/v1/me")).AssertUnauthorized()
 	rec.Record("currentUser", client.WithToken(signedIn.Token).GetJSON("/api/v1/me")).AssertOK()
 
+	rec.Record("updateName", client.WithToken(signedIn.Token).PatchJSON("/api/v1/me", map[string]string{"name": ""})).AssertUnprocessable()
+	rec.Record("updateName", client.PatchJSON("/api/v1/me", map[string]string{"name": "Tolu Adeyemi"})).AssertUnauthorized()
+	rec.Record("updateName", client.WithToken(signedIn.Token).PatchJSON("/api/v1/me", map[string]string{"name": "Tolu Adeyemi"})).AssertOK()
+
 	rec.Record("signOut", client.WithToken(signedIn.Token).PostJSON("/api/v1/auth/logout", nil)).AssertNoContent()
 	rec.Record("signOut", client.WithToken(signedIn.Token).PostJSON("/api/v1/auth/logout", nil)).AssertUnauthorized()
 }

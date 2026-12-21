@@ -34,6 +34,7 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	signedIn := route.Middleware(auth.Via(apitokens.User))
 	signedIn.Get("/me", me.Show)
+	signedIn.Patch("/me", me.Update)
 	signedIn.Post("/auth/logout", tokens.Destroy)
 
 	signedIn.Get("/books", books.Index)

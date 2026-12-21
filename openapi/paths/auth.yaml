@@ -197,6 +197,47 @@ me:
               providers: [google]
       '401':
         $ref: ../components/responses.yaml#/Unauthenticated
+  patch:
+    operationId: updateName
+    x-repository: AuthRepository.updateName
+    summary: Set the account's name.
+    description: |
+      The app calls it after the first order delivered to the buyer
+      themselves ("For me"), while `name` is still null; a gift's delivery
+      name is the recipient's. Surrounding spaces are trimmed.
+    tags: [auth]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name]
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 100
+          example:
+            name: Tolu Adeyemi
+    responses:
+      '200':
+        description: The updated account.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/User
+            example:
+              id: 0b9c8a6e-2f4d-4a51-9e1b-6f3c2d7a8e10
+              name: Tolu Adeyemi
+              contact: tolu@example.com
+              contact_type: email
+              providers: []
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
 
 logout:
   post:

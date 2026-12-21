@@ -14,8 +14,10 @@ import '../../core/widgets/app_pressable.dart';
 import '../../core/widgets/app_state_message.dart';
 import '../../core/widgets/inputs/app_radio_card.dart';
 import '../../data/models/checkout.dart';
+import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../tour/tour_controller.dart';
 import 'payment_view_model.dart';
 import 'widgets/abroad_sheet.dart';
 import 'widgets/card_fields.dart';
@@ -32,6 +34,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
   late final _vm = PaymentViewModel(
     books: context.read<BookRepository>(),
     orders: context.read<OrderRepository>(),
+    auth: context.read<AuthRepository>(),
+    demo: context.read<TourController>().active,
   );
   late final _contact = TextEditingController();
 

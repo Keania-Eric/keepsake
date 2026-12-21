@@ -13,8 +13,8 @@ User:
       type: [string, 'null']
       description: |
         From Apple or Google. Null after a phone or email sign-up until the
-        first order: placing an order sets it from the delivery name, if
-        still null. The app shows the contact while it is null.
+        app sets it (`PATCH /me`) from the first "For me" order's delivery
+        name. The app shows the contact while it is null.
       examples: [Tolu Adeyemi]
     contact:
       type: string

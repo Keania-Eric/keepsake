@@ -35,7 +35,7 @@ Open questions:
 5. **Print size.** The designs give none. The soft-photo check assumes 8 in square pages at 250 DPI (`backend/support/bookmaker`); confirm with the printer.
 
 ## Open questions (auth)
-1. ~~Name after phone or email sign-up~~ **Decided 2026-12-21:** use the checkout name. `name` stays null until the first order, and placing that order sets it from the delivery name. The orders spec must include this rule, and the app shows the contact while it is null.
+1. ~~Name after phone or email sign-up~~ **Decided 2026-12-21:** use the checkout name. `name` stays null until the first order delivered "For me"; the app then sets it with `PATCH /me` (`updateName`, added 2026-12-21). A gift's delivery name is the recipient's, so it never names the account. The app shows the contact while it is null.
 2. **Code channel and provider.** SMS for phones and email for addresses. Which SMS and email providers to use is still to be decided. Laravel Go ships a Telnyx SMS sender and SMTP-style mailers, so choosing one is configuration (`SMS_SENDER`, `MAIL_MAILER`). Both log in development.
 3. ~~Framework~~ **Decided 2026-12-21:** Laravel Go. Token issuance and the ID-token check are ours to build, as the spec defines them.
 
