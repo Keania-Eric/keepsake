@@ -1,0 +1,12 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Join the Keepsake admin</h1>
+<p>{{.InvitedBy}} has invited you to the Keepsake team as {{.Role}}. Choose your name and a password to get started.</p>
+
+{{template "mail::button" (dict "Label" "Accept the invitation" "URL" .URL)}}
+
+<p>The link works once, for {{.Days}} days. If you weren't expecting this, you can ignore it.</p>
+{{end}}
+
+{{define "subcopy"}}If the button doesn't work, open this link: {{.URL}}{{end}}

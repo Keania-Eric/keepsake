@@ -14,4 +14,8 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000001_create_books_table", Run: createBooksTable},
 	{Name: "2026_12_22_000002_create_book_photos_table", Run: createBookPhotosTable},
 	{Name: "2026_12_23_000000_create_orders_table", Run: createOrdersTable},
+	{Name: "2026_12_24_000000_add_staff_to_users", Run: addStaffToUsers},
+	{Name: "2026_12_24_000001_sessions_user_uuid", Run: sessionsUserUUID},
+	{Name: "2026_12_24_000002_create_order_events", Run: createOrderEvents},
+	{Name: "2026_12_24_000003_staff_roles_and_invitations", Run: staffRolesAndInvitations},
 }

@@ -6,9 +6,103 @@
 
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
 
+/* The app's fonts, bundled (no font CDN): DM Sans and Instrument Serif. */
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/dm_sans_variable.ttf') format('truetype');
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'DM Sans';
+    src: url('../fonts/dm_sans_italic_variable.ttf') format('truetype');
+    font-weight: 100 1000;
+    font-style: italic;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Serif';
+    src: url('../fonts/instrument_serif_regular.ttf') format('truetype');
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Instrument Serif';
+    src: url('../fonts/instrument_serif_italic.ttf') format('truetype');
+    font-style: italic;
+    font-display: swap;
+}
+
+/* Colours from the app (mobile/lib/core/theme/app_colors.dart). The admin's
+   lettering is the app's espresso brown (user's choice). */
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-ink: #4a2e22; /* coverEspresso */
+    --color-ink-soft: #6b6862; /* textSecondary */
+    --color-ink-muted: #8c8880; /* textTertiary */
+    --color-ink-faint: #a9a59d; /* textDisabled */
+    --color-on-ink: #f4f1e8; /* onDark */
+    --color-paper: #f2f1ed; /* surfacePaper */
+    --color-sheet: #f6f4f0; /* surfaceSheet */
+    --color-card: #ffffff; /* surfaceCard */
+    --color-sunken: #eeebe5; /* surfaceSunken */
+    --color-line: #d8d2c6; /* lineStrong */
+    --color-line-soft: rgb(28 28 28 / 0.14); /* lineSubtle */
+    --color-accent: #c4532f; /* accent */
+    --color-accent-tint: #f6dcd0; /* accentTint */
+    --color-sand: #d9cfbd; /* coverSand */
+    --color-sage: #8a9b78; /* coverSage */
+
+    --radius-md: 12px;
+    --radius-lg: 14px;
+    --radius-sheet: 28px;
+}
+
+/* The app's linen paper (AppPaperBackground). */
+.paper {
+    background-color: var(--color-paper);
+    background-image: url('../images/paper_linen.jpg');
+    background-size: 400px auto;
+    color: var(--color-ink);
+}
+
+/* Type styles from app_typography.dart. */
+.eyebrow {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.display {
+    font-family: var(--font-serif);
+    font-size: 37px;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+}
+.title {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+/* The app's underline field (AppUnderlineField). */
+.field {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 6px 0 8px;
+    font-size: 15.5px;
+    line-height: 22px;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    outline: none;
+}
+.field:focus {
+    border-bottom-color: var(--color-ink);
 }

@@ -36,14 +36,17 @@ func Options() laravel.Options {
 			// URLs (development); S3 buckets answer CORS with their own policy.
 			m.Replace(middleware.HandleCORS{Paths: []string{"api/*", "storage/private/local/*"}})
 
-			m.Web.Append(auth.Session[models.User]{})
+			// Staff sign in with the email they're known by (users.contact).
+			m.Web.Append(auth.Session[models.User]{Username: "contact"})
 
 			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
+				Share:          share,
+				ErrorPage:      "Error",
+				EncryptHistory: true,
 			})
 		},
 		Views: resources.Views,
+		Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
@@ -60,8 +63,21 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
+	props := inertia.Props{
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
-	}, nil
+	}
+	if u := models.CurrentUser(r); u != nil && u.IsStaff() {
+		props["auth.staff"] = map[string]string{"name": deref(u.Name), "email": u.Contact, "role": string(*u.Role)}
+	}
+
+	return props, nil
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+
+	return *s
 }

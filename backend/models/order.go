@@ -55,3 +55,23 @@ type Delivery struct {
 	Note      string `json:"note"`
 	HidePrice bool   `json:"hide_price"`
 }
+
+// Stages, in the order an order moves through them.
+var Stages = []OrderStage{StagePrinting, StageBinding, StageShipping, StageDelivered}
+
+// OrderEvent is one line of an order's history in the admin.
+type OrderEvent struct {
+	ID        uuid.UUID
+	OrderID   uuid.UUID
+	UserID    *uuid.UUID
+	Kind      OrderEventKind
+	Value     string
+	CreatedAt time.Time
+}
+
+type OrderEventKind string
+
+const (
+	EventStage   OrderEventKind = "stage"   // Value: the new stage
+	EventArrival OrderEventKind = "arrival" // Value: the new date
+)
