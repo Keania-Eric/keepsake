@@ -6,6 +6,7 @@ import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/context_ext.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/photo_image.dart';
 import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_nav_bar.dart';
 import '../../core/widgets/app_paper_background.dart';
@@ -227,6 +228,9 @@ class _Header extends StatelessWidget {
 
   static const _thumb = 64.0;
 
+  // Decode the cover photo near the thumbnail's size (3× for sharp screens).
+  static const _photoWidth = 192;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -246,6 +250,10 @@ class _Header extends StatelessWidget {
                   subtitle: b.subtitle ?? '',
                   width: _thumb,
                   small: true,
+                  photo: switch (b.frontPhoto) {
+                    final String p => photoImage(p, width: _photoWidth),
+                    null => null,
+                  },
                 ),
         ),
         Expanded(

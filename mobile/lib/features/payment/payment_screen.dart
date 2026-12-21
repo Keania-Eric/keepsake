@@ -18,6 +18,7 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/price_repository.dart';
+import '../shared/save_and_leave.dart';
 import '../tour/tour_controller.dart';
 import 'payment_view_model.dart';
 import 'widgets/abroad_sheet.dart';
@@ -88,6 +89,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 const SizedBox(height: AppSpacing.navTop),
                 AppNavBar(
                   title: 'Payment',
+                  onLeave: leaveAction(
+                    context,
+                    step: Routes.payment,
+                    bookId: _vm.draftId,
+                    save: () async => true,
+                  ),
                   onLeading: () => context.canPop()
                       ? context.pop()
                       : context.goNamed(Routes.delivery),

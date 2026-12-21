@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import '../api/api_client.dart';
 import '../api/order_json.dart';
+import '../local/device_store.dart';
 import '../models/book.dart';
 import '../models/checkout.dart';
 import '../models/order.dart';
@@ -17,14 +20,20 @@ class HttpOrderRepository implements OrderRepository {
     required this._api,
     required this._token,
     required this._sheet,
+    DeviceStore? device,
     this._clock,
     this.poll = const Duration(seconds: 3),
-  });
+  }) : _device = device ?? MemoryDeviceStore();
 
   final ApiClient _api;
   final Future<String?> Function() _token;
   final PaymentSheet _sheet;
   final DateTime Function()? _clock;
+
+  /// Keeps the forms and receipt email through a restart, e.g. when
+  /// Android closes the app while the buyer approves a payment elsewhere.
+  final DeviceStore _device;
+  static const _checkoutKey = 'checkout';
 
   /// Between confirmation tries while a payment settles.
   @visibleForTesting
@@ -67,30 +76,125 @@ class HttpOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<DeliveryDetails> delivery(DeliveryFor forWhom) async =>
-      await _demo?.delivery(forWhom) ??
-      _forms[forWhom] ??
-      DeliveryDetails.blank(forWhom);
+  Future<DeliveryDetails> delivery(DeliveryFor forWhom) async {
+    if (_demo case final d?) return d.delivery(forWhom);
+    await _restore();
+    return _forms[forWhom] ?? DeliveryDetails.blank(forWhom);
+  }
 
   @override
   Future<void> saveDelivery(DeliveryDetails details) async {
     if (_demo case final d?) return d.saveDelivery(details);
+    await _restore();
     _forms[details.forWhom] = details;
     _chosen = details.forWhom;
+    await _persist();
   }
 
   @override
-  Future<DeliveryDetails> chosenDelivery() async =>
-      await _demo?.chosenDelivery() ?? await delivery(_chosen);
+  Future<DeliveryDetails> chosenDelivery() async {
+    if (_demo case final d?) return d.chosenDelivery();
+    await _restore();
+    return delivery(_chosen);
+  }
 
   @override
-  Future<String> contact() async => _demo != null ? _demo!.contact() : _email;
+  Future<String> contact() async {
+    if (_demo case final d?) return d.contact();
+    await _restore();
+    return _email;
+  }
+
   String _email = '';
 
   @override
   Future<void> saveContact(String contact) async {
     if (_demo case final d?) return d.saveContact(contact);
+    await _restore();
     _email = contact;
+    await _persist();
+  }
+
+  Future<void>? _restored;
+  String? _owner;
+
+  /// Loads checkout's last answers once per account: this phone's, else the
+  /// server's from past orders (openapi checkoutDetails), so a returning
+  /// buyer doesn't type them again.
+  Future<void> _restore() async {
+    final token = await _token();
+    if (token != _owner) {
+      // Another account on this phone: never show the last one's details.
+      _owner = token;
+      _forms.clear();
+      _chosen = DeliveryFor.me;
+      _email = '';
+      _restored = null;
+    }
+    return _restored ??= () async {
+      if (await _restoreFromDevice()) return;
+      await _restoreFromServer(token);
+    }();
+  }
+
+  Future<bool> _restoreFromDevice() async {
+    try {
+      final raw = await _device.read(_checkoutKey);
+      if (raw == null) return false;
+      if (jsonDecode(raw) case {
+        'forms': final List<dynamic> forms,
+        'chosen': final String chosen,
+        'email': final String email,
+      }) {
+        for (final f in forms.cast<Map<String, dynamic>>()) {
+          final d = OrderJson.details(f);
+          _forms[d.forWhom] = d;
+        }
+        _chosen = DeliveryFor.values.byName(chosen);
+        _email = email;
+        return true;
+      }
+    } on Object {
+      // Unreadable, or storage unavailable.
+    }
+    return false;
+  }
+
+  Future<void> _restoreFromServer(String? token) async {
+    if (token == null) return;
+    try {
+      final json = await _api.get('checkout-details', token: token);
+      if (json == null) return;
+      for (final key in ['me', 'gift']) {
+        if (json[key] case final Map<String, dynamic> d) {
+          final details = OrderJson.details(d);
+          _forms[details.forWhom] = details;
+        }
+      }
+      // "For me" stays chosen unless the last order was only ever a gift.
+      if (_forms[DeliveryFor.me] == null && _forms[DeliveryFor.gift] != null) {
+        _chosen = DeliveryFor.gift;
+      }
+      if (json['email'] case final String email) _email = email;
+    } on Object {
+      // Offline: the forms start blank.
+    }
+  }
+
+  Future<void> _persist() async {
+    try {
+      await _device.write(
+        _checkoutKey,
+        jsonEncode({
+          'forms': [for (final d in _forms.values) OrderJson.delivery(d)],
+          'chosen': _chosen.name,
+          'email': _email,
+        }),
+      );
+    } on Object catch (e) {
+      // Checkout still works; only a restart would lose the forms.
+      debugPrint('Could not keep the checkout forms: $e');
+    }
   }
 
   @override

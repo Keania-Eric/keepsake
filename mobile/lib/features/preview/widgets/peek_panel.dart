@@ -6,12 +6,33 @@ import '../../../core/widgets/app_button.dart';
 import '../../../data/models/book.dart';
 
 /// 11b's lower half: the book's name, a line about the peek, three facts
-/// and the way in for the friend. No editing, no price.
+/// and the way in for the friend. No editing, no price. [PeekPanel.shelf]
+/// reuses it for the owner's own printed book (DECISIONS 2026-12-22).
 class PeekPanel extends StatelessWidget {
-  const PeekPanel({super.key, required this.book, required this.onMakeOwn});
+  const PeekPanel({super.key, required this.book, required this.onMakeOwn})
+    : _line =
+          'A friend shared this sneak peek of their printed photo book. '
+          'Swipe or tap the book to flip through it.',
+      _action = 'Make your own book',
+      _actionKey = const Key('preview.makeOwn'),
+      busy = false;
+
+  const PeekPanel.shelf({
+    super.key,
+    required this.book,
+    required VoidCallback onOrderCopy,
+    this.busy = false,
+  }) : onMakeOwn = onOrderCopy,
+       _line = 'Swipe or tap the book to flip through it.',
+       _action = 'Order another copy',
+       _actionKey = const Key('preview.orderCopy');
 
   final Book book;
   final VoidCallback onMakeOwn;
+  final bool busy;
+  final String _line;
+  final String _action;
+  final Key _actionKey;
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +49,7 @@ class PeekPanel extends StatelessWidget {
         Text(book.title, style: text.displayPeek),
         const SizedBox(height: AppSpacing.s8),
         Text(
-          'A friend shared this sneak peek of their printed photo book. '
-          'Swipe or tap the book to flip through it.',
+          _line,
           style: text.bodyLoose.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s16),
@@ -37,20 +57,27 @@ class PeekPanel extends StatelessWidget {
           spacing: AppSpacing.s8,
           runSpacing: AppSpacing.s8,
           children: [
-            for (final f in ['${book.pageCount} pages', format, 'Printing now'])
+            for (final f in ['${book.pageCount} pages', format, _status])
               _Fact(f),
           ],
         ),
         const SizedBox(height: AppSpacing.s32 + 3),
         AppButton(
-          key: const Key('preview.makeOwn'),
-          label: 'Make your own book',
-          onPressed: onMakeOwn,
+          key: _actionKey,
+          label: _action,
+          onPressed: busy ? null : onMakeOwn,
         ),
         const SizedBox(height: AppSpacing.minTouch),
       ],
     );
   }
+}
+
+extension on PeekPanel {
+  String get _status => switch (book.status) {
+    BookStatus.delivered => 'Delivered',
+    _ => 'Printing now',
+  };
 }
 
 class _Fact extends StatelessWidget {

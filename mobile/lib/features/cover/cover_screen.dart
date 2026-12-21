@@ -17,6 +17,7 @@ import '../../core/widgets/app_state_message.dart';
 import '../../data/models/book.dart';
 import '../../data/models/cover_design.dart';
 import '../../data/repositories/book_repository.dart';
+import '../shared/save_and_leave.dart';
 import 'cover_view_model.dart';
 import 'widgets/cover_carousel.dart';
 import 'widgets/template_details.dart';
@@ -74,6 +75,12 @@ class _CoverScreenState extends State<CoverScreen> {
                 AppNavBar(
                   title: 'Cover style',
                   onLeading: _back,
+                  onLeave: leaveAction(
+                    context,
+                    step: Routes.cover,
+                    bookId: _vm.draftId,
+                    save: _vm.use,
+                  ),
                   trailing: const AppNavAction(label: '3 of 6', onTap: null),
                 ),
                 Expanded(

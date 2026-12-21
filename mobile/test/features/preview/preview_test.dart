@@ -130,10 +130,10 @@ void main() {
     );
     await _tap(tester, 'navBar.leading');
     expect(find.text('Leave the preview?'), findsOneWidget);
-    await _tap(tester, 'preview.leave.continue');
+    await _tap(tester, 'draft.leave.continue');
     expect(find.text('Leave the preview?'), findsNothing);
     await _tap(tester, 'navBar.leading');
-    await _tap(tester, 'preview.leave.save');
+    await _tap(tester, 'draft.leave.save');
     expect(find.text('stub:home'), findsOneWidget);
   });
 
@@ -178,4 +178,28 @@ void main() {
       );
     });
   }
+
+  testWidgets('a shelf book is read-only and can be ordered again', (
+    tester,
+  ) async {
+    final books = await figmaDraftRepo(tester);
+    late String id;
+    await tester.runAsync(() async => id = (await books.currentDraft())!.id);
+    await pumpScreen(
+      tester,
+      PreviewScreen(bookId: id),
+      books: books,
+      reduceMotion: true,
+    );
+    expect(find.text('Detty December'), findsWidgets);
+    expect(find.byKey(const Key('preview.cover')), findsNothing);
+    expect(find.text('Order another copy'), findsOneWidget);
+
+    final shelfBefore = await tester.runAsync(books.shelf);
+    await tester.ensureVisible(find.byKey(const Key('preview.orderCopy')));
+    await _tap(tester, 'preview.orderCopy');
+    expect(find.text('stub:yourBook'), findsOneWidget);
+    final shelfAfter = await tester.runAsync(books.shelf);
+    expect(shelfAfter!.length, shelfBefore!.length + 1);
+  });
 }

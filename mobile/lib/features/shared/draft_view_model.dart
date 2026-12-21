@@ -17,6 +17,12 @@ abstract class DraftViewModel extends ChangeNotifier {
   ViewState<Book> _state = const Loading();
   ViewState<Book> get state => _state;
 
+  /// The loaded draft's id; null until it's in.
+  String? get draftId => switch (_state) {
+    Ready(:final data) => data.id,
+    _ => null,
+  };
+
   bool _saving = false;
   bool get saving => _saving;
 

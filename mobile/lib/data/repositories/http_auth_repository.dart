@@ -4,6 +4,7 @@ import '../../core/utils/formatters.dart';
 import '../api/api_client.dart';
 import '../api/session_store.dart';
 import '../api/social_sign_in.dart';
+import '../local/device_store.dart';
 import '../models/user.dart';
 import 'auth_repository.dart';
 
@@ -14,12 +15,18 @@ class HttpAuthRepository implements AuthRepository {
     required this._store,
     required this._social,
     String? deviceName,
-  }) : _device = deviceName ?? 'Keepsake on ${defaultTargetPlatform.name}';
+    DeviceStore? remembered,
+  }) : _device = deviceName ?? 'Keepsake on ${defaultTargetPlatform.name}',
+       _remembered = remembered ?? MemoryDeviceStore();
 
   final ApiClient _api;
   final SessionStore _store;
   final SocialSignIn _social;
   final String _device;
+
+  /// What the app keeps on this phone for the account (DeviceStore);
+  /// signing out forgets it, so the next person starts blank.
+  final DeviceStore _remembered;
 
   StoredSession? _session;
   bool _loaded = false;
@@ -93,6 +100,7 @@ class HttpAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     final token = _session?.token;
     await _clear();
+    await _remembered.clear();
     await _social.signOut();
     if (token == null) return;
     try {

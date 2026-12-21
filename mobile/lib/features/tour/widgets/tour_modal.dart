@@ -28,8 +28,8 @@ class TourModal extends StatefulWidget {
     required VoidCallback onNoThanks,
   }) : title = 'Quick tour?',
        body =
-           'We’ll walk you through a demo book, from photos to delivery. '
-           'Nothing is ordered or saved.',
+           'We’ll walk you through a demo book made with sample photos, '
+           'from picking to delivery. Nothing is ordered or saved.',
        primaryLabel = 'Show me around',
        onPrimary = onShowMeAround,
        secondaryLabel = 'No thanks',

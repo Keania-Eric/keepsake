@@ -9,6 +9,7 @@ import '../../core/widgets/app_nav_bar.dart';
 import '../../core/widgets/app_paper_background.dart';
 import '../../core/widgets/app_state_message.dart';
 import '../../data/repositories/book_repository.dart';
+import '../shared/save_and_leave.dart';
 import '../tour/tour_controller.dart';
 import '../tour/tour_layer.dart';
 import 'edit_view_model.dart';
@@ -102,6 +103,12 @@ class _EditScreenState extends State<EditScreen> {
                           ? 'Edit'
                           : 'Pages ${s.number}–${s.number + 1}',
                       onLeading: _back,
+                      onLeave: leaveAction(
+                        context,
+                        step: Routes.edit,
+                        bookId: _vm.draftId,
+                        save: _vm.done,
+                      ),
                       trailing: s == null
                           ? null
                           : TourTarget(

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsake/core/widgets/book/app_cover_book.dart';
 import 'package:keepsake/data/models/checkout.dart';
+import 'package:keepsake/data/models/cover_design.dart';
 import 'package:keepsake/data/models/order.dart';
 import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
@@ -40,6 +42,38 @@ class _NoOrder extends MockOrderRepository {
 }
 
 void main() {
+  testWidgets('the header shows the cover with its photo', (tester) async {
+    final books = await figmaDraftRepo(tester);
+    final orders = MockOrderRepository(clock: fixedClock);
+    await tester.runAsync(() async {
+      final draft = (await books.currentDraft())!;
+      final book = await books.save(
+        draft.copyWith(
+          cover: draft.cover.copyWith(template: CoverTemplate.photoWrap),
+        ),
+      );
+      final delivery = MockData.delivery(DeliveryFor.me);
+      await orders.saveDelivery(delivery);
+      await orders.place(
+        book: book,
+        delivery: delivery,
+        method: PayMethod.card,
+        email: 'dami@example.com',
+        total: 48500,
+      );
+    });
+    await pumpScreen(
+      tester,
+      const TrackScreen(fromOrder: true),
+      books: books,
+      orders: orders,
+      reduceMotion: true,
+    );
+    final cover = tester.widget<AppCoverBook>(find.byType(AppCoverBook));
+    expect(cover.design.template, CoverTemplate.photoWrap);
+    expect(cover.photo, isNotNull);
+  });
+
   testWidgets('tells the order as four steps', (tester) async {
     final (books, orders) = await _gift(tester);
     await pumpScreen(

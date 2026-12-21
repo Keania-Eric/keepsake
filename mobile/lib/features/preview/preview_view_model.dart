@@ -30,9 +30,43 @@ class BackCover extends Leaf {
   const BackCover();
 }
 
-/// 11 · Flip-book preview (and 11b, the read-only sneak peek).
+/// 11 · Flip-book preview (and 11b, the read-only sneak peek). With
+/// [bookId], a book from the shelf instead of the current draft.
 class PreviewViewModel extends DraftViewModel {
-  PreviewViewModel({required super.books});
+  PreviewViewModel({required super.books, this.bookId});
+
+  final String? bookId;
+
+  @override
+  Future<Book?> fetch() async {
+    final id = bookId;
+    if (id == null) return super.fetch();
+    for (final b in await books.shelf()) {
+      if (b.id == id) return b;
+    }
+    return null;
+  }
+
+  bool _copying = false;
+  bool get copying => _copying;
+
+  /// A new draft copied from the shelf book, ready to order again; false if
+  /// it couldn't be made.
+  Future<bool> orderCopy() async {
+    final b = book;
+    if (b == null || _copying) return false;
+    _copying = true;
+    notifyListeners();
+    try {
+      await books.duplicate(b);
+      return true;
+    } on Object {
+      return false;
+    } finally {
+      _copying = false;
+      notifyListeners();
+    }
+  }
 
   List<Leaf> _leaves = const [];
   List<Leaf> get leaves => _leaves;

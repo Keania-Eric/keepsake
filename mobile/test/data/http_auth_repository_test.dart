@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:keepsake/data/api/api_client.dart';
 import 'package:keepsake/data/api/session_store.dart';
 import 'package:keepsake/data/api/social_sign_in.dart';
+import 'package:keepsake/data/local/device_store.dart';
 import 'package:keepsake/data/models/user.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/http_auth_repository.dart';
@@ -41,6 +42,7 @@ void main() {
   late List<http.Request> sent;
   late MemorySessionStore store;
   late _FakeSocial social;
+  final remembered = MemoryDeviceStore();
 
   HttpAuthRepository repo(Future<http.Response> Function(http.Request) h) {
     sent = [];
@@ -55,6 +57,7 @@ void main() {
       store: store,
       social: social,
       deviceName: 'Test phone',
+      remembered: remembered,
     );
   }
 
@@ -170,6 +173,7 @@ void main() {
     'signOut forgets the session even if the server is unreachable',
     () async {
       store.session = (token: 'kp_1', user: _user);
+      remembered.values['checkout'] = '{}';
       final auth = repo((r) async {
         if (r.url.path.endsWith('/me')) return _json(_user, 200);
         throw http.ClientException('down');
@@ -179,6 +183,7 @@ void main() {
       await auth.signOut();
 
       expect(store.session, isNull);
+      expect(remembered.values, isEmpty, reason: 'checkout forms forgotten');
       expect(await auth.currentUser(), isNull);
       expect(sent.last.url.path, '/api/v1/auth/logout');
     },

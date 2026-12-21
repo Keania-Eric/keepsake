@@ -133,7 +133,10 @@ GoRouter buildRouter({
         name: Routes.preview,
         pageBuilder: (context, state) => pushPage(
           key: state.pageKey,
-          child: PreviewScreen(peek: state.uri.queryParameters['peek'] == '1'),
+          child: PreviewScreen(
+            peek: state.uri.queryParameters['peek'] == '1',
+            bookId: state.uri.queryParameters['book'],
+          ),
         ),
       ),
       GoRoute(

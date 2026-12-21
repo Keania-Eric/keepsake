@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../core/utils/view_state.dart';
 import '../../data/models/book.dart';
 import '../../data/models/checkout.dart';
@@ -58,8 +60,11 @@ class DeliveryViewModel extends DraftViewModel {
   void edit(DeliveryDetails Function(DeliveryDetails d) change) {
     final d = details;
     if (d == null) return;
-    _forms[_forWhom] = change(d);
+    final changed = change(d);
+    _forms[_forWhom] = changed;
     notifyListeners();
+    // Kept as typed, so leaving 12 or a restart doesn't lose it.
+    unawaited(orders.saveDelivery(changed));
   }
 
   /// Stores the chosen form; true when it's complete.

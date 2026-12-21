@@ -19,6 +19,7 @@ import '../../data/models/book.dart';
 import '../../data/models/cover_design.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/price_repository.dart';
+import '../shared/save_and_leave.dart';
 import '../tour/tour_controller.dart';
 import 'format_view_model.dart';
 import 'widgets/detail_row.dart';
@@ -78,6 +79,12 @@ class _FormatScreenState extends State<FormatScreen> {
                 AppNavBar(
                   title: 'Format & cover',
                   onLeading: _back,
+                  onLeave: leaveAction(
+                    context,
+                    step: Routes.format,
+                    bookId: _vm.draftId,
+                    save: _vm.save,
+                  ),
                   trailing: const AppNavAction(label: '3 of 5', onTap: null),
                 ),
                 Expanded(

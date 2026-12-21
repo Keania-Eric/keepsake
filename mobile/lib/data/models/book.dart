@@ -81,6 +81,10 @@ class Book {
   /// Asset path of the cover photo, if any.
   final String? coverPhoto;
 
+  /// The photo on the front of the cover: the wrap's own photo, else the
+  /// book's cover photo.
+  String? get frontPhoto => cover.wrapPhoto ?? coverPhoto;
+
   /// Printed edition number (1-based) once ordered.
   final int? edition;
 

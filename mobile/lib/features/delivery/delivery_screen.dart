@@ -16,6 +16,7 @@ import '../../data/models/checkout.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
 import '../../data/repositories/price_repository.dart';
+import '../shared/save_and_leave.dart';
 import 'delivery_view_model.dart';
 import 'widgets/delivery_form.dart';
 import 'widgets/totals_block.dart';
@@ -64,6 +65,12 @@ class _DeliveryScreenState extends State<DeliveryScreen> {
                 const SizedBox(height: AppSpacing.navTop),
                 AppNavBar(
                   title: 'Delivery',
+                  onLeave: leaveAction(
+                    context,
+                    step: Routes.delivery,
+                    bookId: _vm.draftId,
+                    save: () async => true,
+                  ),
                   onLeading: () => context.canPop()
                       ? context.pop()
                       : context.goNamed(Routes.preview),

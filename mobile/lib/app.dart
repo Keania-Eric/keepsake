@@ -10,6 +10,7 @@ import 'core/theme/app_theme.dart';
 import 'data/api/api_client.dart';
 import 'data/api/session_store.dart';
 import 'data/api/social_sign_in.dart';
+import 'data/local/device_store.dart';
 import 'data/payments/payment_sheet.dart';
 import 'data/photos/device_photo_source.dart';
 import 'data/photos/photo_source.dart';
@@ -26,7 +27,13 @@ import 'data/repositories/support_repository.dart';
 import 'features/tour/tour_controller.dart';
 
 class KeepsakeApp extends StatefulWidget {
-  const KeepsakeApp({super.key, this.initialLocation, this.clock, this.auth});
+  const KeepsakeApp({
+    super.key,
+    this.initialLocation,
+    this.clock,
+    this.auth,
+    this.device,
+  });
 
   /// Deep link to start on (tests, previews).
   final String? initialLocation;
@@ -38,12 +45,18 @@ class KeepsakeApp extends StatefulWidget {
   /// (env/README.md), else the mock.
   final AuthRepository? auth;
 
+  /// What the app remembers on this phone; tests pass a memory store.
+  final DeviceStore? device;
+
   @override
   State<KeepsakeApp> createState() => _KeepsakeAppState();
 }
 
 class _KeepsakeAppState extends State<KeepsakeApp> {
   late final ApiClient _api = ApiClient(baseUrl: AppConfig.apiBaseUrl);
+  late final DeviceStore _device =
+      widget.device ??
+      (AppConfig.useBackend ? SecureDeviceStore() : MemoryDeviceStore());
   late final AuthRepository _auth = widget.auth ?? _defaultAuth();
 
   // With the backend, books and photos use the signed-in account's token.
@@ -76,6 +89,7 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
       api: _api,
       token: a.token,
       sheet: PaymentSheet.forPlatform(publicKey: AppConfig.paystackPublicKey),
+      device: _device,
       clock: widget.clock,
     ),
     _ => MockOrderRepository(clock: widget.clock),
@@ -101,6 +115,7 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
       ? HttpAuthRepository(
           api: _api,
           store: SecureSessionStore(),
+          remembered: _device,
           social: NativeSocialSignIn(
             googleClientId: AppConfig.googleIosClientId,
             googleServerClientId: AppConfig.googleServerClientId,
@@ -126,6 +141,7 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
         Provider<SupportRepository>.value(value: _support),
         Provider<PhotoRepository>.value(value: _photos),
         Provider<AuthRepository>.value(value: _auth),
+        Provider<DeviceStore>.value(value: _device),
         ChangeNotifierProvider.value(value: _tour),
       ],
       child: MaterialApp.router(

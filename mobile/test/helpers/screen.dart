@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:keepsake/core/router/routes.dart';
 import 'package:keepsake/core/theme/app_theme.dart';
+import 'package:keepsake/data/local/device_store.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/order_repository.dart';
@@ -37,6 +38,7 @@ Future<void> pumpScreen(
   PhotoRepository? photos,
   AuthRepository? auth,
   TourController? tour,
+  DeviceStore? device,
   bool reduceMotion = false,
   bool settle = true,
   double keyboard = 0,
@@ -83,6 +85,7 @@ Future<void> pumpScreen(
           value: books ?? MockBookRepository(clock: fixedClock),
         ),
         Provider<AuthRepository>.value(value: auth ?? MockAuthRepository()),
+        Provider<DeviceStore>.value(value: device ?? MemoryDeviceStore()),
         Provider<OrderRepository>.value(
           value: orders ?? MockOrderRepository(clock: fixedClock),
         ),

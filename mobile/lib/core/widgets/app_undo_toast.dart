@@ -102,3 +102,21 @@ class AppUndoToast extends StatelessWidget {
     );
   }
 }
+
+/// Shows [message] as a plain notice toast over the current screen for
+/// [AppMotion.toastVisible], for screens without a toast of their own.
+void showAppNotice(BuildContext context, String message) {
+  final overlay = Overlay.of(context);
+  final entry = OverlayEntry(
+    builder: (context) => Positioned(
+      left: AppSpacing.s16,
+      right: AppSpacing.s16,
+      bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.s8,
+      child: AppUndoToast(key: const Key('app.notice'), message: message),
+    ),
+  );
+  overlay.insert(entry);
+  Future<void>.delayed(AppMotion.toastVisible, () {
+    if (entry.mounted) entry.remove();
+  });
+}

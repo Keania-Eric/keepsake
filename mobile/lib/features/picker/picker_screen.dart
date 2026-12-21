@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_system.dart';
 import '../../core/utils/context_ext.dart';
 import '../../core/utils/view_state.dart';
+import '../../data/local/device_store.dart';
 import '../../data/models/photo.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/book_repository.dart';
@@ -51,24 +54,50 @@ class _PickerScreenState extends State<PickerScreen> {
     initialSelection: widget.initialSelection,
   );
 
-  late bool _prompt = widget.showTourPrompt && !widget.startTour;
+  bool _prompt = false;
+
+  /// Set once the tour prompt is answered, so it is asked only once.
+  static const _tourAnswered = 'tour.answered';
 
   @override
   void initState() {
     super.initState();
-    // The library (and its permission prompt) waits until the tour is
-    // declined or skipped; the demo photos stand behind the prompt.
-    if (_prompt || widget.startTour) {
-      _vm.showPhotos(MockData.library);
-    } else {
-      _vm.load();
-    }
     if (widget.startTour) {
+      _vm.showPhotos(MockData.library);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _startTour();
       });
+    } else if (widget.showTourPrompt) {
+      _offerTour();
+    } else {
+      _vm.load();
     }
   }
+
+  /// The tour is offered to first-timers only: no books yet and never
+  /// answered (DECISIONS 2026-12-22). Until it's answered the library (and
+  /// its permission prompt) waits, with empty tiles behind the prompt.
+  Future<void> _offerTour() async {
+    final device = context.read<DeviceStore>();
+    final books = context.read<BookRepository>();
+    var firstTime = false;
+    try {
+      firstTime =
+          await device.read(_tourAnswered) == null &&
+          (await books.shelf()).isEmpty;
+    } on Object {
+      // Offline or unreadable: go straight to the photos.
+    }
+    if (!mounted) return;
+    if (firstTime) {
+      setState(() => _prompt = true);
+    } else {
+      unawaited(_vm.load());
+    }
+  }
+
+  void _answered() =>
+      unawaited(context.read<DeviceStore>().write(_tourAnswered, '1'));
 
   @override
   void dispose() {
@@ -94,15 +123,19 @@ class _PickerScreenState extends State<PickerScreen> {
   }
 
   void _startTour() {
+    _answered();
     // Nothing made in the demo reaches the shelf (H).
     context.read<BookRepository>().beginDemo();
     context.read<OrderRepository>().beginDemo();
     context.read<TourController>().start();
+    // The tour runs on sample photos, so it never asks for photo access.
+    _vm.showPhotos(MockData.library);
     _vm.replaceSelection(MockData.figmaSelection());
     setState(() => _prompt = false);
   }
 
   void _declineTour() {
+    _answered();
     context.read<TourController>().decline();
     setState(() => _prompt = false);
     _vm.load();
@@ -180,7 +213,7 @@ class _Sheet extends StatelessWidget {
             (PickerTab.collections, _) => const _Note(
               'No collections yet. Your albums will show here.',
             ),
-            (_, Loading()) => const SizedBox.shrink(),
+            (_, Loading()) => const _LoadingGrid(),
             (_, Empty()) => const _Note('No photos on this phone yet.'),
             (_, Failed(:final message)) => _Note(message),
             (_, Ready(:final data)) => _Grid(photos: data, vm: vm),
@@ -230,6 +263,32 @@ class _Grid extends StatelessWidget {
 }
 
 const _tourPhoto = 3;
+
+/// While the library (or its permission prompt) is on its way: empty tiles
+/// in the grid's shape, as each photo shows before its thumbnail decodes.
+class _LoadingGrid extends StatelessWidget {
+  const _LoadingGrid();
+
+  static const _tiles = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      key: const Key('picker.loading'),
+      label: 'Loading your photos',
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: AppSystem.gridColumns,
+          mainAxisSpacing: AppSystem.gridGap,
+          crossAxisSpacing: AppSystem.gridGap,
+        ),
+        itemCount: _tiles,
+        itemBuilder: (_, _) => const ColoredBox(color: AppSystem.tileLoading),
+      ),
+    );
+  }
+}
 
 class _Note extends StatelessWidget {
   const _Note(this.text);

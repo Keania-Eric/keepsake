@@ -18,6 +18,7 @@ class AppNavBar extends StatelessWidget {
     this.leading = AppNavLeading.back,
     this.onLeading,
     this.trailing,
+    this.onLeave,
   });
 
   final String? title;
@@ -25,54 +26,46 @@ class AppNavBar extends StatelessWidget {
   final VoidCallback? onLeading;
   final Widget? trailing;
 
-  static const _hitWidth = 48.0;
+  /// Steps 07–13: a close button after [leading] that saves the draft and
+  /// leaves (DECISIONS 2026-12-22).
+  final VoidCallback? onLeave;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final leadingIcon = switch (leading) {
       AppNavLeading.none => null,
       AppNavLeading.back => AppIcons.backChevron,
       AppNavLeading.close => AppIcons.close,
     };
+    final back = leadingIcon == null
+        ? null
+        : _NavIcon(
+            key: const Key('navBar.leading'),
+            icon: leadingIcon,
+            semanticLabel: leading == AppNavLeading.back ? 'Back' : 'Close',
+            onTap: onLeading,
+            // Figma: the close icon is centred in the hit area; the back
+            // chevron sits 14 pt from its left edge.
+            start: leading == AppNavLeading.back,
+          );
+    final leave = onLeave == null
+        ? null
+        : _NavIcon(
+            key: const Key('navBar.leave'),
+            icon: AppIcons.close,
+            semanticLabel: 'Save and leave',
+            onTap: onLeave,
+          );
     return SizedBox(
       height: AppSpacing.navBarHeight,
       child: NavigationToolbar(
-        leading: leadingIcon == null
+        leading: back == null && leave == null
             ? null
             : Padding(
                 padding: const EdgeInsets.only(left: AppSpacing.s8),
-                child: AppPressable(
-                  key: const Key('navBar.leading'),
-                  onTap: onLeading,
-                  semanticLabel: leading == AppNavLeading.back
-                      ? 'Back'
-                      : 'Close',
-                  child: SizedBox(
-                    width: _hitWidth,
-                    height: AppSpacing.navBarHeight,
-                    // Figma: the close icon is centred in the hit area; the
-                    // back chevron sits 14 pt from its left edge.
-                    child: Align(
-                      alignment: leading == AppNavLeading.back
-                          ? AlignmentDirectional.centerStart
-                          : Alignment.center,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: leading == AppNavLeading.back
-                              ? AppSpacing.s14
-                              : 0,
-                        ),
-                        child: SvgPicture.asset(
-                          leadingIcon,
-                          colorFilter: ColorFilter.mode(
-                            colors.ink,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [?back, ?leave],
                 ),
               ),
         middle: title == null
@@ -90,6 +83,52 @@ class AppNavBar extends StatelessWidget {
                 child: trailing,
               ),
         middleSpacing: AppSpacing.s8,
+      ),
+    );
+  }
+}
+
+class _NavIcon extends StatelessWidget {
+  const _NavIcon({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    required this.onTap,
+    this.start = false,
+  });
+
+  final String icon;
+  final String semanticLabel;
+  final VoidCallback? onTap;
+  final bool start;
+
+  static const _hitWidth = 48.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppPressable(
+      onTap: onTap,
+      semanticLabel: semanticLabel,
+      child: SizedBox(
+        width: _hitWidth,
+        height: AppSpacing.navBarHeight,
+        child: Align(
+          alignment: start
+              ? AlignmentDirectional.centerStart
+              : Alignment.center,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: start ? AppSpacing.s14 : 0,
+            ),
+            child: SvgPicture.asset(
+              icon,
+              colorFilter: ColorFilter.mode(
+                context.colors.ink,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

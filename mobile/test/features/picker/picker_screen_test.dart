@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsake/data/local/device_store.dart';
 import 'package:keepsake/data/models/photo.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
@@ -7,6 +8,7 @@ import 'package:keepsake/features/picker/picker_screen.dart';
 import 'package:keepsake/features/tour/tour_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/new_customer.dart';
 import '../../helpers/screen.dart';
 
 Finder _tile(int i) => find.byKey(Key('picker.tile.photo-${i + 1}'));
@@ -27,8 +29,17 @@ void main() {
   ) async {
     final tour = TourController();
     final library = _Library();
-    await pumpScreen(tester, const PickerScreen(), tour: tour, photos: library);
+    final device = MemoryDeviceStore();
+    await pumpScreen(
+      tester,
+      const PickerScreen(),
+      tour: tour,
+      photos: library,
+      books: NewCustomerBooks(),
+      device: device,
+    );
     expect(find.text('Quick tour?'), findsOneWidget);
+    expect(find.byKey(const Key('picker.loading')), findsOneWidget);
     // No photo-access prompt under the tour prompt.
     expect(library.asked, 0);
     await tester.tap(find.text('No thanks'));
@@ -41,6 +52,28 @@ void main() {
     expect(tour.answered, isTrue);
     expect(tour.active, isFalse);
     expect(find.text('Select Photos'), findsOneWidget);
+    expect(device.values['tour.answered'], isNotNull);
+  });
+
+  testWidgets('no tour prompt once answered, or with books on the shelf', (
+    tester,
+  ) async {
+    for (final (books, device) in [
+      (NewCustomerBooks(), MemoryDeviceStore()..values['tour.answered'] = '1'),
+      (null, MemoryDeviceStore()),
+    ]) {
+      final library = _Library();
+      await pumpScreen(
+        tester,
+        const PickerScreen(),
+        photos: library,
+        books: books,
+        device: device,
+      );
+      expect(find.text('Quick tour?'), findsNothing);
+      expect(library.asked, 1);
+      expect(find.byKey(const Key('picker.grid')), findsOneWidget);
+    }
   });
 
   testWidgets('tour prompt: Show me around starts the demo selection', (
@@ -53,6 +86,7 @@ void main() {
       const PickerScreen(),
       tour: tour,
       photos: library,
+      books: NewCustomerBooks(),
       reduceMotion: true,
     );
     await tester.tap(find.text('Show me around'));

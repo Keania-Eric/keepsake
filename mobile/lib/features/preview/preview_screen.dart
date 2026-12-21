@@ -10,25 +10,33 @@ import '../../core/widgets/app_fill_or_scroll.dart';
 import '../../core/widgets/app_nav_bar.dart';
 import '../../core/widgets/app_paper_background.dart';
 import '../../core/widgets/app_state_message.dart';
+import '../../core/widgets/app_undo_toast.dart';
 import '../../data/repositories/book_repository.dart';
+import '../shared/save_and_leave.dart';
 import 'preview_view_model.dart';
 import 'widgets/flip_book.dart';
-import 'widgets/leave_sheet.dart';
 import 'widgets/peek_panel.dart';
 import 'widgets/ready_panel.dart';
 
-/// 11 · Flip-book preview; with [peek], 11b's read-only sneak peek.
+/// 11 · Flip-book preview; with [peek], 11b's read-only sneak peek; with
+/// [bookId], a printed book from the shelf, read-only.
 class PreviewScreen extends StatefulWidget {
-  const PreviewScreen({super.key, this.peek = false});
+  const PreviewScreen({super.key, this.peek = false, this.bookId});
 
   final bool peek;
+  final String? bookId;
 
   @override
   State<PreviewScreen> createState() => _PreviewScreenState();
 }
 
 class _PreviewScreenState extends State<PreviewScreen> {
-  late final _vm = PreviewViewModel(books: context.read<BookRepository>());
+  late final _vm = PreviewViewModel(
+    books: context.read<BookRepository>(),
+    bookId: widget.bookId,
+  );
+
+  bool get _shelf => widget.bookId != null;
 
   static const _minStage = 250.0;
   static const _panelTop = AppSpacing.s56 + 4;
@@ -45,10 +53,25 @@ class _PreviewScreenState extends State<PreviewScreen> {
     super.dispose();
   }
 
-  Future<void> _close() async {
-    final save = await showLeaveSheet(context);
-    if (save != true || !mounted) return;
-    if (await _vm.saveDraftAndLeave() && mounted) context.goNamed(Routes.home);
+  Future<void> _close() => saveAndLeave(
+    context,
+    step: Routes.preview,
+    bookId: _vm.book?.id,
+    save: _vm.saveDraftAndLeave,
+    title: 'Leave the preview?',
+  );
+
+  void _back() =>
+      context.canPop() ? context.pop() : context.goNamed(Routes.home);
+
+  Future<void> _orderCopy() async {
+    final ok = await _vm.orderCopy();
+    if (!mounted) return;
+    if (ok) {
+      context.goNamed(Routes.yourBook);
+    } else {
+      showAppNotice(context, 'Couldn’t copy the book. Try again.');
+    }
   }
 
   Future<void> _fill() async {
@@ -66,6 +89,8 @@ class _PreviewScreenState extends State<PreviewScreen> {
             builder: (context, _) {
               final header = widget.peek
                   ? const _PeekHeader()
+                  : _shelf
+                  ? AppNavBar(title: _vm.book?.title ?? '', onLeading: _back)
                   : AppNavBar(
                       title: 'Preview',
                       leading: AppNavLeading.close,
@@ -121,7 +146,13 @@ class _PreviewScreenState extends State<PreviewScreen> {
                         AppSpacing.screenMargin,
                         AppSpacing.s24,
                       ),
-                      child: widget.peek
+                      child: _shelf
+                          ? PeekPanel.shelf(
+                              book: data,
+                              busy: _vm.copying,
+                              onOrderCopy: _orderCopy,
+                            )
+                          : widget.peek
                           ? PeekPanel(
                               book: data,
                               onMakeOwn: () => context.goNamed(Routes.welcome),

@@ -8,9 +8,10 @@ import '../../../data/models/book.dart';
 /// "Your shelf" (02): spines standing on a 2 pt ink line. Scrolls sideways
 /// once there are more books than fit.
 class HomeShelf extends StatelessWidget {
-  const HomeShelf({super.key, required this.books});
+  const HomeShelf({super.key, required this.books, required this.onOpen});
 
   final List<Book> books;
+  final ValueChanged<Book> onOpen;
 
   static const _line = 2.0;
   static const _gap = 5.0;
@@ -29,16 +30,25 @@ class HomeShelf extends StatelessWidget {
             spacing: _gap,
             children: [
               for (final b in books)
-                AppShelfSpine(
-                  key: Key('home.spine.${b.id}'),
-                  title: b.title,
-                  board: b.spine.board,
-                  ink: b.spine.ink,
-                  width: b.spine.width,
-                  height: b.spine.height,
-                  pattern: b.spine.pattern,
-                  motif: b.spine.motif,
-                  largeTitle: b.spine.largeTitle,
+                Semantics(
+                  button: true,
+                  label: 'Open ${b.title}',
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    key: Key('home.spine.${b.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onOpen(b),
+                    child: AppShelfSpine(
+                      title: b.title,
+                      board: b.spine.board,
+                      ink: b.spine.ink,
+                      width: b.spine.width,
+                      height: b.spine.height,
+                      pattern: b.spine.pattern,
+                      motif: b.spine.motif,
+                      largeTitle: b.spine.largeTitle,
+                    ),
+                  ),
                 ),
             ],
           ),

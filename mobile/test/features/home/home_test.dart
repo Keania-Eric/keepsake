@@ -99,6 +99,23 @@ void main() {
     }
   });
 
+  testWidgets('a printed book opens its preview; a draft its page', (
+    tester,
+  ) async {
+    for (final (id, route) in [
+      ('uni-final-year', 'preview'),
+      ('owambe-szn', 'preview'),
+      ('detty-december', 'yourBook'),
+    ]) {
+      await pumpScreen(tester, const HomeScreen(clock: fixedClock));
+      final spine = find.byKey(Key('home.spine.$id'));
+      await tester.ensureVisible(spine);
+      await tester.tap(spine);
+      await tester.pumpAndSettle();
+      expect(find.text('stub:$route'), findsOneWidget, reason: id);
+    }
+  });
+
   testWidgets('empty and failed states render', (tester) async {
     await pumpScreen(
       tester,

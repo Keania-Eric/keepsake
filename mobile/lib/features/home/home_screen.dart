@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
@@ -18,10 +19,13 @@ import '../../core/widgets/app_pill_button.dart';
 import '../../core/widgets/app_state_message.dart';
 import '../../core/widgets/cards/app_draft_card.dart';
 import '../../core/widgets/cards/app_order_status_card.dart';
+import '../../data/local/device_store.dart';
+import '../../data/models/book.dart';
 import '../../data/models/user.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../shared/save_and_leave.dart';
 import 'home_view_model.dart';
 import 'widgets/account_sheet.dart';
 import 'widgets/home_shelf.dart';
@@ -115,6 +119,21 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// The draft card opens Your book, then the step the draft was left at, so
+/// back still leads through Your book (DECISIONS 2026-12-22).
+Future<void> _resume(BuildContext context, Book draft) async {
+  final device = context.read<DeviceStore>();
+  String? step;
+  try {
+    step = await ResumeStep.take(device, draft.id);
+  } on Object {
+    // Opens Your book.
+  }
+  if (!context.mounted) return;
+  unawaited(context.pushNamed(Routes.yourBook));
+  if (step != null) unawaited(context.pushNamed(step));
+}
+
 class _HomeContent extends StatelessWidget {
   const _HomeContent({
     required this.data,
@@ -198,7 +217,7 @@ class _HomeContent extends StatelessWidget {
                 photo: draft.coverPhoto == null
                     ? null
                     : photoImage(draft.coverPhoto!),
-                onTap: () => context.pushNamed(Routes.yourBook),
+                onTap: () => _resume(context, draft),
               ),
             ),
           ],
@@ -213,7 +232,17 @@ class _HomeContent extends StatelessWidget {
           const SizedBox(height: AppSpacing.s20),
           Padding(
             padding: margin,
-            child: HomeShelf(books: data.shelf),
+            child: HomeShelf(
+              books: data.shelf,
+              // A draft opens where it's worked on; a printed book in the
+              // flip-book (DECISIONS 2026-12-22).
+              onOpen: (b) => b.status == BookStatus.draft
+                  ? context.pushNamed(Routes.yourBook)
+                  : context.pushNamed(
+                      Routes.preview,
+                      queryParameters: {'book': b.id},
+                    ),
+            ),
           ),
           const SizedBox(height: AppSpacing.s16),
           Padding(

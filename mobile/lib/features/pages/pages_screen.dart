@@ -15,6 +15,7 @@ import '../../data/models/book.dart';
 import '../../data/models/spread.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/price_repository.dart';
+import '../shared/save_and_leave.dart';
 import '../tour/tour_controller.dart';
 import '../tour/tour_layer.dart';
 import 'pages_view_model.dart';
@@ -126,6 +127,12 @@ class _PagesScreenState extends State<PagesScreen> {
                         AppNavBar(
                           title: 'All pages',
                           onLeading: _back,
+                          onLeave: leaveAction(
+                            context,
+                            step: Routes.pages,
+                            bookId: _vm.draftId,
+                            save: _vm.done,
+                          ),
                           trailing: state is Ready
                               ? TourTarget(
                                   id: 'pages.done',
