@@ -56,11 +56,11 @@ func TestStaffMoveAnOrderThroughTheBindery(t *testing.T) {
 	client.AssertDatabaseHas("orders", db.Values{"id": printing.ID, "stage": "delivered"})
 
 	admin.Get("/admin/orders/"+printing.ID).
-		AssertPropCount("history", 5).
+		AssertPropCount("history", 7). // 5 moves, and the buyer emailed on shipping and delivery
 		AssertProp("history.0.value", "binding").
 		AssertProp("history.1.value", "printing").
-		AssertProp("history.4.value", "delivered").
-		AssertProp("history.4.by", "Bisi Binder")
+		AssertProp("history.5.value", "delivered").
+		AssertProp("history.5.by", "Bisi Binder")
 
 	client.AssertDatabaseHas("order_events", db.Values{"order_id": printing.ID, "user_id": binder.ID, "kind": "stage"})
 }

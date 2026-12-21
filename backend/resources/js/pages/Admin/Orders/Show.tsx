@@ -207,6 +207,13 @@ function CopyText({ text }: { text: string }) {
     );
 }
 
+const emailLabels: Record<string, string> = {
+    shipping: 'on its way',
+    delivered: 'it has arrived',
+    arrival: 'new arrival day',
+    address: 'new address',
+};
+
 function describe(e: HistoryEvent): string {
     switch (e.kind) {
         case 'stage':
@@ -215,5 +222,7 @@ function describe(e: HistoryEvent): string {
             return `Arrival set to ${formatDate(e.value)}`;
         case 'address':
             return `Address changed to ${e.value}`;
+        case 'email':
+            return `Emailed the buyer: ${emailLabels[e.value] ?? e.value}`;
     }
 }

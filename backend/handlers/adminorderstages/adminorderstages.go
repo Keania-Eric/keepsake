@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/handlers/adminorders"
 	"app/models"
 )
@@ -42,9 +43,20 @@ func Store(r *web.Request) *web.Response {
 	if err := adminorders.Record(r, &order, models.EventStage, string(form.Stage)); err != nil {
 		return web.Fail(err)
 	}
+	if about, ok := tells[form.Stage]; ok {
+		if err := actions.TellBuyer(r, order, about); err != nil {
+			return web.Fail(err)
+		}
+	}
 	inertia.Flash(r, "toast", "Moved to "+label(form.Stage)+".")
 
 	return web.Back()
+}
+
+// tells: the stages the buyer hears about by email.
+var tells = map[models.OrderStage]actions.Update{
+	models.StageShipping:  actions.UpdateShipping,
+	models.StageDelivered: actions.UpdateDelivered,
 }
 
 func label(s models.OrderStage) string {

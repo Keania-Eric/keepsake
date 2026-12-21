@@ -1,0 +1,24 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+{{if eq .About "shipping"}}
+<h1>{{.Title}} is on its way</h1>
+<p>Hi {{.FirstName}}, Edition {{.Edition}} is bound, packed and with our rider.{{if .Gift}} We'll call {{.Recipient}} before we arrive, and the price isn't on the slip.{{end}}</p>
+{{template "mail::panel" (render "where" .)}}
+{{else if eq .About "delivered"}}
+<h1>{{.Title}} has arrived</h1>
+<p>Hi {{.FirstName}}, {{if .Gift}}{{.Recipient}} has their copy of Edition {{.Edition}}.{{else}}Edition {{.Edition}} is in your hands.{{end}} Thank you for making it with us.</p>
+<p>When the next year of photos is ready, your next book starts in the app.</p>
+{{else if eq .About "arrival"}}
+<h1>A new arrival day</h1>
+<p>Hi {{.FirstName}}, Edition {{.Edition}}, {{.Title}}, now arrives on a different day. Sorry for the change.</p>
+{{template "mail::panel" (render "where" .)}}
+{{else}}
+<h1>We've got the new address</h1>
+<p>Hi {{.FirstName}}, Edition {{.Edition}}, {{.Title}}, now goes to the address below. It's free, and the arrival day stays the same.</p>
+{{template "mail::panel" (render "where" .)}}
+{{end}}
+<p>Questions? Open Keepsake and tap Help on your order.</p>
+{{end}}
+
+{{define "where"}}<strong>Arriving {{.Arrival}}</strong><br>{{.Recipient}}<br>{{.Address}}<br>{{.Phone}}{{end}}

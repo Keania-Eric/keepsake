@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/web"
 	"uuid"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -102,6 +103,9 @@ func events(r *web.Request, orderID uuid.UUID) ([]Event, error) {
 		if e.UserID == nil && e.Kind == models.EventAddress {
 			by = "The customer, in the app"
 		}
+		if e.Kind == models.EventEmail {
+			by = "Keepsake, by email"
+		}
 		if e.UserID != nil {
 			if n, ok := names[*e.UserID]; ok {
 				by = n
@@ -140,6 +144,9 @@ func Update(r *web.Request) *web.Response {
 	}
 	order.Arrival = &form.Arrival
 	if err := Record(r, &order, models.EventArrival, form.Arrival.String()); err != nil {
+		return web.Fail(err)
+	}
+	if err := actions.TellBuyer(r, order, actions.UpdateArrival); err != nil {
 		return web.Fail(err)
 	}
 	inertia.Flash(r, "toast", "Arrival date changed.")

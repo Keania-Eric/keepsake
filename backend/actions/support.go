@@ -5,6 +5,7 @@ import (
 	"errors"
 	"uuid"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -61,10 +62,14 @@ func ChangeAddress(ctx context.Context, order *models.Order, to Address, by *uui
 			return err
 		}
 
-		return model.Create(ctx, &models.OrderEvent{
+		if err := model.Create(ctx, &models.OrderEvent{
 			ID: uuid.NewV7(), OrderID: order.ID, UserID: by, Kind: models.EventAddress,
-			Value: to.Name + ", " + to.Address + ", " + to.City + " · " + to.Phone,
-		})
+			Value: to.Name + ", " + to.Address + ", " + to.City + " · " + to.Phone, CreatedAt: date.Now(ctx),
+		}); err != nil {
+			return err
+		}
+
+		return TellBuyer(ctx, *order, UpdateAddress)
 	})
 }
 
