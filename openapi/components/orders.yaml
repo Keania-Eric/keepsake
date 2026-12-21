@@ -106,3 +106,30 @@ AddressChange:
     phone: '+2348120001122'
     address: 3 Glover Rd, Ikoyi
     city: Lagos, Lagos State
+
+CheckoutDetails:
+  type: object
+  description: Checkout's last answers (12, 12a, 13), for prefilling.
+  additionalProperties: false
+  required: [me, gift, email]
+  properties:
+    me:
+      oneOf:
+        - $ref: '#/DeliveryInput'
+        - type: 'null'
+    gift:
+      oneOf:
+        - $ref: '#/DeliveryInput'
+        - type: 'null'
+    email: {type: [string, 'null'], description: The last receipt email.}
+  example:
+    me:
+      for: me
+      name: Dami Okafor
+      phone: '+2348030001122'
+      address: 3 Admiralty Way, Lekki Phase 1
+      city: Lagos, Lagos State
+      note: ''
+      hide_price: false
+    gift: null
+    email: dami@example.com

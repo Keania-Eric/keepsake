@@ -3,7 +3,8 @@
 # the server initializes the transaction and confirms it (verify call or
 # Paystack's signed webhook, which isn't part of this app contract; see
 # backend/docs/SETUP.md). The delivery form and the receipt email stay on
-# the device until the order is placed. The tour's demo never reaches here.
+# the device until the order is placed; on a new device the app prefills
+# them from checkoutDetails. The tour's demo never reaches here.
 
 parameters:
   orderId: &orderId
@@ -185,3 +186,23 @@ delivery:
             example: {message: Your book is already on its way. Message us and we'll help.}
       '422':
         $ref: ../components/responses.yaml#/Invalid
+
+checkoutDetails:
+  get:
+    operationId: checkoutDetails
+    x-repository: [OrderRepository.delivery, OrderRepository.contact]
+    summary: What the buyer last entered at checkout, to prefill 12 and 13.
+    description: |
+      From the buyer's newest paid order of each kind (for me, gift), as
+      delivered now (after any 15b change). A gift's note is left out: it
+      was for that gift. The app uses this only when the device has nothing
+      saved. Each part is null until there is such an order.
+    tags: [orders]
+    responses:
+      '200':
+        description: The details; empty parts are null.
+        content:
+          application/json:
+            schema: {$ref: ../components/orders.yaml#/CheckoutDetails}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated

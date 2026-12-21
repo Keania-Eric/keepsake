@@ -19,6 +19,7 @@
 | Support and address changes (15b) | 0.5 | built, contract-tested; inbox and settings in the admin | connected; WhatsApp and phone open outside the app |
 | Empty photo frames (06, 13) | 0.6 | `PrintCheck.empty_slots`; placeOrder 409 while a frame is empty | connected |
 | Abuse limits (security) | 0.7 | 429 on startDraft, duplicateBook (20 a day), placeOrder (20 an hour), connectProvider; sendCode also 5 an hour and 10 a day per contact; confirmPhotoUpload 422 over the pixel limit | connected |
+| Checkout prefill (12, 12a, 13) | 0.8 | `GET /checkout-details`: newest paid delivery of each kind (gift note left out) and the newest receipt email; contract-tested | connected; used only when the phone has nothing saved |
 
 ## Contract check against the backend
 `backend/tests/feature/contract_test.go` produces every documented response of each implemented operation. Record them, then validate:

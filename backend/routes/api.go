@@ -18,6 +18,7 @@ import (
 	"app/handlers/bookprintchecks"
 	"app/handlers/books"
 	"app/handlers/bookspreads"
+	"app/handlers/checkoutdetails"
 	"app/handlers/currentdrafts"
 	"app/handlers/me"
 	"app/handlers/orderconfirmations"
@@ -80,6 +81,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	signedIn.Get("/orders/active", activeorders.Show)
 	signedIn.Post("/orders/{id}/confirmations", orderconfirmations.Store)
 	signedIn.Put("/orders/{id}/delivery", orderdeliveries.Update)
+	signedIn.Get("/checkout-details", checkoutdetails.Show)
 
 	signedIn.Post("/support/reports", supportreports.Store).
 		Middleware(middleware.ThrottlePerHour(10).WithBucket("support-reports"))
