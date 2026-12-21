@@ -106,3 +106,30 @@
 .field:focus {
     border-bottom-color: var(--color-ink);
 }
+
+/* Job sheet and packing slip: on screen a card, on paper plain black on white. */
+.sheet {
+    margin-inline: auto;
+    max-width: 52rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-card);
+    padding: 2rem;
+}
+
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    .paper {
+        background: white;
+    }
+
+    .sheet {
+        max-width: none;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+    }
+}

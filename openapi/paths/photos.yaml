@@ -31,6 +31,10 @@ upload:
             properties:
               content_type:
                 type: string
+                description: >-
+                  Send JPEG or PNG: the bindery's photos are cropped for print on
+                  the server, which can't read HEIC. HEIC is still taken from
+                  older builds, and those photos are cropped by hand.
                 enum: [image/jpeg, image/heic, image/png]
               bytes:
                 type: integer

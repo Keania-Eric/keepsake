@@ -23,9 +23,16 @@ var slotPoints = map[string][2]float64{
 	"grid":       {73, 72},
 }
 
+// SlotInches is the printed size of a layout's photo slot.
+func SlotInches(layout string) (w, h float64, ok bool) {
+	slot, ok := slotPoints[layout]
+
+	return slot[0] / pagePoints * pageInches, slot[1] / pagePoints * pageInches, ok
+}
+
 // Soft reports whether p prints under 250 DPI in a slot of layout, with its crop.
 func Soft(p Pic, layout string, a models.Adjust) bool {
-	slot, ok := slotPoints[layout]
+	sw, sh, ok := SlotInches(layout)
 	if !ok || p.Width <= 0 || p.Height <= 0 {
 		return false
 	}
@@ -33,7 +40,6 @@ func Soft(p Pic, layout string, a models.Adjust) bool {
 	if a.QuarterTurns%2 == 1 {
 		w, h = h, w
 	}
-	sw, sh := slot[0]/pagePoints*pageInches, slot[1]/pagePoints*pageInches
 	dpi := min(w/sw, h/sh) // fill: the photo's short side covers the slot
 	if a.Fit {
 		dpi = max(w/sw, h/sh)

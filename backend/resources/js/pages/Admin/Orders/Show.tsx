@@ -56,6 +56,23 @@ export default function Show({ order, delivery, book, customer, history, stages 
                 </div>
                 <StagePill status={order.status} stage={order.stage} />
             </div>
+            {paid && (
+                <div className="mt-4 flex flex-wrap gap-3">
+                    <Link
+                        href={`/admin/orders/${order.id}/job`}
+                        className="rounded-full bg-ink px-5 py-2.5 text-[14px] text-on-ink"
+                    >
+                        Job sheet and packing slip
+                    </Link>
+                    <a
+                        href={`/admin/orders/${order.id}/photos`}
+                        className="rounded-full border border-ink px-5 py-2.5 text-[14px]"
+                        download
+                    >
+                        Download photos
+                    </a>
+                </div>
+            )}
 
             <div className="mt-6">
                 {paid ? (

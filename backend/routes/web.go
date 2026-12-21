@@ -9,6 +9,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/admindashboard"
+	"app/handlers/adminorderjobs"
+	"app/handlers/adminorderphotos"
 	"app/handlers/adminorders"
 	"app/handlers/adminorderstages"
 	"app/handlers/adminprices"
@@ -40,6 +42,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/orders/{order}", adminorders.Show).Name("admin.orders.show")
 		route.Patch("/orders/{order}", adminorders.Update)
 		route.Post("/orders/{order}/stages", adminorderstages.Store)
+		route.Get("/orders/{order}/job", adminorderjobs.Show).Name("admin.orders.job")
+		route.Get("/orders/{order}/photos", adminorderphotos.Show).Name("admin.orders.photos")
 		route.Get("/prices", adminprices.Index).Name("admin.prices")
 		route.Post("/prices", adminprices.Store)
 		route.Get("/staff", adminstaff.Index).Name("admin.staff")

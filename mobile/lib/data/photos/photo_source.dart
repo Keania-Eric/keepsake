@@ -17,8 +17,9 @@ abstract interface class PhotoSource {
   /// The photo with [id] on this device, without asking for permission.
   Future<Photo?> find(String id);
 
-  /// The file to upload and its content type (image/jpeg, image/heic or
-  /// image/png, the types the server takes).
+  /// The file to upload and its content type: image/jpeg or image/png, the
+  /// types the server can crop for print (it still takes image/heic from
+  /// older builds, but those photos are cropped by hand).
   Future<(Uint8List, String)> original(Photo photo);
 }
 

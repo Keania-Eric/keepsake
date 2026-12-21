@@ -38,7 +38,12 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
 - Email: invitations are queued mail (`mails/`, `resources/views/mails/`). Locally `MAIL_MAILER=log` writes them to the log; production needs a mail provider (open question).
 - Prices (`/admin/prices`, admins only, `models.ManagePrices`): softcover, hardcover, each extra 2 pages, Lagos and elsewhere delivery with their wording, naira per US dollar. The 32 included pages are fixed (`models.IncludedPages`). Each save is a new row in `price_lists` (the newest is in force; the rest is the history, with who saved it); saving shows what changes and two worked examples first. The launch prices are the first row, from the migration.
 - Every order is priced from the newest list (`actions.CurrentPrices`, `models.PriceList.Total`). The app sends the total it showed (`expected_total`); a different total gets 409 `price_changed` with the new one, and nothing is charged. Paid orders keep their price.
-- Built: sign-in, dashboard, orders list and order page with stages, team and invitations, prices. Next: job pack (STATUS.md).
+- Job pack (paid orders, any staff): the order page links to **Job sheet and packing slip** (`/admin/orders/{id}/job`, prints the sheet then the slip on its own page) and **Download photos** (`/admin/orders/{id}/photos`, a zip streamed as it's built):
+  - `pages/page-NNN-x.jpg`: each placed photo cropped exactly as the editor shows it (fill or fit, zoom, pan, turn, mirror, camera orientation), at 300 DPI trim size with no bleed, white where the photo doesn't reach. Pages are numbered by position, 1 = the title page.
+  - `originals/` the same photos as uploaded; `cover/` the cover and wrap photos; `crop-by-hand/` HEIC photos from older app builds (the sheet gives their crop in words).
+  - The sheet's "Check first" lists empty slots, missing photos, HEIC files, photos that may print soft (and whether the customer kept them) and a missing spine text. The slip leaves the price off a gift that hides it.
+  - Takes about 0.4 s per 12 MP photo (`support/printfiles`, `golang.org/x/image/draw`).
+- Built: sign-in, dashboard, orders list and order page with stages, team and invitations, prices, job pack. Next: support (STATUS.md).
 
 ## Data
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.
