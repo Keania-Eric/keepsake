@@ -15,6 +15,14 @@ type Services struct {
 	// WebOrigins are the web app's origins (APP_WEB_ORIGINS), the only places
 	// Paystack's checkout may return a buyer to.
 	WebOrigins []string
+	// Stores are the app's store pages for the landing page's badges; until
+	// they're set the badges say the app is almost ready.
+	Stores Stores
+}
+
+type Stores struct {
+	IOS     string
+	Android string
 }
 
 // SignIn holds the app's client IDs, the audiences an Apple or Google ID token must name...
@@ -34,6 +42,7 @@ func New(env *config.Env, app *laravel.App) Services {
 			WebhookSecret: env.String("PAYSTACK_WEBHOOK_SECRET"),
 		},
 		WebOrigins: env.List("APP_WEB_ORIGINS"),
+		Stores:     Stores{IOS: env.String("STORE_IOS_URL"), Android: env.String("STORE_ANDROID_URL")},
 	}
 }
 

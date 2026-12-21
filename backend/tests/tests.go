@@ -25,6 +25,8 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"PAYSTACK_SECRET_KEY":     "",
 			"PAYSTACK_WEBHOOK_SECRET": "",
 			"APP_WEB_ORIGINS":         "",
+			"STORE_IOS_URL":           "",
+			"STORE_ANDROID_URL":       "",
 			"QUEUE_CONNECTION":        "sync",
 			"SEARCH_ENGINE":           "database",
 			"SESSION_DRIVER":          "memory",

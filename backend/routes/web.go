@@ -22,15 +22,15 @@ import (
 	"app/handlers/adminsupport"
 	"app/handlers/adminsupportnotes"
 	"app/handlers/invitationacceptances"
+	"app/handlers/landing"
 	"app/handlers/paymentreturns"
 	"app/handlers/staffinvitations"
 	"app/handlers/staffsessions"
-	"app/handlers/welcome"
 	"app/support/staffonly"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show)
+	route.Get("/", landing.Show)
 	// Paystack checkout's callback_url (handlers/orders.ReturnPath).
 	route.Get("/payments/return", paymentreturns.Show)
 
