@@ -4,6 +4,7 @@ import (
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -19,12 +20,15 @@ import (
 	"app/handlers/currentdrafts"
 	"app/handlers/me"
 	"app/handlers/orderconfirmations"
+	"app/handlers/orderdeliveries"
 	"app/handlers/orders"
 	"app/handlers/paystackwebhooks"
 	"app/handlers/photouploads"
 	"app/handlers/prices"
 	"app/handlers/signincodes"
 	"app/handlers/socialtokens"
+	"app/handlers/support"
+	"app/handlers/supportreports"
 	"app/handlers/tokens"
 	"app/handlers/uploadedphotos"
 )
@@ -37,6 +41,7 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/verify", tokens.Store)
 	route.Post("/auth/social/{provider}", socialtokens.Store)
 	route.Get("/prices", prices.Show)
+	route.Get("/support", support.Show)
 
 	// Paystack's events; authenticated by their signature, not a token.
 	route.Post("/webhooks/paystack", paystackwebhooks.Store)
@@ -65,6 +70,10 @@ func API(route *routing.Router, cfg *config.Config) {
 	signedIn.Post("/orders", orders.Store)
 	signedIn.Get("/orders/active", activeorders.Show)
 	signedIn.Post("/orders/{id}/confirmations", orderconfirmations.Store)
+	signedIn.Put("/orders/{id}/delivery", orderdeliveries.Update)
+
+	signedIn.Post("/support/reports", supportreports.Store).
+		Middleware(middleware.ThrottlePerHour(10).WithBucket("support-reports"))
 }
 
 func version(*web.Request) *web.Response {

@@ -30,6 +30,15 @@ class PriceChanged implements Exception {
   String toString() => 'PriceChanged($total)';
 }
 
+/// The order has shipped, so its address can't change (15b).
+class AddressLocked implements Exception {
+  const AddressLocked(this.message);
+  final String message;
+
+  @override
+  String toString() => 'AddressLocked($message)';
+}
+
 abstract interface class OrderRepository {
   /// The order still in production or transit, if any.
   Future<Order?> activeOrder();
@@ -64,6 +73,10 @@ abstract interface class OrderRepository {
     required String email,
     required int total,
   });
+
+  /// Sends [order] to [to]'s name, phone, address and city instead (15b).
+  /// Free; throws [AddressLocked] once it has shipped.
+  Future<Order> changeAddress(Order order, DeliveryDetails to);
 
   /// The order once its payment for [orderId] has arrived, for a buyer back
   /// from Paystack's page. Throws [PaymentFailed] when it hasn't.
@@ -161,8 +174,31 @@ class MockOrderRepository implements OrderRepository {
       recipient: delivery.name,
       isGift: delivery.isGift,
       total: total,
+      delivery: delivery,
     );
     _order = order;
     return order;
+  }
+
+  @override
+  Future<Order> changeAddress(Order order, DeliveryDetails to) async {
+    await _latency();
+    final current = _order?.id == order.id ? _order! : order;
+    if (!current.addressOpen) {
+      throw const AddressLocked(
+        'Your book is already on its way. Message us and we’ll help.',
+      );
+    }
+    final was = current.delivery ?? to;
+    final changed = current.withDelivery(
+      was.copyWith(
+        name: to.name.trim(),
+        phone: to.phone.trim(),
+        address: to.address.trim(),
+        city: to.city.trim(),
+      ),
+    );
+    if (_order?.id == order.id) _order = changed;
+    return changed;
   }
 }

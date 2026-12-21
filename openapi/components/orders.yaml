@@ -27,7 +27,7 @@ Order:
   type: object
   description: A paid order (`Order` in mobile/lib/data/models/order.dart).
   additionalProperties: false
-  required: [id, book_id, edition, stage, arrival, placed_at, deliver_to, recipient, is_gift, total]
+  required: [id, book_id, edition, stage, arrival, placed_at, deliver_to, recipient, is_gift, total, delivery]
   properties:
     id: {type: string, format: uuid}
     book_id: {type: string, format: uuid}
@@ -39,6 +39,9 @@ Order:
     recipient: {type: string}
     is_gift: {type: boolean}
     total: {type: integer, description: Naira paid.}
+    delivery:
+      $ref: '#/DeliveryInput'
+      description: Where it goes now, after any address change (15b).
   example:
     id: 01a29800-0000-7000-8000-0000000000a1
     book_id: 01a2975f-b4cf-756b-a8bc-7c7da20ff04c
@@ -50,6 +53,14 @@ Order:
     recipient: Tolu Adeyemi
     is_gift: true
     total: 48500
+    delivery:
+      for: gift
+      name: Tolu Adeyemi
+      phone: '+2348120001122'
+      address: 14 Bourdillon Rd, Ikoyi
+      city: Lagos, Lagos State
+      note: Happy birthday!
+      hide_price: true
 
 PendingOrder:
   type: object
@@ -77,3 +88,21 @@ PendingOrder:
       access_code: 3ni8kdavz62431k
       authorization_url: https://checkout.paystack.com/3ni8kdavz62431k
       reference: ks_01a29800000070008000000000000a1
+
+AddressChange:
+  type: object
+  description: |
+    A new delivery address from 15b "Change delivery address". Free until the
+    order ships; the price and the arrival day stay as paid.
+  additionalProperties: false
+  required: [name, phone, address, city]
+  properties:
+    name: {type: string, minLength: 1, maxLength: 100}
+    phone: {type: string, minLength: 1, maxLength: 30}
+    address: {type: string, minLength: 1, maxLength: 200}
+    city: {type: string, minLength: 1, maxLength: 100}
+  example:
+    name: Tolu Adeyemi
+    phone: '+2348120001122'
+    address: 3 Glover Rd, Ikoyi
+    city: Lagos, Lagos State

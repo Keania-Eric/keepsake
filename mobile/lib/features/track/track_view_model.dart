@@ -1,12 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
+import '../../core/theme/app_motion.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/view_state.dart';
+import '../../data/api/api_client.dart';
 import '../../data/models/book.dart';
+import '../../data/models/checkout.dart';
 import '../../data/models/cover_design.dart';
 import '../../data/models/order.dart';
+import '../../data/models/support.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/support_repository.dart';
 
 enum TrackStatus { done, current, future }
 
@@ -39,10 +46,28 @@ class TrackData {
 
 /// 15 · Order tracker: the active order as a story of four steps.
 class TrackViewModel extends ChangeNotifier {
-  TrackViewModel({required this.books, required this.orders});
+  TrackViewModel({
+    required this.books,
+    required this.orders,
+    required this.support,
+    this.demo = false,
+    this.noticeFor = AppMotion.toastVisible,
+  });
 
   final BookRepository books;
   final OrderRepository orders;
+  final SupportRepository support;
+
+  /// The tour: nothing reaches the support inbox.
+  final bool demo;
+  final Duration noticeFor;
+
+  SupportContact get contact => support.latest;
+
+  /// Toast text after a Help action, or null.
+  String? _notice;
+  String? get notice => _notice;
+  Timer? _noticeTimer;
 
   ViewState<TrackData> _state = const Loading();
   ViewState<TrackData> get state => _state;
@@ -56,6 +81,7 @@ class TrackViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _noticeTimer?.cancel();
     _disposed = true;
     super.dispose();
   }
@@ -63,6 +89,7 @@ class TrackViewModel extends ChangeNotifier {
   Future<void> load() async {
     _state = const Loading();
     notifyListeners();
+    unawaited(support.refresh().then((_) => notifyListeners()));
     try {
       final order = await orders.activeOrder();
       if (order == null) {
@@ -80,6 +107,51 @@ class TrackViewModel extends ChangeNotifier {
       _state = const Failed('We couldn’t load your order.');
     }
     notifyListeners();
+  }
+
+  /// Shows [message] in the toast for its usual time.
+  void showNotice(String message) {
+    _noticeTimer?.cancel();
+    _notice = message;
+    _noticeTimer = Timer(noticeFor, () {
+      _notice = null;
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  /// 15b › Change delivery address. An error to show, or null when done.
+  Future<String?> changeAddress(DeliveryDetails to) async {
+    final state = _state;
+    if (state is! Ready<TrackData>) return null;
+    try {
+      final order = await orders.changeAddress(state.data.order, to);
+      _state = Ready(TrackData(order: order, book: state.data.book));
+      showNotice('Address changed. We’ll deliver to ${to.area.trim()}.');
+      return null;
+    } on AddressLocked catch (e) {
+      return e.message;
+    } on ApiException catch (e) {
+      return e.message;
+    }
+  }
+
+  /// 15b › Report a problem. An error to show, or null when sent.
+  Future<String?> report(ProblemReason reason, String message) async {
+    final state = _state;
+    try {
+      if (!demo) {
+        await support.report(
+          orderId: state is Ready<TrackData> ? state.data.order.id : null,
+          reason: reason,
+          message: message,
+        );
+      }
+      showNotice('Sent. We’ll get back to you within a day.');
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
+    }
   }
 
   /// "Edition No. 005".

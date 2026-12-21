@@ -145,3 +145,38 @@ active:
         description: No order in production or transit.
       '401':
         $ref: ../components/responses.yaml#/Unauthenticated
+
+delivery:
+  parameters: [*orderId]
+  put:
+    operationId: changeDelivery
+    x-repository: OrderRepository.changeAddress
+    summary: Change where a paid order goes (15b).
+    description: |
+      Allowed while the order is printing or binding. Free: the total and
+      the arrival day don't change. Staff see the change in the order's
+      history.
+    tags: [orders]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../components/orders.yaml#/AddressChange}
+    responses:
+      '200':
+        description: The order with its new address.
+        content:
+          application/json:
+            schema: {$ref: ../components/orders.yaml#/Order}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        description: It has already shipped.
+        content:
+          application/json:
+            schema: {$ref: ../components/schemas.yaml#/Error}
+            example: {message: Your book is already on its way. Message us and we'll help.}
+      '422':
+        $ref: ../components/responses.yaml#/Invalid

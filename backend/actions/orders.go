@@ -191,6 +191,7 @@ type OrderJSON struct {
 	Recipient string            `json:"recipient"`
 	IsGift    bool              `json:"is_gift"`
 	Total     int64             `json:"total"`
+	Delivery  models.Delivery   `json:"delivery"`
 }
 
 // PresentOrder shapes a paid order for the app.
@@ -208,6 +209,7 @@ func PresentOrder(o models.Order) OrderJSON {
 	}
 	out := OrderJSON{
 		ID: o.ID, BookID: o.BookID, DeliverTo: to, Recipient: d.Name, IsGift: gift, Total: o.Total,
+		Delivery: d,
 	}
 	if o.Edition != nil {
 		out.Edition = *o.Edition

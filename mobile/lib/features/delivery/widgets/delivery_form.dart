@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/widgets/inputs/app_form_row.dart';
 import '../../../data/models/checkout.dart';
-import 'form_row.dart';
 import 'gift_note_card.dart';
 
 /// The four address rows and, for a gift, the note. Keyed by who it's for,
@@ -84,7 +84,7 @@ class _DeliveryFormState extends State<DeliveryForm> {
             (String v) => change((d) => d.copyWith(city: v)),
           ),
         ]) ...[
-          FormRow(
+          AppFormRow(
             key: Key('delivery.$key'),
             label: label,
             controller: c,

@@ -43,7 +43,11 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
   - `originals/` the same photos as uploaded; `cover/` the cover and wrap photos; `crop-by-hand/` HEIC photos from older app builds (the sheet gives their crop in words).
   - The sheet's "Check first" lists empty slots, missing photos, HEIC files, photos that may print soft (and whether the customer kept them) and a missing spine text. The slip leaves the price off a gift that hides it.
   - Takes about 0.4 s per 12 MP photo (`support/printfiles`, `golang.org/x/image/draw`).
-- Built: sign-in, dashboard, orders list and order page with stages, team and invitations, prices, job pack. Next: support (STATUS.md).
+- Support (the app's 15b Help sheet):
+  - **Settings** (`/admin/settings`, admins only, `models.ManageSettings`): the WhatsApp and phone numbers (international, `+234…`) and the lines under them. They start empty, and an empty number hides its row in the app, so set them before launch. Public to the app as `GET /support`.
+  - **Support** (`/admin/support`, any staff): "Report a problem" from the app, by status (open, oldest first; in progress; resolved). A report shows the message, the customer's contact, their order, and the team's notes, which the customer never sees. Status changes are logged as notes. The app may send 10 reports an hour per customer.
+  - **Address changes**: the customer changes it in the app, or staff do on the order page ("Change address"), while the order is printing or binding. It's free: the price and arrival day stay. Each change is in the order's history, marked as the customer's or the staff member's.
+- Built: sign-in, dashboard, orders list and order page with stages, team and invitations, prices, job pack, support. Next: customer updates by SMS/email (STATUS.md).
 
 ## Data
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.

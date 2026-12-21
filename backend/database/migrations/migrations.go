@@ -19,4 +19,6 @@ var All = []db.Migration{
 	{Name: "2026_12_24_000002_create_order_events", Run: createOrderEvents},
 	{Name: "2026_12_24_000003_staff_roles_and_invitations", Run: staffRolesAndInvitations},
 	{Name: "2026_12_24_000004_create_price_lists", Run: createPriceLists},
+	{Name: "2026_12_24_000005_create_support", Run: createSupport},
+	{Name: "2026_12_24_000006_widen_order_event_values", Run: widenOrderEventValues},
 }

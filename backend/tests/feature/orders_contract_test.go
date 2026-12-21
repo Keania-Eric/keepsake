@@ -3,6 +3,7 @@ package feature_test
 import (
 	"testing"
 
+	"app/models"
 	"app/tests"
 )
 
@@ -43,6 +44,27 @@ func TestOrdersContract(t *testing.T) {
 	paystack.Status = "success"
 	rec.Record("confirmOrderPayment", app.PostJSON(confirm, nil)).AssertOK()
 	rec.Record("activeOrder", app.GetJSON("/api/v1/orders/active")).AssertOK()
+
+	delivery := "/api/v1/orders/" + pending.ID + "/delivery"
+	rec.Record("changeDelivery", anon.PutJSON(delivery, newAddress())).AssertUnauthorized()
+	rec.Record("changeDelivery", other.PutJSON(delivery, newAddress())).AssertNotFound()
+	rec.Record("changeDelivery", app.PutJSON(delivery, map[string]any{"name": ""})).AssertUnprocessable()
+	rec.Record("changeDelivery", app.PutJSON(delivery, newAddress())).AssertOK()
+	setStage(t, client, pending.ID, models.StageShipping)
+	rec.Record("changeDelivery", app.PutJSON(delivery, newAddress())).AssertConflict()
+
+	rec.Record("getSupport", anon.GetJSON("/api/v1/support")).AssertOK()
+	report := map[string]any{"order_id": pending.ID, "reason": "delivery", "message": "Where is it?"}
+	rec.Record("reportProblem", anon.PostJSON("/api/v1/support/reports", report)).AssertUnauthorized()
+	rec.Record("reportProblem", other.PostJSON("/api/v1/support/reports", report)).AssertNotFound()
+	rec.Record("reportProblem", app.PostJSON("/api/v1/support/reports", map[string]any{"reason": "x"})).AssertUnprocessable()
+	rec.Record("reportProblem", app.PostJSON("/api/v1/support/reports", report)).AssertCreated()
+	_, chatty := signedIn(t, client)
+	note := map[string]any{"reason": "other", "message": "Hello again"}
+	for range 10 {
+		chatty.PostJSON("/api/v1/support/reports", note).AssertCreated()
+	}
+	rec.Record("reportProblem", chatty.PostJSON("/api/v1/support/reports", note)).AssertTooManyRequests()
 
 	unconfigured := tests.New(t)
 	_, buyer := signedIn(t, unconfigured)

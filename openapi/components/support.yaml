@@ -1,0 +1,38 @@
+# Support schemas (Figma 15b). Reference as components/support.yaml#/Name.
+
+SupportContact:
+  type: object
+  additionalProperties: false
+  required: [whatsapp, phone, hours, reply_time]
+  properties:
+    whatsapp: {type: string, description: 'International format, "+2348012345678"; empty when off.'}
+    phone: {type: string, description: Same format; empty when off.}
+    hours: {type: string, description: 'Under "Call us": "8am–8pm, every day".'}
+    reply_time: {type: string, description: 'Under "Chat on WhatsApp": "Usually replies in 5 minutes".'}
+  example:
+    whatsapp: '+2348012345678'
+    phone: '+2348012345678'
+    hours: 8am–8pm, every day
+    reply_time: Usually replies in 5 minutes
+
+ProblemReport:
+  type: object
+  additionalProperties: false
+  required: [reason, message]
+  properties:
+    order_id: {type: string, format: uuid, description: The order it's about, if any. Must be the customer's.}
+    reason: {type: string, enum: [book, delivery, payment, other]}
+    message: {type: string, minLength: 1, maxLength: 2000}
+  example:
+    order_id: 01a29800-0000-7000-8000-0000000000a1
+    reason: delivery
+    message: The rider called but I was out. Can they come back tomorrow?
+
+ReportReceived:
+  type: object
+  additionalProperties: false
+  required: [id]
+  properties:
+    id: {type: string, format: uuid}
+  example:
+    id: 01a29a10-0000-7000-8000-0000000000b2

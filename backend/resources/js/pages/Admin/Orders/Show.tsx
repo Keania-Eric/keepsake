@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import Card, { Fact } from '@/components/orders/Card';
+import DeliveryCard, { type Delivery } from '@/components/orders/DeliveryCard';
 import StageTrack, { type HistoryEvent } from '@/components/orders/StageTrack';
 import StagePill from '@/components/StagePill';
 import AdminLayout from '@/layouts/AdminLayout';
@@ -21,15 +22,7 @@ interface Props {
         paidAt: string | null;
         arrival: string | null;
     };
-    delivery: {
-        isGift: boolean;
-        name: string;
-        phone: string;
-        address: string;
-        city: string;
-        note: string;
-        hidePrice: boolean;
-    };
+    delivery: Delivery;
     book: { title: string; subtitle: string | null; format: string; pages: number; printScore: number };
     customer: { name: string; contact: string; contactType: string; paidOrders: number };
     history: HistoryEvent[];
@@ -101,23 +94,11 @@ export default function Show({ order, delivery, book, customer, history, stages 
                     </dl>
                 </Card>
 
-                <Card title={delivery.isGift ? 'Deliver to (a gift)' : 'Deliver to'}>
-                    <p className="font-medium">{delivery.name}</p>
-                    <p className="mt-1 whitespace-pre-line text-ink-soft">
-                        {delivery.address}
-                        {'\n'}
-                        {delivery.city}
-                    </p>
-                    <a href={`tel:${delivery.phone}`} className="mt-2 inline-block underline-offset-4 hover:underline">
-                        {delivery.phone}
-                    </a>
-                    {delivery.note && (
-                        <p className="mt-3 rounded-md bg-sunken px-3 py-2 text-ink-soft">“{delivery.note}”</p>
-                    )}
-                    {delivery.isGift && delivery.hidePrice && (
-                        <p className="mt-3 text-[13px] text-accent">Gift: leave the price off the packing slip.</p>
-                    )}
-                </Card>
+                <DeliveryCard
+                    orderId={order.id}
+                    delivery={delivery}
+                    editable={paid && (order.stage === 'printing' || order.stage === 'binding')}
+                />
 
                 <Card title="Customer">
                     <dl>
@@ -154,11 +135,7 @@ export default function Show({ order, delivery, book, customer, history, stages 
                         <HistoryLine at={order.placedAt} text="Placed by the customer" />
                         {order.paidAt && <HistoryLine at={order.paidAt} text="Paid · Printing" />}
                         {history.map((e, i) => (
-                            <HistoryLine
-                                key={i}
-                                at={e.at}
-                                text={`${e.kind === 'stage' ? `Moved to ${stageLabels[e.value]}` : `Arrival set to ${formatDate(e.value)}`} · ${e.by}`}
-                            />
+                            <HistoryLine key={i} at={e.at} text={`${describe(e)} · ${e.by}`} />
                         ))}
                     </ol>
                 </Card>
@@ -228,4 +205,15 @@ function CopyText({ text }: { text: string }) {
             {copied ? 'Copied' : text}
         </button>
     );
+}
+
+function describe(e: HistoryEvent): string {
+    switch (e.kind) {
+        case 'stage':
+            return `Moved to ${stageLabels[e.value]}`;
+        case 'arrival':
+            return `Arrival set to ${formatDate(e.value)}`;
+        case 'address':
+            return `Address changed to ${e.value}`;
+    }
 }

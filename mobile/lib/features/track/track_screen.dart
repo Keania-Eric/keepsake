@@ -10,13 +10,16 @@ import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_nav_bar.dart';
 import '../../core/widgets/app_paper_background.dart';
 import '../../core/widgets/app_state_message.dart';
+import '../../core/widgets/app_undo_toast.dart';
 import '../../core/widgets/book/app_cover_book.dart';
 import '../../data/models/book.dart';
 import '../../data/models/order.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/order_repository.dart';
+import '../../data/repositories/support_repository.dart';
 import '../tour/tour_controller.dart';
 import '../tour/widgets/tour_modal.dart';
+import 'track_help.dart';
 import 'track_view_model.dart';
 import 'widgets/bindery_peek.dart';
 import 'widgets/help_sheet.dart';
@@ -37,6 +40,8 @@ class _TrackScreenState extends State<TrackScreen> {
   late final _vm = TrackViewModel(
     books: context.read<BookRepository>(),
     orders: context.read<OrderRepository>(),
+    support: context.read<SupportRepository>(),
+    demo: context.read<TourController>().active,
   );
 
   @override
@@ -55,12 +60,18 @@ class _TrackScreenState extends State<TrackScreen> {
       ? context.pop()
       : context.goNamed(Routes.home);
 
-  Future<void> _help(Order o) => showHelpSheet(
-    context,
-    line:
-        '${TrackViewModel.title(o)} · arriving '
-        '${Formatters.weekday(o.arrival)}',
-  );
+  Future<void> _help(Order o) async {
+    final action = await showHelpSheet(
+      context,
+      line:
+          '${TrackViewModel.title(o)} · arriving '
+          '${Formatters.weekday(o.arrival)}',
+      contact: _vm.contact,
+      addressOpen: o.addressOpen && o.delivery != null,
+    );
+    if (!mounted || action == null) return;
+    await openHelp(context, _vm, o, action);
+  }
 
   /// T4: the demo is thrown away either way (H).
   Future<void> _endTour({required bool startOwn}) async {
@@ -83,6 +94,19 @@ class _TrackScreenState extends State<TrackScreen> {
       body: Stack(
         children: [
           _page(context),
+          Positioned(
+            left: AppSpacing.s16,
+            right: AppSpacing.s16,
+            bottom: AppSpacing.s8 + MediaQuery.paddingOf(context).bottom,
+            child: ListenableBuilder(
+              listenable: _vm,
+              builder: (context, _) => AppUndoToast(
+                key: const Key('track.toast'),
+                visible: _vm.notice != null,
+                message: _vm.notice ?? '',
+              ),
+            ),
+          ),
           if (ending)
             TourModal.end(
               key: const Key('track.tourEnd'),

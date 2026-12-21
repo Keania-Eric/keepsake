@@ -139,6 +139,7 @@ abstract final class MockData {
       stage: OrderStage.binding,
       arrival: DateTime(arrival.year, arrival.month, arrival.day),
       deliverTo: 'To you, Lekki Phase 1',
+      delivery: delivery(DeliveryFor.me),
     );
   }
 

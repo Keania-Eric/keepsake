@@ -38,6 +38,23 @@ class HttpOrderRepository implements OrderRepository {
   static const _settling = 20;
 
   @override
+  Future<Order> changeAddress(Order order, DeliveryDetails to) async {
+    if (_demo case final d?) return d.changeAddress(order, to);
+    try {
+      final json = await _api.put(
+        'orders/${order.id}/delivery',
+        body: OrderJson.address(to),
+        token: await _token(),
+      );
+      if (json == null) throw const ApiException(0, ApiClient.offline);
+      return OrderJson.order(json);
+    } on ApiException catch (e) {
+      if (e.status == 409) throw AddressLocked(e.message);
+      rethrow;
+    }
+  }
+
+  @override
   Future<Order?> activeOrder() async {
     if (_demo case final d?) return d.activeOrder();
     final json = await _api.get('orders/active', token: await _token());

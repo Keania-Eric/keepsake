@@ -74,4 +74,5 @@ type OrderEventKind string
 const (
 	EventStage   OrderEventKind = "stage"   // Value: the new stage
 	EventArrival OrderEventKind = "arrival" // Value: the new date
+	EventAddress OrderEventKind = "address" // Value: the new address; no user when the customer changed it
 )

@@ -7,6 +7,7 @@ import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/order_repository.dart';
 import 'package:keepsake/data/repositories/photo_repository.dart';
 import 'package:keepsake/data/repositories/price_repository.dart';
+import 'package:keepsake/data/repositories/support_repository.dart';
 import 'package:keepsake/features/tour/tour_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +33,7 @@ Future<void> pumpScreen(
   BookRepository? books,
   OrderRepository? orders,
   PriceRepository? prices,
+  SupportRepository? support,
   PhotoRepository? photos,
   AuthRepository? auth,
   TourController? tour,
@@ -86,6 +88,9 @@ Future<void> pumpScreen(
         ),
         Provider<PhotoRepository>.value(value: photos ?? MockPhotoRepository()),
         Provider<PriceRepository>.value(value: prices ?? MockPriceRepository()),
+        Provider<SupportRepository>.value(
+          value: support ?? MockSupportRepository(),
+        ),
         ChangeNotifierProvider.value(value: tour ?? TourController()),
       ],
       child: MaterialApp.router(

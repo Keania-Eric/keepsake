@@ -99,6 +99,9 @@ func events(r *web.Request, orderID uuid.UUID) ([]Event, error) {
 	out := make([]Event, len(list))
 	for i, e := range list {
 		by := "Someone no longer on the team"
+		if e.UserID == nil && e.Kind == models.EventAddress {
+			by = "The customer, in the app"
+		}
 		if e.UserID != nil {
 			if n, ok := names[*e.UserID]; ok {
 				by = n

@@ -9,12 +9,16 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/admindashboard"
+	"app/handlers/adminorderdeliveries"
 	"app/handlers/adminorderjobs"
 	"app/handlers/adminorderphotos"
 	"app/handlers/adminorders"
 	"app/handlers/adminorderstages"
 	"app/handlers/adminprices"
+	"app/handlers/adminsettings"
 	"app/handlers/adminstaff"
+	"app/handlers/adminsupport"
+	"app/handlers/adminsupportnotes"
 	"app/handlers/invitationacceptances"
 	"app/handlers/paymentreturns"
 	"app/handlers/staffinvitations"
@@ -44,6 +48,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/orders/{order}/stages", adminorderstages.Store)
 		route.Get("/orders/{order}/job", adminorderjobs.Show).Name("admin.orders.job")
 		route.Get("/orders/{order}/photos", adminorderphotos.Show).Name("admin.orders.photos")
+		route.Patch("/orders/{order}/delivery", adminorderdeliveries.Update)
+		route.Get("/support", adminsupport.Index).Name("admin.support")
+		route.Get("/support/{report}", adminsupport.Show).Name("admin.support.show")
+		route.Patch("/support/{report}", adminsupport.Update)
+		route.Post("/support/{report}/notes", adminsupportnotes.Store)
+		route.Get("/settings", adminsettings.Show).Name("admin.settings")
+		route.Patch("/settings", adminsettings.Update)
 		route.Get("/prices", adminprices.Index).Name("admin.prices")
 		route.Post("/prices", adminprices.Store)
 		route.Get("/staff", adminstaff.Index).Name("admin.staff")

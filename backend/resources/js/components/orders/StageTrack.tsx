@@ -3,7 +3,7 @@ import { Form } from '@inertiajs/react';
 import { formatDate, stageLabels } from '@/lib/format';
 
 export interface HistoryEvent {
-    kind: 'stage' | 'arrival';
+    kind: 'stage' | 'arrival' | 'address';
     value: string;
     at: string;
     by: string;

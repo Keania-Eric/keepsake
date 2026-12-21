@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:keepsake/core/theme/app_cover.dart';
 import 'package:keepsake/data/api/api_client.dart';
+import 'package:keepsake/data/api/order_json.dart';
 import 'package:keepsake/data/models/book.dart';
 import 'package:keepsake/data/models/checkout.dart';
 import 'package:keepsake/data/models/order.dart';
@@ -38,6 +39,15 @@ const _paid = {
   'recipient': 'Tolu Adeyemi',
   'is_gift': true,
   'total': 48500,
+  'delivery': {
+    'for': 'gift',
+    'name': 'Tolu Adeyemi',
+    'phone': '+2348120001122',
+    'address': '14 Bourdillon Rd, Ikoyi',
+    'city': 'Lagos, Lagos State',
+    'note': 'Happy birthday!',
+    'hide_price': true,
+  },
 };
 
 http.Response _json(Object? body, [int status = 200]) => http.Response(
@@ -262,5 +272,64 @@ void main() {
     );
 
     await expectLater(place(r), throwsA(isA<PaymentFailed>()));
+  });
+
+  group('changeAddress', () {
+    late http.Request sent;
+    HttpOrderRepository answering(http.Response Function() answer) =>
+        HttpOrderRepository(
+          api: ApiClient(
+            baseUrl: 'http://api.test/v1',
+            client: MockClient((r) async {
+              sent = r;
+              return answer();
+            }),
+          ),
+          token: () async => 'kp_token',
+          sheet: _Sheet(const SheetResult(SheetOutcome.paid)),
+        );
+    final order = OrderJson.order(_paid);
+    final to = order.delivery!.copyWith(address: ' 3 Glover Rd, Ikoyi ');
+
+    test('sends the new address and reads the order back', () async {
+      final r = answering(
+        () => _json({
+          ..._paid,
+          'deliver_to': 'Gift to Tolu Adeyemi, Ikoyi',
+          'delivery': {
+            ...(_paid['delivery']! as Map<String, dynamic>),
+            'address': '3 Glover Rd, Ikoyi',
+          },
+        }),
+      );
+      final changed = await r.changeAddress(order, to);
+
+      expect(sent.method, 'PUT');
+      expect(sent.url.path, '/v1/orders/$_orderId/delivery');
+      expect(jsonDecode(sent.body), {
+        'name': 'Tolu Adeyemi',
+        'phone': '+2348120001122',
+        'address': '3 Glover Rd, Ikoyi',
+        'city': 'Lagos, Lagos State',
+      });
+      expect(changed.delivery?.address, '3 Glover Rd, Ikoyi');
+      expect(changed.delivery?.note, 'Happy birthday!');
+    });
+
+    test('once it has shipped, says so', () async {
+      final r = answering(
+        () => _json({'message': 'Your book is already on its way.'}, 409),
+      );
+      await expectLater(
+        r.changeAddress(order, to),
+        throwsA(
+          isA<AddressLocked>().having(
+            (e) => e.message,
+            'message',
+            'Your book is already on its way.',
+          ),
+        ),
+      );
+    });
   });
 }

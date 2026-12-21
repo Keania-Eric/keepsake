@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Keepsake API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     Contract between the Keepsake app (`mobile/`) and its server (`backend/`).
     Every path maps to a method on a repository interface in
@@ -22,6 +22,8 @@ tags:
     description: Checkout and tracking (12–14, Home) with Paystack → `OrderRepository`.
   - name: prices
     description: The price list staff edit in the admin (08, 10, 12, 13) → `PriceRepository`.
+  - name: support
+    description: The Help sheet (15b) → `SupportRepository`.
 security:
   - bearer: []
 paths:
@@ -63,8 +65,14 @@ paths:
     $ref: paths/orders.yaml#/active
   /orders/{id}/confirmations:
     $ref: paths/orders.yaml#/confirmations
+  /orders/{id}/delivery:
+    $ref: paths/orders.yaml#/delivery
   /prices:
     $ref: paths/prices.yaml#/prices
+  /support:
+    $ref: paths/support.yaml#/contact
+  /support/reports:
+    $ref: paths/support.yaml#/reports
 components:
   securitySchemes:
     bearer:

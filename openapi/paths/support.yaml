@@ -1,0 +1,47 @@
+# Support paths (Figma 15b Help sheet) → SupportRepository in
+# mobile/lib/data/repositories/support_repository.dart. Staff set the
+# contact details and answer reports in the admin.
+
+contact:
+  get:
+    operationId: getSupport
+    x-repository: SupportRepository.refresh
+    summary: How to reach Keepsake.
+    description: |
+      Public. An empty number means that way of reaching us is off, and the
+      app hides its row.
+    tags: [support]
+    security: []
+    responses:
+      '200':
+        description: The contact details staff set.
+        content:
+          application/json:
+            schema: {$ref: ../components/support.yaml#/SupportContact}
+
+reports:
+  post:
+    operationId: reportProblem
+    x-repository: SupportRepository.report
+    summary: Report a problem (15b).
+    description: Lands in the admin's support inbox. Staff reply by the customer's contact.
+    tags: [support]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../components/support.yaml#/ProblemReport}
+    responses:
+      '201':
+        description: Received.
+        content:
+          application/json:
+            schema: {$ref: ../components/support.yaml#/ReportReceived}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+      '429':
+        $ref: ../components/responses.yaml#/TooManyRequests

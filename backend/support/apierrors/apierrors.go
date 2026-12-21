@@ -33,6 +33,8 @@ func Fail(err error) *web.Response {
 		return web.Invalid("photo", "The upload didn't arrive. Upload the photo again.")
 	case errors.Is(err, actions.ErrUploading):
 		return web.Abortf(http.StatusConflict, "Some photos are still uploading. Keep the app open for a moment and try again.")
+	case errors.Is(err, actions.ErrDispatched):
+		return web.Abortf(http.StatusConflict, "Your book is already on its way. Message us and we'll help.")
 	case errors.Is(err, actions.ErrNotPaid):
 		return web.Abortf(http.StatusConflict, "We haven't received this payment yet.")
 	case errors.Is(err, paystack.ErrUnavailable):

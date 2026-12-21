@@ -22,6 +22,7 @@ import 'data/repositories/http_photo_repository.dart';
 import 'data/repositories/order_repository.dart';
 import 'data/repositories/photo_repository.dart';
 import 'data/repositories/price_repository.dart';
+import 'data/repositories/support_repository.dart';
 import 'features/tour/tour_controller.dart';
 
 class KeepsakeApp extends StatefulWidget {
@@ -83,6 +84,13 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
   late final PriceRepository _prices = _auth is HttpAuthRepository
       ? HttpPriceRepository(_api)
       : MockPriceRepository();
+  late final SupportRepository _support = switch (_auth) {
+    final HttpAuthRepository a => HttpSupportRepository(
+      api: _api,
+      token: a.token,
+    ),
+    _ => MockSupportRepository(),
+  };
   final _tour = TourController();
   late final _guard = SignInGuard(auth: _auth, tour: _tour);
   late final GoRouter _router = widget.initialLocation == null
@@ -115,6 +123,7 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
         Provider<BookRepository>.value(value: _books),
         Provider<OrderRepository>.value(value: _orders),
         Provider<PriceRepository>.value(value: _prices),
+        Provider<SupportRepository>.value(value: _support),
         Provider<PhotoRepository>.value(value: _photos),
         Provider<AuthRepository>.value(value: _auth),
         ChangeNotifierProvider.value(value: _tour),

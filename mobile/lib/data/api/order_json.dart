@@ -14,7 +14,26 @@ abstract final class OrderJson {
     recipient: j['recipient'] as String,
     isGift: j['is_gift'] as bool,
     total: j['total'] as int,
+    delivery: details(j['delivery'] as Map<String, dynamic>),
   );
+
+  static DeliveryDetails details(Map<String, dynamic> j) => DeliveryDetails(
+    forWhom: DeliveryFor.values.byName(j['for'] as String),
+    name: j['name'] as String,
+    phone: j['phone'] as String,
+    address: j['address'] as String,
+    city: j['city'] as String,
+    note: j['note'] as String? ?? '',
+    hidePrice: j['hide_price'] as bool? ?? false,
+  );
+
+  /// openapi AddressChange.
+  static Map<String, dynamic> address(DeliveryDetails d) => {
+    'name': d.name.trim(),
+    'phone': d.phone.trim(),
+    'address': d.address.trim(),
+    'city': d.city.trim(),
+  };
 
   static Map<String, dynamic> delivery(DeliveryDetails d) => {
     'for': d.forWhom.name,
