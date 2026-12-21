@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepsake/core/utils/view_state.dart';
 import 'package:keepsake/data/models/photo.dart';
+import 'package:keepsake/data/photos/photo_source.dart';
 import 'package:keepsake/data/repositories/book_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
 import 'package:keepsake/data/repositories/photo_repository.dart';
@@ -11,6 +12,20 @@ import '../../helpers/screen.dart';
 List<Photo> _many(int n) => [
   for (var i = 0; i < n; i++) Photo(id: 'p$i', asset: 'a$i'),
 ];
+
+class _Library extends MockPhotoRepository {
+  _Library(this.result);
+
+  final Object result;
+  int asked = 0;
+
+  @override
+  Future<List<Photo>> recent() async {
+    asked++;
+    if (result is Exception) throw result;
+    return result as List<Photo>;
+  }
+}
 
 void main() {
   late MockBookRepository books;
@@ -72,5 +87,24 @@ void main() {
     expect(draft?.photoCount, 34);
     expect((await books.currentDraft())?.id, draft?.id);
     expect(draft?.photos.first, picked.first);
+  });
+
+  test('a refused photo permission says how to allow it', () async {
+    final vm = PickerViewModel(
+      photos: _Library(const PhotoAccessDenied()),
+      books: books,
+    );
+    await vm.load();
+    expect(vm.state, isA<Failed<List<Photo>>>());
+    expect(
+      (vm.state as Failed<List<Photo>>).message,
+      PickerViewModel.accessDenied,
+    );
+  });
+
+  test('the demo photos show without reading the library', () {
+    final library = _Library(_many(3));
+    PickerViewModel(photos: library, books: books).showPhotos(_many(5));
+    expect(library.asked, 0);
   });
 }

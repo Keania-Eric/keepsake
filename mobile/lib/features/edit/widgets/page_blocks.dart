@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_page.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../data/models/book.dart';
 import '../../../data/models/spread.dart';
 
@@ -28,7 +29,7 @@ class AdjustedPhoto extends StatelessWidget {
           ..scaleByDouble(a.zoom * (a.flipped ? -1 : 1), a.zoom, 1, 1)
           ..rotateZ(a.quarterTurns * math.pi / 2),
         child: Image(
-          image: AssetImage(photo.asset),
+          image: photoImage(photo.asset),
           fit: a.fit ? BoxFit.contain : BoxFit.cover,
           width: c.maxWidth,
           height: c.maxHeight,

@@ -7,6 +7,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/assets.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/book/app_cover_face.dart';
@@ -136,7 +137,7 @@ class _LinkCard extends StatelessWidget {
                 design: book.cover,
                 title: book.title,
                 subtitle: book.subtitle ?? '',
-                photo: photo == null ? null : AssetImage(photo),
+                photo: photo == null ? null : photoImage(photo),
               ),
             ),
           ),

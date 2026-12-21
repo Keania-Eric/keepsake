@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/context_ext.dart';
+import '../../core/utils/photo_image.dart';
 import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_fill_or_scroll.dart';
@@ -130,7 +131,7 @@ class _Body extends StatelessWidget {
     final text = context.text;
     final design = vm.design;
     final photo = switch (design.wrapPhoto ?? book.coverPhoto) {
-      final p? => AssetImage(p),
+      final p? => photoImage(p),
       null => null,
     };
     final safeBottom = MediaQuery.paddingOf(context).bottom;

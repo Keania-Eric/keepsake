@@ -30,7 +30,7 @@ Decided 2026-12-21: the **server** does the smart work (chapters, title ideas, p
 Open questions:
 1. **Storage.** Which production bucket (S3, Cloudflare R2, Laravel Cloud…)? Development needs none: the built-in `local` disk signs uploads too (filesystem.md, Temporary URLs), served by the API at `/storage/private/local`.
 2. **Place names.** Chapter titles and title ideas need reverse geocoding of photo locations. Which service (cost and privacy differ)? Until then they use dates only ("20 Dec", "December 2025"); locations are already stored.
-3. **Reading the phone's library.** The app needs each photo's date, size and location, and its bytes; today `Photo` is a bundled asset. That needs a photo-library package (e.g. `photo_manager`), which needs approval.
+3. **Reading the phone's library.** Resolved 2026-12-21: `photo_manager` on iOS and Android sends each photo's date, size and location and uploads the original (JPEG, HEIC, PNG; other formats as JPEG). The web build keeps the bundled demo photos.
 4. **Display images.** `Photo.url` is the original. Thumbnails for the editor and shelf are left for later.
 5. **Print size.** The designs give none. The soft-photo check assumes 8 in square pages at 250 DPI (`backend/support/bookmaker`); confirm with the printer.
 

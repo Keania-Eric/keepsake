@@ -12,7 +12,7 @@
 |---|---|---|
 | Design system | `lib/core/theme`, `lib/core/widgets` | Tokens, ThemeData and reusable components. The only place visual constants live. |
 | Features | `lib/features/<feature>` | Screen (layout), view model (state and commands) and feature-local widgets. |
-| Data | `lib/data` | Immutable models and abstract repositories. `Mock*Repository` (in-memory, with optional delay) for tests, goldens and offline work; `HttpAuthRepository`, `HttpBookRepository` and `HttpPhotoRepository` call the backend through `data/api/` (`ApiClient`, `SessionStore`, `book_json.dart`) when `API_BASE_URL` is set; books and photos use the signed-in token. |
+| Data | `lib/data` | Immutable models and abstract repositories. `Mock*Repository` (in-memory, with optional delay) for tests, goldens and offline work; `HttpAuthRepository`, `HttpBookRepository` and `HttpPhotoRepository` call the backend through `data/api/` (`ApiClient`, `SessionStore`, `book_json.dart`) when `API_BASE_URL` is set; books and photos use the signed-in token. `data/photos/` holds the photo sources: `DevicePhotoSource` (`photo_manager`, iOS/Android) and `BundledPhotoSource` (demo photos for web and tests). Every photo is drawn through `photoImage()` in `core/utils/photo_image.dart`. |
 | Config | `lib/core/config` | Build-time settings from `--dart-define-from-file=env/<name>.json` (see `env/README.md`). With no `API_BASE_URL` the app runs on mocks. |
 | App shell | `lib/app.dart`, `lib/core/router` | `MaterialApp.router`, theme and routes. `SignInGuard` (go_router `onEnter`) keeps signed-out users out of every route after 03 Pick. |
 

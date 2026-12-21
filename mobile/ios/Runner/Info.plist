@@ -14,6 +14,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Keepsake turns the photos you pick into a printed book.</string>
 	<key>CFBundleName</key>
 	<string>keepsake</string>
 	<key>CFBundlePackageType</key>

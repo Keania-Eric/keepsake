@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/context_ext.dart';
+import '../../core/utils/photo_image.dart';
 import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_paper_background.dart';
@@ -111,7 +112,7 @@ class _PlacedScreenState extends State<PlacedScreen> {
                                   width: _bookWidth,
                                   photo: switch (data.cover.wrapPhoto ??
                                       data.coverPhoto) {
-                                    final String p => AssetImage(p),
+                                    final String p => photoImage(p),
                                     null => null,
                                   },
                                 ),

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:keepsake/data/api/api_client.dart';
 import 'package:keepsake/data/models/photo.dart';
+import 'package:keepsake/data/photos/photo_source.dart';
 import 'package:keepsake/data/repositories/http_photo_repository.dart';
 
 class _Bundle extends CachingAssetBundle {
@@ -48,7 +49,7 @@ void main() {
         storage.add(r);
         return http.Response('', storageStatus);
       }),
-      bundle: _Bundle(),
+      source: BundledPhotoSource(bundle: _Bundle()),
     );
   }
 
@@ -87,14 +88,14 @@ void main() {
       ),
       token: () async => 'kp_token',
       client: MockClient((_) async => fail('nothing to send')),
-      bundle: _Bundle(),
+      source: BundledPhotoSource(bundle: _Bundle()),
     );
     await r.upload(photo, serverId: id);
   });
 
   test('content types follow the file', () {
-    expect(HttpPhotoRepository.contentType('a/b.PNG'), 'image/png');
-    expect(HttpPhotoRepository.contentType('a/b.heic'), 'image/heic');
-    expect(HttpPhotoRepository.contentType('a/b.jpg'), 'image/jpeg');
+    expect(BundledPhotoSource.contentType('a/b.PNG'), 'image/png');
+    expect(BundledPhotoSource.contentType('a/b.heic'), 'image/heic');
+    expect(BundledPhotoSource.contentType('a/b.jpg'), 'image/jpeg');
   });
 }

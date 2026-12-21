@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_idea_chip.dart';
 import '../../../core/widgets/book/app_book_thumb.dart';
 import '../name_view_model.dart';
@@ -69,7 +70,7 @@ class NameContent extends StatelessWidget {
                   geometry: BookFrontGeometry.hero,
                   shade: draft.coverShade,
                   photo: switch (draft.coverPhoto) {
-                    final String a => AssetImage(a),
+                    final String a => photoImage(a),
                     null => null,
                   },
                   title: title.text.trim(),

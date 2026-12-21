@@ -1,42 +1,42 @@
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import '../api/api_client.dart';
 import '../models/photo.dart';
+import '../photos/photo_source.dart';
 import 'photo_repository.dart';
 
-/// Uploads picked photos through the photos API (openapi/paths/photos.yaml):
-/// a signed storage URL, the bytes straight to storage, then a confirm. The
-/// library is still the bundled demo photos until photo-library support
-/// lands (openapi README, Q3).
+/// The library comes from a [PhotoSource] (the phone's photos, or the
+/// bundled demo ones on web). Uploads go through the photos API
+/// (openapi/paths/photos.yaml): a signed storage URL, the bytes straight to
+/// storage, then a confirm.
 class HttpPhotoRepository implements PhotoRepository {
   HttpPhotoRepository({
     required this._api,
     required this._token,
+    required this._source,
     http.Client? client,
-    AssetBundle? bundle,
-  }) : _http = client ?? http.Client(),
-       _bundle = bundle ?? rootBundle;
+  }) : _http = client ?? http.Client();
 
   final ApiClient _api;
   final Future<String?> Function() _token;
+  final PhotoSource _source;
   final http.Client _http;
-  final AssetBundle _bundle;
-
-  final _library = MockPhotoRepository();
 
   @override
-  Future<List<Photo>> recent() => _library.recent();
+  Future<List<Photo>> recent() => _source.recent();
+
+  @override
+  Future<Photo?> find(String id) => _source.find(id);
 
   @override
   Future<void> upload(Photo photo, {required String serverId}) async {
-    final bytes = (await _bundle.load(photo.asset)).buffer.asUint8List();
+    final (bytes, type) = await _source.original(photo);
     final token = await _token();
     final Map<String, dynamic>? target;
     try {
       target = await _api.post(
         'photos/$serverId/upload',
-        body: {'content_type': contentType(photo.asset), 'bytes': bytes.length},
+        body: {'content_type': type, 'bytes': bytes.length},
         token: token,
       );
     } on ApiException catch (e) {
@@ -60,11 +60,4 @@ class HttpPhotoRepository implements PhotoRepository {
 
     await _api.post('photos/$serverId/uploaded', token: token);
   }
-
-  static String contentType(String path) =>
-      switch (path.split('.').last.toLowerCase()) {
-        'png' => 'image/png',
-        'heic' => 'image/heic',
-        _ => 'image/jpeg',
-      };
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_book.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/utils/assets.dart';
+import '../../../core/utils/photo_image.dart';
 
 /// A mount window and what's in it. [drop] runs 0 → 1 as the print lands.
 typedef BookSlot = ({String? photo, double drop});
@@ -192,7 +193,7 @@ class _Print extends StatelessWidget {
                 ),
                 border: Border.all(color: AppBook.photoEdge, width: 0.5),
               ),
-              child: Image.asset(photo, fit: BoxFit.cover),
+              child: Image(image: photoImage(photo), fit: BoxFit.cover),
             ),
           ),
         ),

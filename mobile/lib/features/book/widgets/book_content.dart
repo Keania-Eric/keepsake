@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/book/app_book_thumb.dart';
 import '../../../core/widgets/cards/app_checklist.dart';
 import '../../../core/widgets/cards/app_score_card.dart';
@@ -51,7 +52,7 @@ class BookContent extends StatelessWidget {
                 geometry: BookFrontGeometry.large,
                 shade: draft.coverShade,
                 photo: switch (draft.coverPhoto) {
-                  final String a => AssetImage(a),
+                  final String a => photoImage(a),
                   null => null,
                 },
                 title: draft.title,

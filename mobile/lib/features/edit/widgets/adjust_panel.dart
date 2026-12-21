@@ -6,6 +6,7 @@ import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/assets.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../data/models/spread.dart';
@@ -194,7 +195,7 @@ class _SwapThumb extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_radius),
             image: DecorationImage(
-              image: ResizeImage(AssetImage(asset), width: (size * 3).round()),
+              image: photoImage(asset, width: (size * 3).round()),
               fit: BoxFit.cover,
             ),
             boxShadow: selected

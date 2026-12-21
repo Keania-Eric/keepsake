@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/utils/view_state.dart';
 import '../../data/models/book.dart';
 import '../../data/models/photo.dart';
+import '../../data/photos/photo_source.dart';
 import '../../data/repositories/book_repository.dart';
 import '../../data/repositories/photo_repository.dart';
 
@@ -55,9 +56,21 @@ class PickerViewModel extends ChangeNotifier {
     try {
       final photos = await _photos.recent();
       _state = photos.isEmpty ? const Empty() : Ready(photos);
+    } on PhotoAccessDenied {
+      _state = const Failed(accessDenied);
     } on Object {
       _state = const Failed('We couldn’t open your photos.');
     }
+    notifyListeners();
+  }
+
+  static const accessDenied =
+      'Allow Keepsake to see your photos in Settings, then come back.';
+
+  /// Shows [photos] instead of the library: the demo photos behind the tour
+  /// prompt and during the tour, so neither asks for photo access.
+  void showPhotos(List<Photo> photos) {
+    _state = Ready(photos);
     notifyListeners();
   }
 

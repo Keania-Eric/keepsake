@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_radii.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../core/widgets/app_sheet.dart';
 
@@ -153,7 +154,7 @@ class _Tile extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             Image(
-              image: ResizeImage(AssetImage(asset), width: _decode),
+              image: photoImage(asset, width: _decode),
               fit: BoxFit.cover,
             ),
             if (onPage)

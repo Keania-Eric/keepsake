@@ -11,9 +11,8 @@ import '../models/print_check.dart';
 import '../models/spread.dart';
 
 /// A book's photos as the server numbers them, matched to this device's
-/// library by `client_ref`. The app draws photos from asset paths, so a
-/// photo this device doesn't have (picked on another phone) is drawn from
-/// its signed `url` once photo-library support lands (openapi README, Q3).
+/// library by `client_ref`. A photo this device doesn't have (picked on
+/// another phone) is drawn from its signed `url`; see photo_image.dart.
 class BookPhotos {
   BookPhotos(List<(String, Photo)> photos)
     : _photos = List.unmodifiable(photos);
@@ -129,6 +128,8 @@ abstract final class BookJson {
     },
     'width': p.width > 0 ? p.width : 1,
     'height': p.height > 0 ? p.height : 1,
+    if ((p.lat, p.lng) case (final lat?, final lng?))
+      'location': {'lat': lat, 'lng': lng},
   };
 
   /// RFC 3339 with the device's UTC offset, so the server knows the local day.

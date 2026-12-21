@@ -4,6 +4,7 @@ import '../../../core/theme/app_cover.dart';
 import '../../../core/theme/app_page.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/book/app_cover_book.dart';
 import '../../../data/models/book.dart';
 import '../../../data/models/spread.dart';
@@ -23,7 +24,7 @@ class LeafView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = book.cover.wrapPhoto ?? book.coverPhoto;
-    final image = photo == null ? null : AssetImage(photo);
+    final image = photo == null ? null : photoImage(photo);
     return LayoutBuilder(
       builder: (context, c) {
         final spreadWidth = (c.maxWidth - AppPage.spreadMargin * 2).clamp(

@@ -89,6 +89,14 @@ class _Uploads implements PhotoRepository {
   @override
   Future<List<Photo>> recent() async => MockData.library;
 
+  final looked = <String>[];
+
+  @override
+  Future<Photo?> find(String id) async {
+    looked.add(id);
+    return MockData.library.where((p) => p.id == id).firstOrNull;
+  }
+
   @override
   Future<void> upload(Photo photo, {required String serverId}) async {
     if (photo == _picked[1]) throw Exception('network');
@@ -297,6 +305,12 @@ void main() {
       expect(uploads.sent, [
         for (var i = 15; i < 20; i++) (_picked[i].id, _sid(i)),
       ]);
+      // Looks up only this book's photos, once each.
+      expect(uploads.looked.toSet(), {
+        for (var i = 0; i < 20; i++) _picked[i].id,
+        'other-phone',
+      });
+      expect(uploads.looked, hasLength(21));
     },
   );
 

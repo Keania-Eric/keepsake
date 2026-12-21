@@ -9,6 +9,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/utils/assets.dart';
 import '../../core/utils/context_ext.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/photo_image.dart';
 import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_avatar.dart';
 import '../../core/widgets/app_button.dart';
@@ -196,7 +197,7 @@ class _HomeContent extends StatelessWidget {
                 shade: draft.coverShade,
                 photo: draft.coverPhoto == null
                     ? null
-                    : AssetImage(draft.coverPhoto!),
+                    : photoImage(draft.coverPhoto!),
                 onTap: () => context.pushNamed(Routes.yourBook),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_system.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../data/models/photo.dart';
 
@@ -44,10 +45,9 @@ class PickerTile extends StatelessWidget {
             children: [
               ColoredBox(
                 color: AppSystem.tileLoading,
-                child: Image.asset(
-                  photo.asset,
+                child: Image(
+                  image: photoImage(photo.asset, width: px),
                   fit: BoxFit.cover,
-                  cacheWidth: px,
                   excludeFromSemantics: true,
                 ),
               ),

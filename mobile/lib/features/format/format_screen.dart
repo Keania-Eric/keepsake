@@ -7,6 +7,7 @@ import '../../core/theme/app_cover.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/context_ext.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/photo_image.dart';
 import '../../core/utils/view_state.dart';
 import '../../core/widgets/app_nav_bar.dart';
 import '../../core/widgets/app_paper_background.dart';
@@ -124,7 +125,7 @@ class _Details extends StatelessWidget {
     final text = context.text;
     final design = book.cover;
     final photo = switch (design.wrapPhoto ?? book.coverPhoto) {
-      final p? => AssetImage(p),
+      final p? => photoImage(p),
       null => null,
     };
     return SingleChildScrollView(

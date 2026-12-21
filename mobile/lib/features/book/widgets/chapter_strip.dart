@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/context_ext.dart';
+import '../../../core/utils/photo_image.dart';
 import '../../../core/widgets/app_pressable.dart';
 import '../../../data/models/print_check.dart';
 
@@ -68,7 +69,7 @@ class _SpreadThumb extends StatelessWidget {
     Widget photo(String asset) => SizedBox.fromSize(
       size: _photo,
       child: Image(
-        image: ResizeImage(AssetImage(asset), width: _decodeWidth),
+        image: photoImage(asset, width: _decodeWidth),
         fit: BoxFit.cover,
       ),
     );

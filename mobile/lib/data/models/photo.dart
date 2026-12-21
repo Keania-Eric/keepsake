@@ -9,6 +9,8 @@ class Photo {
     this.takenAt,
     this.width = 0,
     this.height = 0,
+    this.lat,
+    this.lng,
   });
 
   final String id;
@@ -23,6 +25,10 @@ class Photo {
   /// The original's pixel size (0 when unknown).
   final int width;
   final int height;
+
+  /// Where it was taken, when the library knows.
+  final double? lat;
+  final double? lng;
 
   @override
   bool operator ==(Object other) => other is Photo && other.id == id;

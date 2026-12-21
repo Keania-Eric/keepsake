@@ -50,7 +50,14 @@ class HttpBookRepository implements BookRepository {
 
   Future<BookPhotos> _loadPhotos(String id) async {
     final json = (await _get('books/$id/photos'))['photos'] as List;
-    final library = await _library.recent();
+    // Only this book's photos: reading the whole library would ask for
+    // permission and load thousands of entries.
+    final refs = {
+      for (final j in json.cast<Map<String, dynamic>>())
+        j['client_ref'] as String,
+    };
+    final library = (await Future.wait(refs.map(_library.find))).nonNulls
+        .toList();
     final photos = BookPhotos.fromJson(json, library);
     final byRef = {for (final p in library) p.id: p};
     final pending = [

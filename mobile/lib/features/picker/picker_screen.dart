@@ -49,13 +49,20 @@ class _PickerScreenState extends State<PickerScreen> {
     photos: context.read<PhotoRepository>(),
     books: context.read<BookRepository>(),
     initialSelection: widget.initialSelection,
-  )..load();
+  );
 
   late bool _prompt = widget.showTourPrompt && !widget.startTour;
 
   @override
   void initState() {
     super.initState();
+    // The library (and its permission prompt) waits until the tour is
+    // declined or skipped; the demo photos stand behind the prompt.
+    if (_prompt || widget.startTour) {
+      _vm.showPhotos(MockData.library);
+    } else {
+      _vm.load();
+    }
     if (widget.startTour) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _startTour();
@@ -98,6 +105,7 @@ class _PickerScreenState extends State<PickerScreen> {
   void _declineTour() {
     context.read<TourController>().decline();
     setState(() => _prompt = false);
+    _vm.load();
   }
 
   @override

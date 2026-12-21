@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,8 @@ import 'core/theme/app_theme.dart';
 import 'data/api/api_client.dart';
 import 'data/api/session_store.dart';
 import 'data/api/social_sign_in.dart';
+import 'data/photos/device_photo_source.dart';
+import 'data/photos/photo_source.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/book_repository.dart';
 import 'data/repositories/http_auth_repository.dart';
@@ -44,9 +47,17 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
     final HttpAuthRepository a => HttpPhotoRepository(
       api: _api,
       token: a.token,
+      source: _devicePhotos ? DevicePhotoSource() : BundledPhotoSource(),
     ),
     _ => MockPhotoRepository(),
   };
+  // photo_manager reads the library on iOS and Android; the web build
+  // keeps the bundled demo photos.
+  static final _devicePhotos =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+
   late final BookRepository _books = switch (_auth) {
     final HttpAuthRepository a => HttpBookRepository(
       api: _api,

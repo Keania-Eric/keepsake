@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keepsake/data/models/photo.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/mock_data.dart';
+import 'package:keepsake/data/repositories/photo_repository.dart';
 import 'package:keepsake/features/picker/picker_screen.dart';
 import 'package:keepsake/features/tour/tour_controller.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,15 +11,32 @@ import '../../helpers/screen.dart';
 
 Finder _tile(int i) => find.byKey(Key('picker.tile.photo-${i + 1}'));
 
+class _Library extends MockPhotoRepository {
+  int asked = 0;
+
+  @override
+  Future<List<Photo>> recent() {
+    asked++;
+    return super.recent();
+  }
+}
+
 void main() {
   testWidgets('tour prompt: No thanks declines and shows the picker', (
     tester,
   ) async {
     final tour = TourController();
-    await pumpScreen(tester, const PickerScreen(), tour: tour);
+    final library = _Library();
+    await pumpScreen(tester, const PickerScreen(), tour: tour, photos: library);
     expect(find.text('Quick tour?'), findsOneWidget);
+    // No photo-access prompt under the tour prompt.
+    expect(library.asked, 0);
     await tester.tap(find.text('No thanks'));
     await tester.pumpAndSettle();
+    await tester.pump(); // the library load that follows the close
+    await tester.pumpAndSettle();
+    expect(library.asked, 1);
+    expect(find.byKey(const Key('picker.grid')), findsOneWidget);
     expect(find.text('Quick tour?'), findsNothing);
     expect(tour.answered, isTrue);
     expect(tour.active, isFalse);
@@ -28,15 +47,18 @@ void main() {
     tester,
   ) async {
     final tour = TourController();
+    final library = _Library();
     await pumpScreen(
       tester,
       const PickerScreen(),
       tour: tour,
+      photos: library,
       reduceMotion: true,
     );
     await tester.tap(find.text('Show me around'));
     await tester.pumpAndSettle();
     expect(tour.active, isTrue);
+    expect(library.asked, 0);
     expect(find.text('34 Photos Selected'), findsOneWidget);
   });
 
