@@ -50,10 +50,12 @@ class AccountSheet extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user.name, style: text.displayXs),
+                  Text(user.displayName, style: text.displayXs),
                   const SizedBox(height: AppSpacing.s4),
                   Text(
-                    '${user.contact} · shelf backed up',
+                    user.name == null
+                        ? 'Shelf backed up'
+                        : '${user.contact} · shelf backed up',
                     style: text.fieldLabel.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -73,7 +75,7 @@ class AccountSheet extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s12),
         Text(
-          user.contact.contains('@')
+          user.isEmail
               ? 'Sign back in anytime with the same email.'
               : 'Sign back in anytime with the same number.',
           textAlign: TextAlign.center,

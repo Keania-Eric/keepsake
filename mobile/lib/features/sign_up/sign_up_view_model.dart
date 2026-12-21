@@ -55,6 +55,10 @@ class SignUpViewModel extends ChangeNotifier {
   User? _user;
   User? get user => _user;
 
+  /// The last failed step's message, cleared by the next action.
+  String? _error;
+  String? get error => _error;
+
   bool _disposed = false;
 
   String get _phoneDigits => _phone.replaceAll(RegExp(r'\D'), '');
@@ -74,6 +78,12 @@ class SignUpViewModel extends ChangeNotifier {
 
   void _go(SignUpStep s) {
     _step = s;
+    _error = null;
+    notifyListeners();
+  }
+
+  void _fail(AuthFailure f) {
+    _error = f.message;
     notifyListeners();
   }
 
@@ -87,17 +97,23 @@ class SignUpViewModel extends ChangeNotifier {
 
   void setPhone(String v) {
     _phone = v;
+    _error = null;
     notifyListeners();
   }
 
   void setEmail(String v) {
     _emailText = v;
+    _error = null;
     notifyListeners();
   }
 
   Future<void> sendCode() async {
     if (_via == SignUpStep.phone ? !phoneReady : !emailReady) return;
-    await auth.sendCode(sentTo);
+    try {
+      await auth.sendCode(sentTo);
+    } on AuthFailure catch (f) {
+      return _fail(f);
+    }
     _code = '';
     _startResend();
     _go(SignUpStep.code);
@@ -105,7 +121,12 @@ class SignUpViewModel extends ChangeNotifier {
 
   Future<void> resend() async {
     if (_resendIn > 0) return;
-    await auth.sendCode(sentTo);
+    try {
+      await auth.sendCode(sentTo);
+    } on AuthFailure catch (f) {
+      return _fail(f);
+    }
+    _error = null;
     _startResend();
     notifyListeners();
   }
@@ -125,12 +146,19 @@ class SignUpViewModel extends ChangeNotifier {
     if (_checking) return;
     _code = v.replaceAll(RegExp(r'\D'), '');
     if (_code.length > codeLength) _code = _code.substring(0, codeLength);
+    _error = null;
     notifyListeners();
     if (_code.length < codeLength) return;
     _checking = true;
     notifyListeners();
     await _hold(checkHold);
-    _user = await auth.verify(to: sentTo, code: _code);
+    try {
+      _user = await auth.verify(to: sentTo, code: _code);
+    } on AuthFailure catch (f) {
+      _checking = false;
+      _code = '';
+      return _fail(f);
+    }
     _checking = false;
     _timer?.cancel();
     _go(SignUpStep.done);
@@ -140,7 +168,12 @@ class SignUpViewModel extends ChangeNotifier {
     _provider = p;
     _go(SignUpStep.connecting);
     await _hold(connectHold);
-    _user = await auth.connect(p);
+    try {
+      _user = await auth.connect(p);
+    } on AuthFailure catch (f) {
+      _step = SignUpStep.start;
+      return _fail(f);
+    }
     _go(SignUpStep.done);
   }
 

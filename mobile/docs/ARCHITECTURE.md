@@ -12,8 +12,9 @@
 |---|---|---|
 | Design system | `lib/core/theme`, `lib/core/widgets` | Tokens, ThemeData and reusable components. The only place visual constants live. |
 | Features | `lib/features/<feature>` | Screen (layout), view model (state and commands) and feature-local widgets. |
-| Data | `lib/data` | Immutable models and abstract repositories. Today there are only `Mock*Repository` (in-memory, with optional artificial delay to show loading states). |
-| App shell | `lib/app.dart`, `lib/core/router` | `MaterialApp.router`, theme and routes. |
+| Data | `lib/data` | Immutable models and abstract repositories. `Mock*Repository` (in-memory, with optional delay) for tests, goldens and offline work; `HttpAuthRepository` calls the backend through `data/api/` (`ApiClient`, `SessionStore`). |
+| Config | `lib/core/config` | Build-time settings from `--dart-define-from-file=env/<name>.json` (see `env/README.md`). With no `API_BASE_URL` the app runs on mocks. |
+| App shell | `lib/app.dart`, `lib/core/router` | `MaterialApp.router`, theme and routes. `SignInGuard` (go_router `onEnter`) keeps signed-out users out of every route after 03 Pick. |
 
 Dependencies only point downward: features → core / data. Features never import other features. Shared widgets go to `core/widgets`.
 

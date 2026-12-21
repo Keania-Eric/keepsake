@@ -98,4 +98,11 @@ abstract final class Formatters {
           };
     return '$n$suffix';
   }
+
+  /// "+2348120001122" → "+234 812 000 1122". Other numbers and emails pass
+  /// through unchanged.
+  static String contact(String raw) {
+    final m = RegExp(r'^\+234(\d{3})(\d{3})(\d{4})$').firstMatch(raw);
+    return m == null ? raw : '+234 ${m[1]} ${m[2]} ${m[3]}';
+  }
 }

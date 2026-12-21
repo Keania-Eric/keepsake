@@ -11,6 +11,15 @@
       "port": 8080
     },
     {
+      "name": "keepsake-web-api",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd mobile && exec flutter run -d web-server --web-hostname localhost --web-port 8081 --dart-define-from-file=env/local.json"
+      ],
+      "port": 8081
+    },
+    {
       "name": "keepsake-api",
       "runtimeExecutable": "bash",
       "runtimeArgs": [

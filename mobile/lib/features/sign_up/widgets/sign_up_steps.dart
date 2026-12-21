@@ -11,6 +11,7 @@ import '../../../data/models/user.dart';
 import '../sign_up_view_model.dart';
 import 'code_boxes.dart';
 import 'sign_up_art.dart';
+import 'sign_up_error.dart';
 
 /// I1 · Let's save your book.
 class StartStep extends StatelessWidget {
@@ -22,7 +23,9 @@ class StartStep extends StatelessWidget {
   });
 
   final SignUpViewModel vm;
-  final int photoCount;
+
+  /// Null when a signed-in-only screen opened the sheet, not 03's Add.
+  final int? photoCount;
   final VoidCallback onBack;
 
   @override
@@ -38,8 +41,10 @@ class StartStep extends StatelessWidget {
         Text('Let’s save your book.', style: text.signUpTitle),
         const SizedBox(height: AppSpacing.s10),
         Text(
-          'Sign in once so your $photoCount photos upload safely and your '
-          'book stays yours, on any phone.',
+          photoCount == null
+              ? 'Sign in once so your books stay yours, on any phone.'
+              : 'Sign in once so your $photoCount photos upload safely and '
+                    'your book stays yours, on any phone.',
           style: text.bodyRelaxed.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s20 + 2),
@@ -64,6 +69,7 @@ class StartStep extends StatelessWidget {
           if (p != SignInProvider.values.last)
             const SizedBox(height: AppSpacing.s10),
         ],
+        SignUpError(message: vm.error),
         const SizedBox(height: AppSpacing.s20 + 3),
         Row(
           children: [
@@ -83,7 +89,10 @@ class StartStep extends StatelessWidget {
             AppPressable(
               key: const Key('signUp.backToPhotos'),
               onTap: onBack,
-              child: Text('Back to photos', style: text.bodySMedium),
+              child: Text(
+                photoCount == null ? 'Not now' : 'Back to photos',
+                style: text.bodySMedium,
+              ),
             ),
           ],
         ),
@@ -119,6 +128,7 @@ class ContactStep extends StatelessWidget {
           AppPhoneField.email(onChanged: vm.setEmail, autofocus: true)
         else
           AppPhoneField(onChanged: vm.setPhone, autofocus: true),
+        SignUpError(message: vm.error),
         const SizedBox(height: AppSpacing.s16 + 2),
         AppButton(
           key: const Key('signUp.sendCode'),
@@ -154,6 +164,7 @@ class CodeStep extends StatelessWidget {
           enabled: !vm.checking,
           onChanged: vm.setCode,
         ),
+        SignUpError(message: vm.error),
         const SizedBox(height: AppSpacing.s20),
         Align(
           alignment: Alignment.centerLeft,

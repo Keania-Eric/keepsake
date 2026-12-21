@@ -38,6 +38,13 @@ class _CodeBoxesState extends State<CodeBoxes> {
   void didUpdateWidget(CodeBoxes old) {
     super.didUpdateWidget(old);
     if (widget.code != _controller.text) _controller.text = widget.code;
+    // Disabling the field while "Checking…" drops its focus; a rejected
+    // code re-enables it, and the keyboard should come straight back.
+    if (widget.enabled && !old.enabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override

@@ -1,7 +1,18 @@
 import '../models/user.dart';
 import 'mock_data.dart';
 
-/// Sign-in and sign-up in one passwordless flow (I1–I9).
+/// A sign-in step failed. [message] is written for people (shown in I4).
+class AuthFailure implements Exception {
+  const AuthFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'AuthFailure($message)';
+}
+
+/// Sign-in and sign-up in one passwordless flow (I1–I9). Failures throw
+/// [AuthFailure].
 abstract interface class AuthRepository {
   Future<User?> currentUser();
 
@@ -37,7 +48,7 @@ class MockAuthRepository implements AuthRepository {
   Future<User> verify({required String to, required String code}) async {
     await _latency();
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-      throw ArgumentError.value(code, 'code', 'needs 6 digits');
+      throw const AuthFailure('That code didn’t match.');
     }
     return user = MockData.account(contact: to.contains('@') ? null : to);
   }

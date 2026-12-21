@@ -12,12 +12,10 @@ import 'sign_up_view_model.dart';
 import 'widgets/sign_up_art.dart';
 import 'widgets/sign_up_steps.dart';
 
-/// I1–I7 over 03 Pick. True once signed in and "Build my book" is tapped;
-/// false for "Back to photos" or a dismiss.
-Future<bool> showSignUpSheet(
-  BuildContext context, {
-  required int photoCount,
-}) async {
+/// I1–I7. True once signed in and the last step's button is tapped; false
+/// for "Back to photos" / "Not now" or a dismiss. [photoCount] is set from
+/// 03's Add; the sign-in guard leaves it null for its general copy.
+Future<bool> showSignUpSheet(BuildContext context, {int? photoCount}) async {
   final auth = context.read<AuthRepository>();
   final done = await showAppSheet<bool>(
     context: context,
@@ -34,15 +32,10 @@ Future<bool> showSignUpSheet(
 }
 
 class SignUpSheet extends StatefulWidget {
-  const SignUpSheet({
-    super.key,
-    required this.auth,
-    required this.photoCount,
-    this.vm,
-  });
+  const SignUpSheet({super.key, required this.auth, this.photoCount, this.vm});
 
   final AuthRepository auth;
-  final int photoCount;
+  final int? photoCount;
 
   /// Injected in tests and goldens to start on a later step.
   final SignUpViewModel? vm;
@@ -83,6 +76,7 @@ class _SignUpSheetState extends State<SignUpSheet> {
               SignUpStep.code => CodeStep(vm: _vm),
               SignUpStep.connecting => _Connecting(vm: _vm),
               SignUpStep.done => _Done(
+                fromPick: widget.photoCount != null,
                 onBuild: () => Navigator.of(context).pop(true),
               ),
             },
@@ -132,8 +126,9 @@ class _Connecting extends StatelessWidget {
 
 /// I7 · You're all set.
 class _Done extends StatelessWidget {
-  const _Done({required this.onBuild});
+  const _Done({required this.fromPick, required this.onBuild});
 
+  final bool fromPick;
   final VoidCallback onBuild;
 
   @override
@@ -155,15 +150,17 @@ class _Done extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.s10),
         Text(
-          'Your photos are uploading to your account now. '
-          'Let’s build your book.',
+          fromPick
+              ? 'Your photos are uploading to your account now. '
+                    'Let’s build your book.'
+              : 'Your books are saved to your account.',
           textAlign: TextAlign.center,
           style: text.bodyRelaxed.copyWith(color: colors.textSecondary),
         ),
         const SizedBox(height: AppSpacing.s20 + 2),
         AppButton(
           key: const Key('signUp.build'),
-          label: 'Build my book',
+          label: fromPick ? 'Build my book' : 'Continue',
           size: AppButtonSize.compact,
           onPressed: onBuild,
         ),

@@ -21,13 +21,19 @@ import '../../features/preview/preview_screen.dart';
 import '../../features/track/track_screen.dart';
 import '../../features/welcome/welcome_screen.dart';
 import 'routes.dart';
+import 'sign_in_guard.dart';
 import 'transitions.dart';
 
 /// App routes. The flow is linear (design/INDEX.md), so there is no tab
-/// shell. Every route uses the Figma screen-push transition.
-GoRouter buildRouter({String initialLocation = Routes.welcomePath}) {
+/// shell. Every route uses the Figma screen-push transition. [guard] keeps
+/// signed-out users out of the routes after 03 Pick.
+GoRouter buildRouter({
+  String initialLocation = Routes.welcomePath,
+  SignInGuard? guard,
+}) {
   return GoRouter(
     initialLocation: initialLocation,
+    onEnter: guard?.onEnter,
     routes: [
       GoRoute(
         path: Routes.welcomePath,
