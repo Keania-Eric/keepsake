@@ -1,0 +1,81 @@
+# Photo upload paths → PhotoRepository.upload in
+# mobile/lib/data/repositories/photo_repository.dart. Uploads start from
+# 03's Add and run in the background while the book is made (I7: "Your
+# photos are uploading to your account now").
+
+parameters:
+  photoId: &photoId
+    name: id
+    in: path
+    required: true
+    schema: {type: string, format: uuid}
+
+upload:
+  parameters: [*photoId]
+  post:
+    operationId: photoUploadTarget
+    x-repository: PhotoRepository.upload
+    summary: Where to upload a photo's bytes.
+    description: |
+      Returns a signed storage URL. Ask again if it expires or the upload
+      fails. 409 if the photo is already uploaded.
+    tags: [photos]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [content_type, bytes]
+            properties:
+              content_type:
+                type: string
+                enum: [image/jpeg, image/heic, image/png]
+              bytes:
+                type: integer
+                minimum: 1
+                maximum: 52428800
+                description: File size; up to 50 MB.
+          example:
+            content_type: image/jpeg
+            bytes: 3481920
+    responses:
+      '200':
+        description: The upload target.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/UploadTarget}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+
+uploaded:
+  parameters: [*photoId]
+  post:
+    operationId: confirmPhotoUpload
+    x-repository: PhotoRepository.upload
+    summary: Confirm a photo's upload.
+    description: |
+      The server checks the stored file (it exists, is an image, matches the
+      declared size) and marks the photo `uploaded`. 422 if the file is
+      missing or isn't an image: ask for a new target and upload again.
+      Confirming twice is harmless.
+    tags: [photos]
+    responses:
+      '200':
+        description: The uploaded photo.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Photo}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '422':
+        $ref: ../components/responses.yaml#/Invalid

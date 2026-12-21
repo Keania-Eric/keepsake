@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Keepsake API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contract between the Keepsake app (`mobile/`) and its server (`backend/`).
     Every path maps to a method on a repository interface in
@@ -14,6 +14,10 @@ servers:
 tags:
   - name: auth
     description: Passwordless sign-in (Figma I1–I9) → `AuthRepository`.
+  - name: books
+    description: The shelf, drafts and their pages (02, 04–11) → `BookRepository`.
+  - name: photos
+    description: Background photo uploads from 03's Add → `PhotoRepository`.
 security:
   - bearer: []
 paths:
@@ -27,6 +31,26 @@ paths:
     $ref: paths/auth.yaml#/me
   /auth/logout:
     $ref: paths/auth.yaml#/logout
+  /books:
+    $ref: paths/books.yaml#/books
+  /books/current-draft:
+    $ref: paths/books.yaml#/currentDraft
+  /books/{id}:
+    $ref: paths/books.yaml#/book
+  /books/{id}/copies:
+    $ref: paths/books.yaml#/copies
+  /books/{id}/chapters:
+    $ref: paths/books.yaml#/chapters
+  /books/{id}/name-ideas:
+    $ref: paths/books.yaml#/nameIdeas
+  /books/{id}/print-check:
+    $ref: paths/books.yaml#/printCheck
+  /books/{id}/spreads:
+    $ref: paths/books.yaml#/spreads
+  /photos/{id}/upload:
+    $ref: paths/photos.yaml#/upload
+  /photos/{id}/uploaded:
+    $ref: paths/photos.yaml#/uploaded
 components:
   securitySchemes:
     bearer:

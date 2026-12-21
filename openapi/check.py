@@ -4,9 +4,10 @@ python3 -I openapi/check.py
 
 1. Every $ref resolves (across files).
 2. Every operation has operationId, x-repository, tags and responses.
-3. x-repository names a real method on a Dart interface in
-   mobile/lib/data/repositories/.
-4. Every example validates against its schema (JSON Schema 2020-12).
+3. x-repository names a real method (or a list of them) on a Dart interface
+   in mobile/lib/data/repositories/.
+4. Every example validates against its schema (JSON Schema 2020-12): media
+   `example`/`examples` and schema-level `example`/`examples`.
 5. operationIds are unique.
 
 With --responses DIR (recorded by the backend's contract tests, see
@@ -159,21 +160,28 @@ def main() -> int:
                 errors.append(f"{where}: duplicate operationId {oid}")
             op_ids.add(oid)
             ops[oid] = op
-            repo = op.get("x-repository")
-            if repo and repo not in methods:
-                errors.append(f"{where}: x-repository {repo} not found in Dart")
+            repos = op.get("x-repository") or []
+            for repo in [repos] if isinstance(repos, str) else repos:
+                if repo not in methods:
+                    errors.append(f"{where}: x-repository {repo} not found in Dart")
             bodies = [op.get("requestBody", {})] + list(op.get("responses", {}).values())
             for body in bodies:
                 for media in body.get("content", {}).values():
                     schema = media.get("schema", {})
                     exs = [media["example"]] if "example" in media else []
+                    exs += [e["value"] for e in media.get("examples", {}).values()
+                            if isinstance(e, dict) and "value" in e]
                     check_examples(schema, exs, where)
     # Schema-level `examples`.
     def walk(node, where):
         if isinstance(node, dict):
-            if "examples" in node and isinstance(node["examples"], list) and "type" in node:
+            is_schema = "type" in node or "properties" in node
+            if "examples" in node and isinstance(node["examples"], list) and is_schema:
                 sub = {k: v for k, v in node.items() if k != "examples"}
                 check_examples(sub, node["examples"], where)
+            if "example" in node and is_schema:
+                sub = {k: v for k, v in node.items() if k != "example"}
+                check_examples(sub, [node["example"]], where)
             for k, v in node.items():
                 walk(v, f"{where}.{k}")
         elif isinstance(node, list):

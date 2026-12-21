@@ -27,3 +27,26 @@ TooManyRequests:
         $ref: schemas.yaml#/Error
       example:
         message: Too many attempts. Try again in 30 seconds.
+NotFound:
+  description: No such book or photo, or it belongs to someone else.
+  content:
+    application/json:
+      schema:
+        $ref: schemas.yaml#/Error
+      example:
+        message: Not found.
+Conflict:
+  description: The change can't apply to the book as it is now.
+  content:
+    application/json:
+      schema:
+        $ref: schemas.yaml#/Error
+      examples:
+        stale:
+          summary: Spreads were saved from an older revision (another device edited the book).
+          value:
+            message: This book changed on another device. Reload to see the latest.
+        notDraft:
+          summary: The book was ordered, so it can't be edited or deleted.
+          value:
+            message: This book has been ordered and can't be changed.

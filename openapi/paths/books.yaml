@@ -1,0 +1,277 @@
+# Book paths (Figma 02, 04–11) → BookRepository in
+# mobile/lib/data/repositories/book_repository.dart.
+# The guided tour's demo (beginDemo/endDemo) stays in the app: nothing it
+# makes reaches the server.
+
+parameters:
+  bookId: &bookId
+    name: id
+    in: path
+    required: true
+    schema: {type: string, format: uuid}
+
+books:
+  get:
+    operationId: listBooks
+    x-repository: BookRepository.shelf
+    summary: The shelf.
+    description: Every book of the signed-in user, in shelf order with drafts last (02).
+    tags: [books]
+    responses:
+      '200':
+        description: The shelf.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [books]
+              properties:
+                books:
+                  type: array
+                  items: {$ref: ../components/books.yaml#/Book}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+  post:
+    operationId: startDraft
+    x-repository: BookRepository.startDraft
+    summary: Start a draft from picked photos.
+    description: |
+      Called from 03's Add. Creates the draft and a pending photo for each
+      pick, then makes it the current draft. The server works out chapters,
+      title ideas and the first layout from the metadata alone, so 04 doesn't
+      wait for uploads. The app then uploads every photo in the background
+      (`POST /photos/{id}/upload` → storage → `POST /photos/{id}/uploaded`).
+    tags: [books]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [photos]
+            properties:
+              photos:
+                type: array
+                minItems: 20
+                maxItems: 60
+                description: In selection order (the handoff asks for 20 to 60).
+                items: {$ref: ../components/books.yaml#/PhotoInput}
+    responses:
+      '201':
+        description: The new draft and its pending photos.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/NewDraft}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+
+currentDraft:
+  get:
+    operationId: currentDraft
+    x-repository: BookRepository.currentDraft
+    summary: The draft being made, if any.
+    description: The newest draft. 204 when there is none (02's empty state).
+    tags: [books]
+    responses:
+      '200':
+        description: The current draft.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Book}
+      '204':
+        description: No draft.
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+
+book:
+  parameters: [*bookId]
+  patch:
+    operationId: updateBook
+    x-repository: [BookRepository.save, BookRepository.saveTitle]
+    summary: Change a draft's title, subtitle, spine text, cover or format.
+    description: |
+      Send only the fields that change (05 title, 07–08 cover and format).
+      `revision` goes up. Ordered books can't change (409).
+    tags: [books]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            properties:
+              title: {type: string, minLength: 1, maxLength: 60}
+              subtitle: {type: [string, 'null'], maxLength: 60}
+              spine_text: {type: [string, 'null'], maxLength: 40}
+              format: {type: string, enum: [softcover, hardcover]}
+              cover: {$ref: ../components/books.yaml#/CoverDesign}
+          example:
+            title: Detty December
+            subtitle: Lagos · 2025
+    responses:
+      '200':
+        description: The updated book.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Book}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Invalid
+  delete:
+    operationId: deleteDraft
+    x-repository: BookRepository.delete
+    summary: Delete a draft (06a).
+    description: Its photos are deleted too unless another book uses them. Ordered books can't be deleted (409).
+    tags: [books]
+    responses:
+      '204':
+        description: Deleted.
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+
+copies:
+  parameters: [*bookId]
+  post:
+    operationId: duplicateBook
+    x-repository: BookRepository.duplicate
+    summary: Copy a book into a new draft (06a).
+    description: The copy shares the original's photos (no new uploads) and becomes the current draft. Works for ordered books too.
+    tags: [books]
+    responses:
+      '201':
+        description: The new draft.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Book}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+
+chapters:
+  parameters: [*bookId]
+  get:
+    operationId: listChapters
+    x-repository: BookRepository.chapters
+    summary: The book's photos grouped into chapters by date taken (04, 06).
+    tags: [books]
+    responses:
+      '200':
+        description: Chapters in book order.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [chapters]
+              properties:
+                chapters:
+                  type: array
+                  items: {$ref: ../components/books.yaml#/Chapter}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+
+nameIdeas:
+  parameters: [*bookId]
+  get:
+    operationId: nameIdeas
+    x-repository: BookRepository.nameIdeas
+    summary: Title ideas and an automatic subtitle (05).
+    description: From the photos' places (reverse-geocoded on the server) and dates.
+    tags: [books]
+    responses:
+      '200':
+        description: Suggestions.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/NameIdeas}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+
+printCheck:
+  parameters: [*bookId]
+  get:
+    operationId: printCheck
+    x-repository: BookRepository.printCheck
+    summary: How ready the book is to print (06).
+    description: |
+      Score, checklist and chapter strip. A photo is soft when its pixels
+      fall under 250 DPI at its placed size (Design Guide's print warning).
+    tags: [books]
+    responses:
+      '200':
+        description: The check.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/PrintCheck}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+
+spreads:
+  parameters: [*bookId]
+  get:
+    operationId: listSpreads
+    x-repository: BookRepository.spreads
+    summary: The book's spreads (09–11).
+    description: Laid out by the server on first ask. `soft` flags come from the photos' pixel sizes.
+    tags: [books]
+    responses:
+      '200':
+        description: Spreads and the revision they belong to.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Spreads}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+  put:
+    operationId: saveSpreads
+    x-repository: BookRepository.saveSpreads
+    summary: Replace the book's spreads after editing (09, 10).
+    description: |
+      Send every spread and the `revision` they were loaded at. If the book
+      changed since (another device), nothing is saved and the answer is
+      409. Every photo must belong to the book. `soft` is ignored and
+      recomputed.
+    tags: [books]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: ../components/books.yaml#/Spreads}
+    responses:
+      '200':
+        description: Saved. The new revision, with `soft` flags recomputed.
+        content:
+          application/json:
+            schema: {$ref: ../components/books.yaml#/Spreads}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Invalid

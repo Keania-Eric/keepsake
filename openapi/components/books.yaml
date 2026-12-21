@@ -1,0 +1,332 @@
+# Book and photo schemas (Figma 03–11). Reference as components/books.yaml#/Name.
+# Enum values are the Dart enum names in snake_case (fullBleed → full_bleed).
+
+PhotoInput:
+  type: object
+  description: |
+    A picked photo as the app knows it on the device (03). The server needs
+    the date, place and pixel size to build chapters, title ideas, the print
+    check and the first layout before any bytes arrive.
+  additionalProperties: false
+  required: [client_ref, width, height]
+  properties:
+    client_ref:
+      type: string
+      maxLength: 255
+      description: The device library's id, echoed back so the app can match its local copy.
+    taken_at:
+      type: [string, 'null']
+      format: date-time
+    width:
+      type: integer
+      minimum: 1
+      description: Original width in pixels.
+    height:
+      type: integer
+      minimum: 1
+    location:
+      oneOf:
+        - type: 'null'
+        - $ref: '#/Location'
+  example:
+    client_ref: 'ph_A1B2'
+    taken_at: '2025-12-27T21:14:00+01:00'
+    width: 4032
+    height: 3024
+    location: {lat: 6.4541, lng: 3.4347}
+
+Location:
+  type: object
+  additionalProperties: false
+  required: [lat, lng]
+  properties:
+    lat: {type: number, minimum: -90, maximum: 90}
+    lng: {type: number, minimum: -180, maximum: 180}
+
+Photo:
+  type: object
+  description: |
+    A photo on the server. `status` is `pending` until its upload is
+    confirmed; a book can't be ordered while any of its photos is pending.
+    `url` is a short-lived signed link, null until uploaded.
+  additionalProperties: false
+  required: [id, client_ref, taken_at, width, height, status, url]
+  properties:
+    id: {type: string, format: uuid}
+    client_ref: {type: string}
+    taken_at: {type: [string, 'null'], format: date-time}
+    width: {type: integer}
+    height: {type: integer}
+    status:
+      type: string
+      enum: [pending, uploaded]
+    url: {type: [string, 'null'], format: uri}
+  example:
+    id: 01a29700-6a1e-7c3d-9b2f-3e4a5b6c7d8e
+    client_ref: ph_A1B2
+    taken_at: '2025-12-27T21:14:00+01:00'
+    width: 4032
+    height: 3024
+    status: pending
+    url: null
+
+UploadTarget:
+  type: object
+  description: |
+    Where to send one photo's bytes: a signed URL straight to storage, so
+    photos never pass through the API server. Send the file with exactly
+    `method` and `headers`, then confirm with `POST /photos/{id}/uploaded`.
+  additionalProperties: false
+  required: [url, method, headers, expires_in]
+  properties:
+    url: {type: string, format: uri}
+    method: {type: string, enum: [PUT, POST]}
+    headers:
+      type: object
+      additionalProperties: {type: string}
+    expires_in:
+      type: integer
+      description: Seconds the URL stays valid. Ask again after it expires.
+  example:
+    url: https://storage.example.com/photos/01a29700.jpg?X-Signature=abc
+    method: PUT
+    headers: {Content-Type: image/jpeg}
+    expires_in: 900
+
+CoverDesign:
+  type: object
+  description: Template, shade and type chosen on 07–08.
+  additionalProperties: false
+  required: [template, wrap_mode, shade, type, wrap_photo_id]
+  properties:
+    template:
+      type: string
+      enum: [linen, petal, bold_shapes, pressed_bloom, photo_wrap]
+    wrap_mode:
+      type: string
+      enum: [full_photo, above_title]
+    shade:
+      type: string
+      enum: [sand, terracotta, espresso, sage, charcoal]
+    type:
+      type: string
+      enum: [editorial, classic, quiet]
+    wrap_photo_id:
+      type: [string, 'null']
+      format: uuid
+      description: Photo wrap shot; null falls back to the book's cover photo.
+
+Book:
+  type: object
+  description: |
+    A book on the shelf (02) or being made. How its spine looks on the shelf
+    is drawn by the app from `cover`, `format` and `page_count`.
+  additionalProperties: false
+  required: [id, status, title, subtitle, spine_text, format, cover, photo_count,
+    page_count, print_ready, cover_photo_id, edition, edited_at, revision]
+  properties:
+    id: {type: string, format: uuid}
+    status:
+      type: string
+      enum: [draft, ordered, delivered]
+      description: Only drafts can be edited or deleted.
+    title: {type: string, maxLength: 60}
+    subtitle:
+      type: [string, 'null']
+      maxLength: 60
+      description: Printed under the title, e.g. "Lagos · 2026".
+    spine_text:
+      type: [string, 'null']
+      maxLength: 40
+      description: Printed down the spine (08); null until added.
+    format:
+      type: string
+      enum: [softcover, hardcover]
+    cover:
+      $ref: '#/CoverDesign'
+    photo_count: {type: integer, minimum: 0}
+    page_count: {type: integer, minimum: 0}
+    print_ready:
+      type: number
+      minimum: 0
+      maximum: 1
+      description: Share of print checks passed (06).
+    cover_photo_id: {type: [string, 'null'], format: uuid}
+    edition:
+      type: [integer, 'null']
+      minimum: 1
+      description: Printed edition number once ordered.
+    edited_at: {type: string, format: date-time}
+    revision:
+      type: integer
+      minimum: 1
+      description: Goes up on every change. Send it back when saving spreads.
+  example:
+    id: 01a29700-0000-7000-8000-000000000001
+    status: draft
+    title: Detty December
+    subtitle: Lagos · 2025
+    spine_text: null
+    format: hardcover
+    cover: {template: linen, wrap_mode: full_photo, shade: espresso, type: editorial, wrap_photo_id: null}
+    photo_count: 42
+    page_count: 24
+    print_ready: 0.86
+    cover_photo_id: 01a29700-6a1e-7c3d-9b2f-3e4a5b6c7d8e
+    edition: null
+    edited_at: '2026-12-21T09:30:00Z'
+    revision: 3
+
+NewDraft:
+  type: object
+  description: A new draft (04) and its photos, each waiting for its upload.
+  additionalProperties: false
+  required: [book, photos]
+  properties:
+    book: {$ref: '#/Book'}
+    photos:
+      type: array
+      description: In selection order, one per `PhotoInput`.
+      items: {$ref: '#/Photo'}
+
+Chapter:
+  type: object
+  description: A run of photos grouped by date taken (04, 06).
+  additionalProperties: false
+  required: [title, photo_count]
+  properties:
+    title: {type: string, examples: ['Friendsmas, Ikoyi']}
+    photo_count: {type: integer, minimum: 1}
+
+NameIdeas:
+  type: object
+  description: Title and subtitle suggestions from the photos' places and dates (05).
+  additionalProperties: false
+  required: [title, ideas, subtitle]
+  properties:
+    title: {type: string, description: The suggestion the field starts with.}
+    ideas:
+      type: array
+      items: {type: string}
+      description: Alternatives offered as chips.
+    subtitle: {type: string, description: 'Place and year, e.g. "Lagos · 2025".'}
+  example:
+    title: Detty December
+    ideas: [Lagos Nights, Friendsmas, December in Ikoyi]
+    subtitle: Lagos · 2025
+
+PrintCheck:
+  type: object
+  description: How ready a draft is to print (06 score card, checklist and chapter strip).
+  additionalProperties: false
+  required: [score, photo_count, page_count, chapter_count, blurry_count, needs_spine_text, spreads]
+  properties:
+    score: {type: integer, minimum: 0, maximum: 100}
+    photo_count: {type: integer}
+    page_count: {type: integer}
+    chapter_count: {type: integer}
+    blurry_count:
+      type: integer
+      description: Photos too small to print sharp at their placed size.
+    needs_spine_text: {type: boolean}
+    spreads:
+      type: array
+      description: One spread per chapter.
+      items:
+        type: object
+        additionalProperties: false
+        required: [left_photo_id, right_photo_id, flagged]
+        properties:
+          left_photo_id: {type: string, format: uuid}
+          right_photo_id: {type: string, format: uuid}
+          flagged: {type: boolean, description: One of the two may print soft.}
+
+PhotoAdjust:
+  type: object
+  description: The photo's crop in its slot (09b).
+  additionalProperties: false
+  required: [zoom, offset_x, offset_y, quarter_turns, flipped, fit]
+  properties:
+    zoom: {type: number, minimum: 1, maximum: 3}
+    offset_x:
+      type: number
+      minimum: -1
+      maximum: 1
+      description: Pan as a fraction of the slot size, within ±(zoom−1)/2.
+    offset_y: {type: number, minimum: -1, maximum: 1}
+    quarter_turns: {type: integer, minimum: 0, maximum: 3}
+    flipped: {type: boolean}
+    fit: {type: boolean, description: Fit the whole photo instead of filling the slot.}
+
+PlacedPhoto:
+  type: object
+  additionalProperties: false
+  required: [photo_id, adjust]
+  properties:
+    photo_id: {type: string, format: uuid}
+    soft:
+      type: boolean
+      readOnly: true
+      description: Set by the server, which knows the pixel size. Ignored when sent.
+    adjust: {$ref: '#/PhotoAdjust'}
+
+Page:
+  type: object
+  description: One printed page (09).
+  additionalProperties: false
+  required: [layout, slots, caption, place, style, heading, soft_accepted]
+  properties:
+    layout:
+      type: string
+      enum: [title, full_bleed, gallery, pair, grid, text]
+      description: 'Photo slots: title 0, full_bleed 1, gallery 1, pair 2, grid 4, text 0.'
+    slots:
+      type: array
+      maxItems: 4
+      description: One entry per layout slot; null is an empty "+" slot.
+      items:
+        oneOf:
+          - type: 'null'
+          - $ref: '#/PlacedPhoto'
+    caption: {type: string, maxLength: 280}
+    place: {type: string, enum: [below, beside, on_photo]}
+    style: {type: string, enum: [serif_italic, clean_sans, handwritten]}
+    heading:
+      type: string
+      maxLength: 80
+      description: Text layout only, the large line above the caption.
+    soft_accepted:
+      type: boolean
+      description: '"Keep anyway" was tapped on this page''s print warning (09g).'
+
+Spread:
+  type: object
+  description: Two facing pages, numbered `number`–`number`+1.
+  additionalProperties: false
+  required: [number, chapter, left, right]
+  properties:
+    number:
+      type: integer
+      minimum: 1
+      description: Left page number (odd).
+    chapter:
+      type: string
+      description: Eyebrow above the spread, e.g. "FRIENDSMAS, IKOYI".
+    left: {$ref: '#/Page'}
+    right: {$ref: '#/Page'}
+
+Spreads:
+  type: object
+  additionalProperties: false
+  required: [revision, spreads]
+  properties:
+    revision:
+      type: integer
+      minimum: 1
+      description: The book's revision these spreads belong to.
+    spreads:
+      type: array
+      minItems: 12
+      maxItems: 30
+      description: 24–60 pages (10f stops removal at 24).
+      items: {$ref: '#/Spread'}
