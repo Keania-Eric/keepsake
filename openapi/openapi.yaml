@@ -39,6 +39,8 @@ paths:
     $ref: paths/books.yaml#/book
   /books/{id}/copies:
     $ref: paths/books.yaml#/copies
+  /books/{id}/photos:
+    $ref: paths/books.yaml#/photos
   /books/{id}/chapters:
     $ref: paths/books.yaml#/chapters
   /books/{id}/name-ideas:

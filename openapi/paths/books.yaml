@@ -163,6 +163,35 @@ copies:
       '404':
         $ref: ../components/responses.yaml#/NotFound
 
+photos:
+  parameters: [*bookId]
+  get:
+    operationId: listBookPhotos
+    x-repository: [BookRepository.shelf, BookRepository.currentDraft]
+    summary: A book's photos, in picked order.
+    description: |
+      How the app matches the book's photo ids to its local copies
+      (`client_ref`) after a restart, and finds the signed `url` of photos
+      it doesn't have.
+    tags: [books]
+    responses:
+      '200':
+        description: The photos.
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [photos]
+              properties:
+                photos:
+                  type: array
+                  items: {$ref: ../components/books.yaml#/Photo}
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+
 chapters:
   parameters: [*bookId]
   get:
@@ -234,7 +263,7 @@ spreads:
     operationId: listSpreads
     x-repository: BookRepository.spreads
     summary: The book's spreads (09–11).
-    description: Laid out by the server on first ask. `soft` flags come from the photos' pixel sizes.
+    description: Laid out by the server when the draft starts. `soft` flags come from the photos' pixel sizes.
     tags: [books]
     responses:
       '200':

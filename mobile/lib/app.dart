@@ -12,6 +12,8 @@ import 'data/api/social_sign_in.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/book_repository.dart';
 import 'data/repositories/http_auth_repository.dart';
+import 'data/repositories/http_book_repository.dart';
+import 'data/repositories/http_photo_repository.dart';
 import 'data/repositories/order_repository.dart';
 import 'data/repositories/photo_repository.dart';
 import 'features/tour/tour_controller.dart';
@@ -34,16 +36,35 @@ class KeepsakeApp extends StatefulWidget {
 }
 
 class _KeepsakeAppState extends State<KeepsakeApp> {
+  late final ApiClient _api = ApiClient(baseUrl: AppConfig.apiBaseUrl);
   late final AuthRepository _auth = widget.auth ?? _defaultAuth();
+
+  // With the backend, books and photos use the signed-in account's token.
+  late final PhotoRepository _photos = switch (_auth) {
+    final HttpAuthRepository a => HttpPhotoRepository(
+      api: _api,
+      token: a.token,
+    ),
+    _ => MockPhotoRepository(),
+  };
+  late final BookRepository _books = switch (_auth) {
+    final HttpAuthRepository a => HttpBookRepository(
+      api: _api,
+      token: a.token,
+      photos: _photos,
+      clock: widget.clock,
+    ),
+    _ => MockBookRepository(clock: widget.clock),
+  };
   final _tour = TourController();
   late final _guard = SignInGuard(auth: _auth, tour: _tour);
   late final GoRouter _router = widget.initialLocation == null
       ? buildRouter(guard: _guard)
       : buildRouter(initialLocation: widget.initialLocation!, guard: _guard);
 
-  static AuthRepository _defaultAuth() => AppConfig.useBackend
+  AuthRepository _defaultAuth() => AppConfig.useBackend
       ? HttpAuthRepository(
-          api: ApiClient(baseUrl: AppConfig.apiBaseUrl),
+          api: _api,
           store: SecureSessionStore(),
           social: NativeSocialSignIn(
             googleClientId: AppConfig.googleIosClientId,
@@ -64,13 +85,11 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
     // Repositories are injected app-wide; swap the mocks for real ones here.
     return MultiProvider(
       providers: [
-        Provider<BookRepository>(
-          create: (_) => MockBookRepository(clock: widget.clock),
-        ),
+        Provider<BookRepository>.value(value: _books),
         Provider<OrderRepository>(
           create: (_) => MockOrderRepository(clock: widget.clock),
         ),
-        Provider<PhotoRepository>(create: (_) => MockPhotoRepository()),
+        Provider<PhotoRepository>.value(value: _photos),
         Provider<AuthRepository>.value(value: _auth),
         ChangeNotifierProvider.value(value: _tour),
       ],

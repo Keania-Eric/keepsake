@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -31,6 +32,10 @@ func Options() laravel.Options {
 			APIPrefix: "/api/v1",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// The app's browser build uploads photos to the local disk's signed
+			// URLs (development); S3 buckets answer CORS with their own policy.
+			m.Replace(middleware.HandleCORS{Paths: []string{"api/*", "storage/private/local/*"}})
+
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{

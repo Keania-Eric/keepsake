@@ -13,7 +13,7 @@
 | Area | Spec | Backend | App repository |
 |---|---|---|---|
 | Auth (I1–I9) | 0.1 | built, contract-checked (13 responses) | mock |
-| Books, photos (02–11) | 0.2 draft, needs review | — | mock |
+| Books, photos (02–11) | 0.2 | built, contract-tested | connected (bundled demo library) |
 | Orders | — | — | mock |
 
 ## Contract check against the backend
@@ -28,10 +28,11 @@ It fails when a status isn't documented, a body doesn't match its schema (User a
 Decided 2026-12-21: the **server** does the smart work (chapters, title ideas, print check, first layout) from the photo metadata sent when the draft starts, and photos **upload in the background from 03's Add** through signed storage URLs (`POST /photos/{id}/upload` → storage → `POST /photos/{id}/uploaded`). Spreads are saved whole with the book's `revision`; a stale revision gets 409. The tour demo stays in the app.
 
 Open questions:
-1. **Storage.** Any S3-compatible bucket works with Laravel Go's `storage.TemporaryUploadURL` (S3, Cloudflare R2, Laravel Cloud…). Which provider, and MinIO in Podman for local development? The docs only describe signed uploads for S3 and Laravel Cloud, not the local disk.
-2. **Place names.** Chapter titles and title ideas need reverse geocoding of photo locations. Which service (cost and privacy differ)? Until then, chapters can use dates only.
+1. **Storage.** Which production bucket (S3, Cloudflare R2, Laravel Cloud…)? Development needs none: the built-in `local` disk signs uploads too (filesystem.md, Temporary URLs), served by the API at `/storage/private/local`.
+2. **Place names.** Chapter titles and title ideas need reverse geocoding of photo locations. Which service (cost and privacy differ)? Until then they use dates only ("20 Dec", "December 2025"); locations are already stored.
 3. **Reading the phone's library.** The app needs each photo's date, size and location, and its bytes; today `Photo` is a bundled asset. That needs a photo-library package (e.g. `photo_manager`), which needs approval.
 4. **Display images.** `Photo.url` is the original. Thumbnails for the editor and shelf are left for later.
+5. **Print size.** The designs give none. The soft-photo check assumes 8 in square pages at 250 DPI (`backend/support/bookmaker`); confirm with the printer.
 
 ## Open questions (auth)
 1. ~~Name after phone or email sign-up~~ **Decided 2026-12-21:** use the checkout name. `name` stays null until the first order, and placing that order sets it from the delivery name. The orders spec must include this rule, and the app shows the contact while it is null.

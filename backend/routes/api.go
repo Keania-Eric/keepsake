@@ -8,10 +8,20 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/apitokens"
+	"app/handlers/bookchapters"
+	"app/handlers/bookcopies"
+	"app/handlers/booknameideas"
+	"app/handlers/bookphotos"
+	"app/handlers/bookprintchecks"
+	"app/handlers/books"
+	"app/handlers/bookspreads"
+	"app/handlers/currentdrafts"
 	"app/handlers/me"
+	"app/handlers/photouploads"
 	"app/handlers/signincodes"
 	"app/handlers/socialtokens"
 	"app/handlers/tokens"
+	"app/handlers/uploadedphotos"
 )
 
 // API serves the mobile app; openapi/openapi.yaml at the repo root is its contract...
@@ -25,6 +35,22 @@ func API(route *routing.Router, cfg *config.Config) {
 	signedIn := route.Middleware(auth.Via(apitokens.User))
 	signedIn.Get("/me", me.Show)
 	signedIn.Post("/auth/logout", tokens.Destroy)
+
+	signedIn.Get("/books", books.Index)
+	signedIn.Post("/books", books.Store)
+	signedIn.Get("/books/current-draft", currentdrafts.Show)
+	signedIn.Patch("/books/{id}", books.Update)
+	signedIn.Delete("/books/{id}", books.Destroy)
+	signedIn.Post("/books/{id}/copies", bookcopies.Store)
+	signedIn.Get("/books/{id}/photos", bookphotos.Index)
+	signedIn.Get("/books/{id}/chapters", bookchapters.Index)
+	signedIn.Get("/books/{id}/name-ideas", booknameideas.Show)
+	signedIn.Get("/books/{id}/print-check", bookprintchecks.Show)
+	signedIn.Get("/books/{id}/spreads", bookspreads.Show)
+	signedIn.Put("/books/{id}/spreads", bookspreads.Update)
+
+	signedIn.Post("/photos/{id}/upload", photouploads.Store)
+	signedIn.Post("/photos/{id}/uploaded", uploadedphotos.Store)
 }
 
 func version(*web.Request) *web.Response {

@@ -41,6 +41,21 @@ class ApiClient {
     String? token,
   }) => _send('POST', path, body: body, token: token);
 
+  Future<Map<String, dynamic>?> put(
+    String path, {
+    Object? body,
+    String? token,
+  }) => _send('PUT', path, body: body, token: token);
+
+  Future<Map<String, dynamic>?> patch(
+    String path, {
+    Object? body,
+    String? token,
+  }) => _send('PATCH', path, body: body, token: token);
+
+  Future<Map<String, dynamic>?> delete(String path, {String? token}) =>
+      _send('DELETE', path, token: token);
+
   Future<Map<String, dynamic>?> _send(
     String method,
     String path, {

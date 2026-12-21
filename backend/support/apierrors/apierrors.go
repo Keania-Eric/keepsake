@@ -1,0 +1,30 @@
+// Package apierrors answers the actions' errors with the API contract's statuses.
+package apierrors
+
+import (
+	"errors"
+	"net/http"
+
+	"go.laravel.com/web"
+
+	"app/actions"
+)
+
+func Fail(err error) *web.Response {
+	switch {
+	case errors.Is(err, actions.ErrNotFound):
+		return web.Abortf(http.StatusNotFound, "Not found.")
+	case errors.Is(err, actions.ErrNotDraft):
+		return web.Abortf(http.StatusConflict, "This book has been ordered and can't be changed.")
+	case errors.Is(err, actions.ErrStale):
+		return web.Abortf(http.StatusConflict, "This book changed on another device. Reload to see the latest.")
+	case errors.Is(err, actions.ErrUploaded):
+		return web.Abortf(http.StatusConflict, "This photo is already uploaded.")
+	case errors.Is(err, actions.ErrNoUpload):
+		return web.Invalid("photo", "The upload didn't arrive. Upload the photo again.")
+	case errors.Is(err, actions.ErrNotAnImage):
+		return web.Invalid("photo", "That file isn't a JPEG, HEIC or PNG photo. Upload it again.")
+	}
+
+	return web.Fail(err)
+}

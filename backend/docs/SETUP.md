@@ -23,6 +23,7 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
 - Routes are under `/api/v1` (see `routes/api.go`). The contract is `../openapi/`, and its contract check is described in `../openapi/README.md`.
 - Sign-in codes go out through the log SMS sender or mailer, and with `APP_ENV=local` the code shows in the `laravel dev` output as `Sign-in code (local only)`.
 - Apple/Google sign-in needs `APPLE_CLIENT_IDS` (the iOS bundle ID) and `GOOGLE_CLIENT_IDS` (the iOS and Web OAuth client IDs; Android tokens name the Web client) in `.env`, comma-separated. Until they're set, every social sign-in returns 401. App-side setup: `../mobile/env/README.md`.
+- Books and photos: the server's chapters, title ideas, layout and print check live in `support/bookmaker` (pure functions, unit-tested). Photos upload straight to the default disk through signed URLs: `FILESYSTEM_DISK=local` stores them in `storage/app/private` (git-ignored) during development; production sets `FILESYSTEM_DISK=s3` and the `AWS_*` values (filesystem.md, S3-compatible disks). The browser build uploads from another origin, so `bootstrap/app.go` lets `HandleCORS` answer `storage/private/local/*` too; a production bucket needs a CORS rule allowing `PUT` from the app's web origin.
 
 ## Data
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.

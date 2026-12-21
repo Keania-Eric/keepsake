@@ -37,6 +37,12 @@ class HttpAuthRepository implements AuthRepository {
     };
   }
 
+  /// The signed-in device's bearer token, for the other API repositories.
+  Future<String?> token() async {
+    await currentUser();
+    return _session?.token;
+  }
+
   /// Checks the stored token once per launch. Offline keeps the cached
   /// account; a revoked token signs out.
   Future<void> _refresh() async {

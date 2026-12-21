@@ -149,6 +149,8 @@ abstract final class MockData {
   ];
 
   /// 48 library photos: Figma's 28-tile pattern, then all fourteen in turn.
+  /// Each stands in for a 12 MP phone original taken on one of Figma 04's
+  /// four days, so the server's chapters and print check read like 04 and 06.
   static final List<Photo> library = List.unmodifiable([
     for (var i = 0; i < 48; i++)
       Photo(
@@ -156,8 +158,24 @@ abstract final class MockData {
         asset: AppImages.demoPhoto(
           i < _libraryOrder.length ? _libraryOrder[i] : i % 14,
         ),
+        takenAt: _takenAt(i),
+        width: 4032,
+        height: 3024,
       ),
   ]);
+
+  /// Landmark Beach (20 Dec), Friendsmas (24 Dec), Flytime (27 Dec), New
+  /// Year's Day: library positions 0–10, 11–24, 25–31 and 32–47; the Figma
+  /// selection falls 8 · 11 · 6 · 9 across them, as on 04.
+  static DateTime _takenAt(int i) {
+    final (day, first) = switch (i) {
+      < 11 => (DateTime(2025, 12, 20), 0),
+      < 25 => (DateTime(2025, 12, 24), 11),
+      < 32 => (DateTime(2025, 12, 27), 25),
+      _ => (DateTime(2026), 32),
+    };
+    return day.add(Duration(hours: 10, minutes: 40 * (i - first)));
+  }
 
   /// Selection on Figma 03: 34 photos, all but these grid positions (the
   /// first six are visible in the frame).
