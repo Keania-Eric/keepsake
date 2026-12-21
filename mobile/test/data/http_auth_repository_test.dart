@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:keepsake/data/api/api_client.dart';
 import 'package:keepsake/data/api/session_store.dart';
+import 'package:keepsake/data/api/social_sign_in.dart';
 import 'package:keepsake/data/models/user.dart';
 import 'package:keepsake/data/repositories/auth_repository.dart';
 import 'package:keepsake/data/repositories/http_auth_repository.dart';
@@ -24,9 +25,22 @@ http.Response _json(Object body, int status, [Map<String, String>? h]) =>
       headers: {'content-type': 'application/json', ...?h},
     );
 
+class _FakeSocial implements SocialSignIn {
+  SocialCredential? credential;
+  int signOuts = 0;
+
+  @override
+  Future<SocialCredential> signIn(SignInProvider provider) async =>
+      credential ?? (throw const AuthFailure.cancelled());
+
+  @override
+  Future<void> signOut() async => signOuts++;
+}
+
 void main() {
   late List<http.Request> sent;
   late MemorySessionStore store;
+  late _FakeSocial social;
 
   HttpAuthRepository repo(Future<http.Response> Function(http.Request) h) {
     sent = [];
@@ -39,11 +53,15 @@ void main() {
         }),
       ),
       store: store,
+      social: social,
       deviceName: 'Test phone',
     );
   }
 
-  setUp(() => store = MemorySessionStore());
+  setUp(() {
+    store = MemorySessionStore();
+    social = _FakeSocial();
+  });
 
   test('verify signs in, stores the session and formats the contact', () async {
     final auth = repo(
@@ -166,9 +184,86 @@ void main() {
     },
   );
 
-  test('Apple and Google say they aren’t ready yet', () async {
+  test('Apple sends the ID token, raw nonce and first-sign-in name', () async {
+    social.credential = (
+      idToken: 'eyJ.apple.token',
+      nonce: 'raw-nonce',
+      name: 'Tolu Adeyemi',
+    );
+    final auth = repo(
+      (r) async => _json({
+        'token': 'kp_2',
+        'user': {
+          ..._user,
+          'name': 'Tolu Adeyemi',
+          'providers': ['apple'],
+        },
+      }, 200),
+    );
+
+    final user = await auth.connect(SignInProvider.apple);
+
+    expect(user.name, 'Tolu Adeyemi');
+    expect(store.session?.token, 'kp_2');
+    expect(sent.single.url.path, '/api/v1/auth/social/apple');
+    expect(jsonDecode(sent.single.body), {
+      'id_token': 'eyJ.apple.token',
+      'nonce': 'raw-nonce',
+      'name': 'Tolu Adeyemi',
+      'device_name': 'Test phone',
+    });
+  });
+
+  test('Google leaves out what it doesn’t have', () async {
+    social.credential = (idToken: 'eyJ.google', nonce: null, name: null);
+    final auth = repo(
+      (r) async => _json({'token': 'kp_3', 'user': _user}, 200),
+    );
+
+    await auth.connect(SignInProvider.google);
+
+    expect(sent.single.url.path, '/api/v1/auth/social/google');
+    expect(jsonDecode(sent.single.body), {
+      'id_token': 'eyJ.google',
+      'device_name': 'Test phone',
+    });
+  });
+
+  test('a rejected ID token shows the server’s message', () async {
+    social.credential = (idToken: 'forged', nonce: 'n', name: null);
+    final auth = repo(
+      (r) async => _json({'message': 'We couldn’t confirm that sign-in.'}, 401),
+    );
+
+    expect(
+      auth.connect(SignInProvider.apple),
+      throwsA(
+        isA<AuthFailure>().having(
+          (f) => f.message,
+          'message',
+          'We couldn’t confirm that sign-in.',
+        ),
+      ),
+    );
+  });
+
+  test('closing the provider sheet calls nothing', () async {
     final auth = repo((r) async => _json({}, 500));
-    expect(auth.connect(SignInProvider.apple), throwsA(isA<AuthFailure>()));
+
+    expect(
+      auth.connect(SignInProvider.google),
+      throwsA(isA<AuthFailure>().having((f) => f.cancelled, 'cancelled', true)),
+    );
     expect(sent, isEmpty);
+  });
+
+  test('signing out also signs out of Google/Apple on the device', () async {
+    store.session = (token: 'kp_1', user: _user);
+    final auth = repo((r) async => _json(_user, 200));
+    await auth.currentUser();
+
+    await auth.signOut();
+
+    expect(social.signOuts, 1);
   });
 }

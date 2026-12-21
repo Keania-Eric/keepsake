@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/utils/formatters.dart';
 import '../api/api_client.dart';
 import '../api/session_store.dart';
+import '../api/social_sign_in.dart';
 import '../models/user.dart';
 import 'auth_repository.dart';
 
@@ -11,11 +12,13 @@ class HttpAuthRepository implements AuthRepository {
   HttpAuthRepository({
     required this._api,
     required this._store,
+    required this._social,
     String? deviceName,
   }) : _device = deviceName ?? 'Keepsake on ${defaultTargetPlatform.name}';
 
   final ApiClient _api;
   final SessionStore _store;
+  final SocialSignIn _social;
   final String _device;
 
   StoredSession? _session;
@@ -57,18 +60,19 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<User> connect(SignInProvider provider) async {
-    // Needs the native Apple/Google SDKs to get an ID token
-    // (POST auth/social/{provider}); not added yet.
-    throw AuthFailure(
-      '${provider.label} sign-in isn’t ready yet. '
-      'Use your phone number or email.',
-    );
+    final c = await _social.signIn(provider);
+    return _signIn('auth/social/${provider.name}', {
+      'id_token': c.idToken,
+      'nonce': ?c.nonce,
+      'name': ?c.name,
+    });
   }
 
   @override
   Future<void> signOut() async {
     final token = _session?.token;
     await _clear();
+    await _social.signOut();
     if (token == null) return;
     try {
       await _api.post('auth/logout', token: token);

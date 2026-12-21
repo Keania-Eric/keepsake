@@ -22,7 +22,7 @@ Laravel Go v0.4.0 (beta), Go 1.27.5, Postgres 16. Framework docs are cached in `
 ## Mobile API
 - Routes are under `/api/v1` (see `routes/api.go`). The contract is `../openapi/`, and its contract check is described in `../openapi/README.md`.
 - Sign-in codes go out through the log SMS sender or mailer, and with `APP_ENV=local` the code shows in the `laravel dev` output as `Sign-in code (local only)`.
-- Apple/Google sign-in needs `APPLE_CLIENT_IDS` (the iOS bundle ID) and `GOOGLE_CLIENT_IDS` (the OAuth client IDs) in `.env`, comma-separated. Until they're set, every social sign-in returns 401.
+- Apple/Google sign-in needs `APPLE_CLIENT_IDS` (the iOS bundle ID) and `GOOGLE_CLIENT_IDS` (the iOS and Web OAuth client IDs; Android tokens name the Web client) in `.env`, comma-separated. Until they're set, every social sign-in returns 401. App-side setup: `../mobile/env/README.md`.
 
 ## Data
 The database lives in the Podman volume `keepsake-pg-data`. `podman rm -f keepsake-pg` keeps the volume; `podman volume rm keepsake-pg-data` deletes all data.

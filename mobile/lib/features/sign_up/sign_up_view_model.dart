@@ -83,7 +83,7 @@ class SignUpViewModel extends ChangeNotifier {
   }
 
   void _fail(AuthFailure f) {
-    _error = f.message;
+    _error = f.cancelled ? null : f.message;
     notifyListeners();
   }
 
@@ -167,13 +167,15 @@ class SignUpViewModel extends ChangeNotifier {
   Future<void> connect(SignInProvider p) async {
     _provider = p;
     _go(SignUpStep.connecting);
-    await _hold(connectHold);
+    // The native sheet opens at once; I5 stays up at least connectHold.
+    final held = _hold(connectHold);
     try {
       _user = await auth.connect(p);
     } on AuthFailure catch (f) {
       _step = SignUpStep.start;
       return _fail(f);
     }
+    await held;
     _go(SignUpStep.done);
   }
 

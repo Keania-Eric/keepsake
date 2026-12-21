@@ -10,6 +10,7 @@ import '../../helpers/screen.dart';
 
 class _Rejecting extends MockAuthRepository {
   bool rejectSend = false;
+  bool cancelConnect = false;
 
   @override
   Future<void> sendCode(String to) async {
@@ -23,8 +24,9 @@ class _Rejecting extends MockAuthRepository {
       : throw const AuthFailure('That code didn’t match.');
 
   @override
-  Future<User> connect(SignInProvider provider) async =>
-      throw const AuthFailure('Apple sign-in isn’t ready yet.');
+  Future<User> connect(SignInProvider provider) async => throw cancelConnect
+      ? const AuthFailure.cancelled()
+      : const AuthFailure('Apple sign-in isn’t ready yet.');
 }
 
 void main() {
@@ -79,6 +81,14 @@ void main() {
 
     expect(vm.step, SignUpStep.start);
     expect(vm.error, 'Apple sign-in isn’t ready yet.');
+  });
+
+  test('closing the Apple/Google sheet returns to the start quietly', () async {
+    auth.cancelConnect = true;
+    await vm.connect(SignInProvider.google);
+
+    expect(vm.step, SignUpStep.start);
+    expect(vm.error, isNull);
   });
 
   testWidgets('a wrong code shows the message under the boxes', (tester) async {

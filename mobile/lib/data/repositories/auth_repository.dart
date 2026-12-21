@@ -3,9 +3,13 @@ import 'mock_data.dart';
 
 /// A sign-in step failed. [message] is written for people (shown in I4).
 class AuthFailure implements Exception {
-  const AuthFailure(this.message);
+  const AuthFailure(this.message) : cancelled = false;
+
+  /// The person closed the Apple/Google sheet: no message to show.
+  const AuthFailure.cancelled() : message = '', cancelled = true;
 
   final String message;
+  final bool cancelled;
 
   @override
   String toString() => 'AuthFailure($message)';

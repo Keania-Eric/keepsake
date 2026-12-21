@@ -8,6 +8,7 @@ import 'core/router/sign_in_guard.dart';
 import 'core/theme/app_theme.dart';
 import 'data/api/api_client.dart';
 import 'data/api/session_store.dart';
+import 'data/api/social_sign_in.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/book_repository.dart';
 import 'data/repositories/http_auth_repository.dart';
@@ -44,6 +45,10 @@ class _KeepsakeAppState extends State<KeepsakeApp> {
       ? HttpAuthRepository(
           api: ApiClient(baseUrl: AppConfig.apiBaseUrl),
           store: SecureSessionStore(),
+          social: NativeSocialSignIn(
+            googleClientId: AppConfig.googleIosClientId,
+            googleServerClientId: AppConfig.googleServerClientId,
+          ),
         )
       : MockAuthRepository();
 
