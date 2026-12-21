@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Keepsake API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Contract between the Keepsake app (`mobile/`) and its server (`backend/`).
     Every path maps to a method on a repository interface in

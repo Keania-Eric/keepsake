@@ -1,10 +1,12 @@
 package signincodes
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"net/http"
 
+	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -52,6 +54,17 @@ func Store(r *web.Request) *web.Response {
 			WithHeader("Retry-After", fmt.Sprint(seconds))
 	}
 
+	// A new code also resets the 5 guesses, so cap codes per contact: at
+	// most 50 guesses a day at any one account.
+	if _, err := rate.Attempt(r, "signin-code:"+contact.Value, rate.PerHour(5), rate.PerDay(10)); err != nil {
+		tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err)
+		if !ok {
+			return web.Fail(err)
+		}
+		minutes := int(math.Ceil(tooMany.RetryAfter.Minutes()))
+		return web.Abortf(http.StatusTooManyRequests, "That's a lot of codes. Try again in %d minutes, or use the last code we sent.", minutes).
+			WithHeader("Retry-After", fmt.Sprint(int(math.Ceil(tooMany.RetryAfter.Seconds()))))
+	}
 	if err := actions.SendCode(r, contact); err != nil {
 		return web.Fail(err)
 	}

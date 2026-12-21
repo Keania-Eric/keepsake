@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
+	"go.laravel.com/rate"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -37,9 +38,14 @@ import (
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 
-	route.Post("/auth/codes", signincodes.Store)
-	route.Post("/auth/verify", tokens.Store)
-	route.Post("/auth/social/{provider}", socialtokens.Store)
+	// Each code costs a text or an email: limit each network, and all of
+	// them together, so no one can run up the bill (rate-limiting.md).
+	route.Post("/auth/codes", signincodes.Store).Middleware(
+		middleware.ThrottlePerHour(30).WithLimits(rate.PerDay(100)).WithBucket("signin-codes"),
+		middleware.ThrottlePerHour(2000).WithBucket("signin-codes-all").Globally(),
+	)
+	route.Post("/auth/verify", tokens.Store).Middleware(middleware.ThrottlePerHour(60).WithBucket("signin-verify"))
+	route.Post("/auth/social/{provider}", socialtokens.Store).Middleware(middleware.ThrottlePerHour(60).WithBucket("signin-social"))
 	route.Get("/prices", prices.Show)
 	route.Get("/support", support.Show)
 
@@ -52,11 +58,13 @@ func API(route *routing.Router, cfg *config.Config) {
 	signedIn.Post("/auth/logout", tokens.Destroy)
 
 	signedIn.Get("/books", books.Index)
-	signedIn.Post("/books", books.Store)
+	// Every book stores up to 60 full-size photos.
+	newBooks := middleware.ThrottlePerDay(20).WithBucket("new-books")
+	signedIn.Post("/books", books.Store).Middleware(newBooks)
 	signedIn.Get("/books/current-draft", currentdrafts.Show)
 	signedIn.Patch("/books/{id}", books.Update)
 	signedIn.Delete("/books/{id}", books.Destroy)
-	signedIn.Post("/books/{id}/copies", bookcopies.Store)
+	signedIn.Post("/books/{id}/copies", bookcopies.Store).Middleware(newBooks)
 	signedIn.Get("/books/{id}/photos", bookphotos.Index)
 	signedIn.Get("/books/{id}/chapters", bookchapters.Index)
 	signedIn.Get("/books/{id}/name-ideas", booknameideas.Show)
@@ -67,7 +75,8 @@ func API(route *routing.Router, cfg *config.Config) {
 	signedIn.Post("/photos/{id}/upload", photouploads.Store)
 	signedIn.Post("/photos/{id}/uploaded", uploadedphotos.Store)
 
-	signedIn.Post("/orders", orders.Store)
+	// Each attempt opens a Paystack transaction.
+	signedIn.Post("/orders", orders.Store).Middleware(middleware.ThrottlePerHour(20).WithBucket("orders"))
 	signedIn.Get("/orders/active", activeorders.Show)
 	signedIn.Post("/orders/{id}/confirmations", orderconfirmations.Store)
 	signedIn.Put("/orders/{id}/delivery", orderdeliveries.Update)

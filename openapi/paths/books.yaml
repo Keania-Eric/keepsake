@@ -68,6 +68,8 @@ books:
         $ref: ../components/responses.yaml#/Unauthenticated
       '422':
         $ref: ../components/responses.yaml#/Invalid
+      '429':
+        $ref: ../components/responses.yaml#/TooManyRequests
 
 currentDraft:
   get:
@@ -162,6 +164,8 @@ copies:
         $ref: ../components/responses.yaml#/Unauthenticated
       '404':
         $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/TooManyRequests
 
 photos:
   parameters: [*bookId]

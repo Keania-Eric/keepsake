@@ -18,6 +18,7 @@
 | Prices (08, 10, 12, 13, 13a) | 0.4 | built, contract-tested; edited in the admin | connected; keeps the last list offline (launch prices before any) |
 | Support and address changes (15b) | 0.5 | built, contract-tested; inbox and settings in the admin | connected; WhatsApp and phone open outside the app |
 | Empty photo frames (06, 13) | 0.6 | `PrintCheck.empty_slots`; placeOrder 409 while a frame is empty | connected |
+| Abuse limits (security) | 0.7 | 429 on startDraft, duplicateBook (20 a day), placeOrder (20 an hour), connectProvider; sendCode also 5 an hour and 10 a day per contact; confirmPhotoUpload 422 over the pixel limit | connected |
 
 ## Contract check against the backend
 `backend/tests/feature/contract_test.go` produces every documented response of each implemented operation. Record them, then validate:

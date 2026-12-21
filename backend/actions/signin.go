@@ -132,10 +132,19 @@ func CheckCode(ctx context.Context, contact Contact, code string) (CodeResult, e
 		return CodeLocked, nil
 	case !date.Now(ctx).Before(stored.ExpiresAt):
 		return CodeExpired, nil
-	case !hash.Check(code, stored.CodeHash):
-		_, err := model.Query[models.SignInCode]().WhereEq("id", stored.ID).Increment(ctx, "attempts", 1)
-
-		return CodeWrong, err
+	}
+	// Count the guess before checking it, in one statement: guesses sent all
+	// at once would otherwise each pass a limit read before any was counted.
+	counted, err := model.Query[models.SignInCode]().WhereEq("id", stored.ID).
+		Where("attempts", "<", CodeMaxAttempts).Increment(ctx, "attempts", 1)
+	if err != nil {
+		return 0, err
+	}
+	if counted == 0 {
+		return CodeLocked, nil
+	}
+	if !hash.Check(code, stored.CodeHash) {
+		return CodeWrong, nil
 	}
 
 	return CodeAccepted, model.Delete(ctx, &stored)
